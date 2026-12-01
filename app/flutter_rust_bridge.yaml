@@ -1,0 +1,8 @@
+# flutter_rust_bridge 2.13.0 codegen input (run from app/, with the 2.13.0 CLI,
+# e.g. `flutter_rust_bridge_codegen generate` after
+# `cargo install flutter_rust_bridge_codegen --version 2.13.0 --locked`).
+# The generated Rust bindings (rust/src/frb_generated.rs) and Dart bindings
+# (lib/src/rust/) are added by the codegen step, not written by hand.
+rust_input: crate::api
+rust_root: rust/
+dart_output: lib/src/rust

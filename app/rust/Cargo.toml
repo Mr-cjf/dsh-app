@@ -1,0 +1,23 @@
+[package]
+name = "dsh_core"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+flutter_rust_bridge = "=2.13.0"
+base64 = "0.22"
+flate2 = { version = "1", default-features = false, features = ["rust_backend"] }
+sha2 = "0.10"
+# The encrypted backup-file layer (`src/backup_store.rs`). Pinned exactly to the
+# crate version the isolated prototype's suite was written against; `alloc` is
+# what enables `aead::Aead`, `aes` is the 256-bit cipher. aes-gcm's own
+# `getrandom` feature is left off: this layer generates nonces itself, with the
+# pinned `getrandom 0.2` below.
+aes-gcm = { version = "=0.11.1", default-features = false, features = ["aes", "alloc"] }
+getrandom = "0.2"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

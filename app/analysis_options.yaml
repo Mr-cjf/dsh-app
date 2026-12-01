@@ -1,0 +1,13 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    # Cargokit is vendored (rust_builder/cargokit) and carries its own Dart
+    # package for the Gradle build; it is not part of the app's analysis.
+    - rust_builder/cargokit/**
+
+formatter:
+  page_width: 120
