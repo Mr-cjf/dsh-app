@@ -397,8 +397,10 @@ void main() {
       });
       await pumpPet(tester, pack: pack, warm: ['poke', 'tickle', 'error']);
       final body = hitBox(tester, pack);
+      // Left of the pack's anchor (x 32): the 12..54 box centres at 33.
+      final left = Offset(body.left + body.width * 0.25, body.center.dy);
       Future<void> tap() async {
-        await tester.tapAt(body.center);
+        await tester.tapAt(left);
         await tester.pump(const Duration(milliseconds: 50));
         clock.advance(const Duration(milliseconds: 150));
       }

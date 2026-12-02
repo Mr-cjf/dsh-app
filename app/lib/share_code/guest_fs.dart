@@ -38,6 +38,14 @@ class GuestFs {
   /// Guest DSH home.
   static const dshHome = '/root/.dsh';
 
+  /// A comparison key for an absolute on-disk path.
+  ///
+  /// Windows' `listSync` mixes separators: a child listed under a parent built
+  /// with `/` comes back with `\`, so `entry.path == folderPath` would miss.
+  /// POSIX treats `\` as an ordinary name character, so there the key is the
+  /// path itself, unchanged.
+  static String pathKey(String path) => Platform.isWindows ? path.replaceAll('\\', '/') : path;
+
   /// Guest shared agents home (`$DSH_AGENTS_HOME` default).
   static const agentsHome = '/root/.agents';
 
@@ -134,10 +142,11 @@ class GuestFs {
   /// null when it holds something that can't travel (binaries, too large).
   static Map<String, String>? _readFolder(Directory folder) {
     final files = <String, String>{};
-    final prefix = folder.path.endsWith('/') ? folder.path : '${folder.path}/';
+    final separator = Platform.pathSeparator;
+    final prefix = folder.path.endsWith(separator) ? folder.path : '${folder.path}$separator';
     for (final entity in folder.listSync(recursive: true, followLinks: false)) {
       if (entity is! File) continue;
-      final rel = entity.path.substring(prefix.length);
+      final rel = pathKey(entity.path.substring(prefix.length));
       if (!SharedSkill.isSafePath(rel)) {
         if (rel.split('/').any((s) => s.startsWith('.'))) continue;
         return null;
@@ -197,7 +206,9 @@ class GuestFs {
     }
     final folderPath = '${root.path}/$name';
     final flatPath = '${root.path}/$name.md';
-    final matches = entries.where((entry) => entry.path == folderPath || entry.path == flatPath).toList();
+    final folderKey = pathKey(folderPath);
+    final flatKey = pathKey(flatPath);
+    final matches = entries.where((entry) => pathKey(entry.path) == folderKey || pathKey(entry.path) == flatKey).toList();
     if (matches.isEmpty) return null;
     if (matches.length != 1) throw const FormatException('ambiguous skill files');
     final files = <String, List<int>>{};
@@ -239,10 +250,10 @@ class GuestFs {
 
     final entry = matches.single;
     if (entry is Directory &&
-        entry.path == folderPath &&
+        pathKey(entry.path) == folderKey &&
         FileSystemEntity.typeSync(entry.path, followLinks: false) == FileSystemEntityType.directory) {
       walk(entry, '');
-    } else if (entry is File && entry.path == flatPath) {
+    } else if (entry is File && pathKey(entry.path) == flatKey) {
       read(entry, 'SKILL.md');
     } else {
       throw const FormatException('unsupported skill entry');

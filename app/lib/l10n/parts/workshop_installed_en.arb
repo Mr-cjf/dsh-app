@@ -1,6 +1,6 @@
 {
   "workshopInstalledEmptyTitle": "Nothing from the Workshop yet",
-  "workshopInstalledEmptyMessage": "Pets and companions you get in Browse show up here.",
+  "workshopInstalledEmptyMessage": "Pets you get in Browse show up here.",
   "workshopInstalledEmptyAction": "Browse",
   "workshopInstalledLoadFailedTitle": "Can't read what's installed",
   "workshopInstalledLoadStale": "Couldn't read this phone again. Showing the last result.",
@@ -10,7 +10,6 @@
   "workshopInstalledStatusWithdrawn": "This version was withdrawn",
   "workshopInstalledStatusOtherOrigin": "From a different Workshop",
   "workshopInstalledStatusNotListed": "Not in the Workshop right now",
-  "workshopInstalledStatusCompanionOff": "Companion items are off for now",
   "workshopInstalledStatusRewritten": "Differs from the same version in the Workshop",
   "workshopInstalledStatusRemoving": "Uninstalling…",
   "workshopInstalledStatusRemoveFailed": "Couldn't uninstall",

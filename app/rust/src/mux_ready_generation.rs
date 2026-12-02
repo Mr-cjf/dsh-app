@@ -19,6 +19,9 @@
 //! - 代次身份由「尝试 + 代次号」决定，**不是** wire 上的 `clientId`：
 //!   同一 clientId 出现在下一条链路仍是新代次。
 //!
+//! 代次账本核心是 [`GenerationLedger`]：`ReadyHandshake` 与 FFI 桥
+//! （`mux_ready_bridge.rs`）共用同一结构，因此两条路径的代次序列一致。
+//!
 //! # 接入点（Dart 侧）
 //!
 //! 1. `_connectOnce` 拿到 link 之后（`mux.dart:314` 起）调用
@@ -85,17 +88,67 @@ pub enum ReadyOutcome {
     Closed,
 }
 
-/// ready 握手状态：当前尝试、当前尝试是否仍在等首项、已就绪代次与历史。
+/// 已接受 ready 的代次账本：当前代次 + 历史计数。
+///
+/// 这是「接受即增号、清空只清当前」的最小核心，被 [`ReadyHandshake`] 与
+/// FFI 桥（`mux_ready_bridge.rs`）共用：两条路径产出的代次序列必须一致。
+/// 它不关心尝试、首项名额或关闭——那些判定由调用方（[`ReadyHandshake`]）
+/// 先行完成，只有确认接受的 ready 才进入 [`GenerationLedger::accept`]。
+#[derive(Debug, Default)]
+pub struct GenerationLedger {
+    /// 当前代次；清空后为 `None`，只在链路活着时有效。
+    current: Option<Generation>,
+    /// 已接受过多少个 ready，从 0 开始（Dart `_generationCounter`）。
+    last: u64,
+}
+
+impl GenerationLedger {
+    /// 空账本：无当前代次，历史从 0 开始。
+    pub const fn new() -> Self {
+        Self {
+            current: None,
+            last: 0,
+        }
+    }
+
+    /// 接受一代：代次号 +1，返回并成为当前代次
+    /// （Dart 的 `++_last` 加 `_current = MuxGeneration(...)`）。
+    pub fn accept(&mut self, client_id: String, home: String) -> Generation {
+        self.last += 1;
+        let generation = Generation {
+            number: self.last,
+            client_id,
+            home,
+        };
+        self.current = Some(generation.clone());
+        generation
+    }
+
+    /// 清当前代次，保留历史代次号（Dart 的 `clear`）。
+    pub fn clear(&mut self) {
+        self.current = None;
+    }
+
+    /// 当前代次；清空后为 `None`。
+    pub fn current(&self) -> Option<&Generation> {
+        self.current.as_ref()
+    }
+
+    /// 已接受的 ready 个数。
+    pub fn last_number(&self) -> u64 {
+        self.last
+    }
+}
+
+/// ready 握手状态：当前尝试、当前尝试是否仍在等首项、代次账本与关闭标记。
 #[derive(Debug)]
 pub struct ReadyHandshake {
     /// 当前尝试标识；`None` 表示还没开过链路。
     attempt: Option<Attempt>,
     /// 当前尝试的 `$events` 首项是否还没被消费。
     awaiting_head: bool,
-    /// 当前代次；断线/关闭后清空，只在尝试活着时有效。
-    current: Option<Generation>,
-    /// 已接受过多少个 ready（`mux.dart:131` 的 `_generationCounter`）。
-    last: u64,
+    /// 当前代次与历史计数。
+    ledger: GenerationLedger,
     closed: bool,
 }
 
@@ -105,8 +158,7 @@ impl ReadyHandshake {
         Self {
             attempt: None,
             awaiting_head: false,
-            current: None,
-            last: 0,
+            ledger: GenerationLedger::new(),
             closed: false,
         }
     }
@@ -126,7 +178,7 @@ impl ReadyHandshake {
         }
         self.attempt = Some(attempt);
         self.awaiting_head = true;
-        self.current = None;
+        self.ledger.clear();
         true
     }
 
@@ -139,7 +191,7 @@ impl ReadyHandshake {
         if self.closed || Some(attempt) != self.attempt {
             return false;
         }
-        self.current = None;
+        self.ledger.clear();
         self.awaiting_head = false;
         true
     }
@@ -168,13 +220,7 @@ impl ReadyHandshake {
         match head {
             EventsHead::NotReady => ReadyOutcome::IllegalHead,
             EventsHead::Ready { client_id, home } => {
-                self.last += 1;
-                let generation = Generation {
-                    number: self.last,
-                    client_id,
-                    home,
-                };
-                self.current = Some(generation.clone());
+                let generation = self.ledger.accept(client_id, home);
                 ReadyOutcome::Accepted(generation)
             }
         }
@@ -183,18 +229,18 @@ impl ReadyHandshake {
     /// 关闭：同步清 `current`、保留 `last`；此后所有输入被忽略（可重复调用）。
     pub fn close(&mut self) {
         self.closed = true;
-        self.current = None;
+        self.ledger.clear();
         self.awaiting_head = false;
     }
 
     /// 当前代次（Dart `generation`，`mux.dart:161`）；断线/关闭后为 `None`。
     pub fn current(&self) -> Option<&Generation> {
-        self.current.as_ref()
+        self.ledger.current()
     }
 
     /// 已接受的 ready 个数（Dart `lastReadyGenerationNumber`，`mux.dart:168`）。
     pub fn last_number(&self) -> u64 {
-        self.last
+        self.ledger.last_number()
     }
 
     /// 当前尝试标识。

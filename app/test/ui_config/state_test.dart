@@ -40,17 +40,21 @@ void main() {
     c.listen(uiOverridesProvider, (_, _) {});
     expect(c.read(uiOverridesProvider).config, UiConfig.empty);
 
-    local.text('{"version": 1, "density": "compact", "hide": ["whaleTail"]}');
+    local.text('{"version": 1, "density": "compact", "hide": ["activityStrip", "whaleTail"]}');
     await settle();
     final o = c.read(uiOverridesProvider);
     expect(o.config.density, UiDensity.compact);
-    expect(o.hides(UiHideItem.whaleTail), isTrue);
+    expect(o.hides(UiHideItem.activityStrip), isTrue);
+    // `whaleTail` left the vocabulary; an old file naming it still parses and
+    // the unknown item is ignored.
+    expect(o.config.hide, [UiHideItem.activityStrip]);
+    expect(c.read(uiConfigProvider(HostRef.local)).load!.issues.single.pointer, '/hide/1');
     expect(c.read(uiConfigProvider(HostRef.local)).availability, UiConfigAvailability.live);
 
     local.text('{"version": 1, "density": "comfortable"}');
     await settle();
     expect(c.read(uiOverridesProvider).config.density, UiDensity.comfortable);
-    expect(c.read(uiHiddenProvider(UiHideItem.whaleTail)), isFalse);
+    expect(c.read(uiHiddenProvider(UiHideItem.activityStrip)), isFalse);
   });
 
   test('a fatal read keeps the last good configuration and says so', () async {

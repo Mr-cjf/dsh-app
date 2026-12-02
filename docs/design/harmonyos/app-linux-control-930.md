@@ -1,12 +1,14 @@
 # 930：App 内 Linux 控制接线与本机验收
 
+> 历史设计文档：所描述的 runtime/ohos 与 HAP 原生产物已不在本仓库，路径仅作当时记录。
+
 本件承接已复核的922组合，补上可供本机编HAP、从App数据通道和鉴权HTTP启动测量的路径。源码包含不等于设备通过；本环境没有OH SDK、oh-flutter AOT或手机，ArkTS编译、HAP加载、后台行为及实际网络性能仍由本机核实。没有运行或准备完整统一门。
 
 ## 实际接线
 
 RuntimePaths.linuxDirectory 固定为 App filesDir/linux-tools。RuntimeController.start 创建该目录并传给 HostOptions.linuxDirectory；N-API和HostCore要求它是现存、无链接的规范绝对目录，不能与已发布runtime根或DSH guest根双向嵌套。宿主只通过受保护的 DSH_GO_OHOS_LINUX_DIRECTORY 交给唯一preload，Dart传入的env不能覆盖它。
 
-runtime/ohos/preload.mjs 在插件执行前捕获宿主目录与原生库目录。实际OH SubprocessRuntime 注册 /dsh-go/v1/linux，复用已有connection的token→cookie与请求鉴权。后续插件改env不改已捕获的目录；Worker不拥有第二个Linux owner。GET不读资产、不联网、不导入原生库、不建立VM，App状态查询也不调用运行时安装/恢复的initialize()。
+产品 preload 模块（原 runtime/ohos/preload.mjs，该文件已移除）在插件执行前捕获宿主目录与原生库目录。实际OH SubprocessRuntime 注册 /dsh-go/v1/linux，复用已有connection的token→cookie与请求鉴权。后续插件改env不改已捕获的目录；Worker不拥有第二个Linux owner。GET不读资产、不联网、不导入原生库、不建立VM，App状态查询也不调用运行时安装/恢复的initialize()。
 
 签名runtime内的六资产入口固定为 runtime/ohos/linux/assets/；首次显式开启才读取清单、下载固定华为源归档、校验字节并安装。实际opened后才开放作业准入，目录、库或HTTP202存在均不能作READY。下载和安装进度来自实际阶段；开关关闭在安装中触发取消。已发布可写instance不会被停止操作删除，也不会在下次开启时被新安装覆盖。
 
@@ -75,7 +77,7 @@ runtime/ohos/preload.mjs 在插件执行前捕获宿主目录与原生库目录�
     cmake --build /build/linux-oh
     cp /build/linux-oh/generated-linux/libdsh_linux.so /build/arm64-v8a/libdsh_linux.so
 
-如从头构建完整原生集合，沿用runtime/ohos/native/build-hap-libs.py的全部现有参数并加--tinyemu-source /inputs/tinyemu-2019-12-21.tar.gz；该入口会把库纳入既有ELF/renamed-N-API审计。C TinyEMU库不新增C++运行时。SDK clang不能据此替代主线libnode的新clang与自建libc++。
+如从头构建完整原生集合，沿用原构建脚本 runtime/ohos/native/build-hap-libs.py（该脚本已移除）的全部现有参数并加--tinyemu-source /inputs/tinyemu-2019-12-21.tar.gz；该入口会把库纳入既有ELF/renamed-N-API审计。C TinyEMU库不新增C++运行时。SDK clang不能据此替代主线libnode的新clang与自建libc++。
 
 ### 2. 构建六资产和runtime ZIP
 

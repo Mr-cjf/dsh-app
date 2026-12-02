@@ -8,7 +8,7 @@ import org.junit.Test
 import java.io.File
 
 /**
- * The out-of-app bubble over the bundled pets, as PetOverlay places it: over the picture on screen
+ * The out-of-app bubble over the bundled pet, as PetOverlay places it: over the picture on screen
  * (the body and the current animation's cell), never in front of it, at every kind of dock.
  */
 class PetBubbleTest {
@@ -42,13 +42,13 @@ class PetBubbleTest {
 
     /** Docked right or left mid-screen: above the picture, whatever it is, the tail at the body. */
     @Test fun midScreenTheBubbleSitsOverThePicture() {
-        for (id in listOf("deepy-whale", "whale-girl")) {
+        for (id in listOf("dsh-pet")) {
             val p = shipped(id)
             val f = PetFrames.of(p, p.windowBox(), p.screenScale(PetSize.MEDIUM, 2.75f))
             for (dock in mid) {
                 val rest = EdgeSnap.position(dock, f.reach, area, margin)
                 val body = f.body.at(rest)
-                for (name in listOf("idle", "happy", "waking", "typing", "thinking", "notification")) {
+                for (name in listOf("idle", "happy", "waking", "working", "thinking", "notification")) {
                     val a = p.animations[name] ?: continue
                     val art = f.art(a).at(rest)
                     val b = place(f, rest, dock.side, a)
@@ -66,23 +66,22 @@ class PetBubbleTest {
         }
     }
 
-    /** The owner's case: mid-jump, the whale is under the bubble's bottom edge, not behind it. */
+    /** Happy draws inside the same cell as idle: the bubble keeps its place, and clear of the picture. */
     @Test fun duringHappyTheBubbleBottomIsAboveThePicture() {
-        val p = shipped("deepy-whale")
+        val p = shipped("dsh-pet")
         val f = PetFrames.of(p, p.windowBox(), p.screenScale(PetSize.MEDIUM, 2.75f))
         val rest = EdgeSnap.position(Dock.DEFAULT, f.reach, area, margin)
         val happy = p.animations.getValue("happy")
         val idle = p.primary(PetPack.IDLE, 0)
         val overHappy = place(f, rest, Side.RIGHT, happy)
         val overIdle = place(f, rest, Side.RIGHT, idle)
-        // The jump reaches 21 art px above the body (y 5 against 26), k physical px each.
-        val jump = 21 * p.devicePixels(PetSize.MEDIUM, 2.75f)
-        assertEquals(f.body.top - jump, f.art(happy).top)
+        // Both pictures fill the cell: happy reaches no higher than idle.
+        assertEquals(f.art(idle), f.art(happy))
         assertTrue(overHappy.rect.bottom <= f.art(happy).at(rest).top)
         assertTrue(overHappy.rect.bottom < f.body.at(rest).top)
-        // Idle: where it always was, just over the body. Happy: as much higher as the jump.
+        // The jump is zero: idle and happy place the bubble identically.
         assertEquals(f.body.at(rest).top - gap, overIdle.rect.bottom)
-        assertEquals(jump, overIdle.pos.y - overHappy.pos.y)
+        assertEquals(overIdle.pos.y, overHappy.pos.y)
         assertEquals(overIdle.pos.x, overHappy.pos.x)
         // Every visible pixel of happy lies inside its cell, so none is behind the bubble.
         assertFalse(overHappy.rect.intersects(f.cell(happy).at(rest)))
@@ -90,13 +89,13 @@ class PetBubbleTest {
 
     /** Docked at the top: no room above, so beside the picture, towards the middle, clear of the bars. */
     @Test fun dockedAtTheTopTheBubbleGoesBeside() {
-        for (id in listOf("deepy-whale", "whale-girl")) {
+        for (id in listOf("dsh-pet")) {
             val p = shipped(id)
             val f = PetFrames.of(p, p.windowBox(), p.screenScale(PetSize.MEDIUM, 2.75f))
             for (dock in top) {
                 val rest = EdgeSnap.position(dock, f.reach, area, margin)
                 val body = f.body.at(rest)
-                for (name in listOf("idle", "happy", "waking", "typing")) {
+                for (name in listOf("idle", "happy", "waking", "working")) {
                     val a = p.animations.getValue(name)
                     val art = f.art(a).at(rest)
                     val b = place(f, rest, dock.side, a)
@@ -114,7 +113,7 @@ class PetBubbleTest {
 
     /** Every dock, every size: wherever it goes, the bubble is on screen and never over the picture. */
     @Test fun neverOverThePictureNorOffScreen() {
-        for (id in listOf("deepy-whale", "whale-girl")) {
+        for (id in listOf("dsh-pet")) {
             val p = shipped(id)
             for (size in listOf("small", "medium", "large")) {
                 val f = PetFrames.of(p, p.windowBox(), p.screenScale(PetSize.fromName(size), 2.75f))

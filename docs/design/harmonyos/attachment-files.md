@@ -58,7 +58,7 @@ Ability/engine 退役也会重试并解除本地槽。Dart 保留成功数据或
 
 ## 验证入口
 
-- `tooling/ohos/tests/attachment-files-channel.test.mjs` 用固定 SDK TypeScript 适配器
+- `tooling/ohos/tests/attachment-files-channel.test.mjs`（已移除）原用固定 SDK TypeScript 适配器
   执行生产 ETS，使用真实 Linux 文件测试预算、短读写、取消、部分失败及释放；系统
   picker、URI 授权和 Flutter channel 明确是 API 替身。
 - `app/test/ohos/attachment_files_test.dart` 用真实 Dart 私有文件流验证两种消费路径、

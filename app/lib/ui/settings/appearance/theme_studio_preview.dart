@@ -97,7 +97,7 @@ class _ThemeStudioPreviewState extends State<ThemeStudioPreview> {
     final chat = widget.page == StudioPreviewPage.chat;
     return Theme(
       data: widget.theme,
-      // The chat page's pet hides the new-chat whale; there is no pet in here.
+      // The chat page's pet hides the new-chat brand mark; there is no pet in here.
       child: ProviderScope(
         overrides: [petTakesWhaleProvider.overrideWithValue(false)],
         // The widgets size themselves to the screen they think they are on.

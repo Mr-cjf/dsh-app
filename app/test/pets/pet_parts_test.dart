@@ -29,7 +29,7 @@ ChatAlert alert(AlertKind kind, String id) =>
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  group('the run strip without its whale tail', () {
+  group('the run strip without its brand mark', () {
     Future<void> strip(WidgetTester tester, {required bool whale}) async {
       usePhoneView(tester);
       final clock = TestClock();
@@ -50,16 +50,16 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
     }
 
-    testWidgets('with the tail: the tail leads, 9 from the edge', (tester) async {
+    testWidgets('with the mark: the mark leads, 9 from the edge', (tester) async {
       await strip(tester, whale: true);
-      expect(find.byType(WhaleTail), findsOneWidget);
+      expect(find.byType(BrandMark), findsOneWidget);
       final glass = tester.getRect(find.byType(ActivityStrip));
-      expect(tester.getRect(find.byType(WhaleTail)).left - glass.left, closeTo(9, 0.01));
+      expect(tester.getRect(find.byType(BrandMark)).left - glass.left, closeTo(9, 0.01));
     });
 
-    testWidgets('without: no tail, the text starts 14 in, and ends 14 from the other end', (tester) async {
+    testWidgets('without: no mark, the text starts 14 in, and ends 14 from the other end', (tester) async {
       await strip(tester, whale: false);
-      expect(find.byType(WhaleTail), findsNothing, reason: 'unmounted: its ticker stops');
+      expect(find.byType(BrandMark), findsNothing, reason: 'not built with the mark off');
       final glass = tester.getRect(find.byType(ActivityStrip));
       final title = tester.getRect(find.text('跑'));
       final clock = tester.getRect(find.text('0:47'));
@@ -230,8 +230,7 @@ void main() {
 
     for (final brightness in Brightness.values) {
       testWidgets('golden (${brightness.name})', (tester) async {
-        await warmSheets(tester, deepy, [deepy.animFor(PetStateName.idle)]);
-        await warmSheets(tester, girl, [girl.animFor(PetStateName.idle)]);
+        await warmSheets(tester, dsh, [dsh.animFor(PetStateName.idle)]);
         usePhoneView(tester);
         await tester.pumpWidget(
           testApp(
@@ -258,8 +257,7 @@ void main() {
     // English smoke golden (i18n), light.
     testWidgets('golden (en)', (tester) async {
       useEnglish();
-      await warmSheets(tester, deepy, [deepy.animFor(PetStateName.idle)]);
-      await warmSheets(tester, girl, [girl.animFor(PetStateName.idle)]);
+      await warmSheets(tester, dsh, [dsh.animFor(PetStateName.idle)]);
       usePhoneView(tester);
       await tester.pumpWidget(
         testApp(
@@ -285,7 +283,7 @@ void main() {
       await page(tester);
       expect(find.text('终端浮宠'), findsOneWidget);
       expect(find.text('不显示'), findsOneWidget);
-      expect(find.textContaining('来自 DSH-TUI'), findsOneWidget);
+      expect(find.textContaining('DSH App · DSH App 内置原创像素形象，由 tool/make_dsh_pet.py 生成'), findsOneWidget);
       expect(find.text('大小'), findsOneWidget);
       for (final s in ['小', '标准', '大', '自定义']) {
         expect(find.text(s), findsOneWidget);

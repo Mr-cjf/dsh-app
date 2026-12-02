@@ -142,7 +142,7 @@ final _sceneRendererProvider = Provider.autoDispose<WallpaperRenderer>((ref) {
   return renderer;
 });
 
-/// A page's own picture (a tavern chat's background, `WallpaperBackdrop.scene`) baked for its
+/// A page's own picture (e.g. a chat's background, `WallpaperBackdrop.scene`) baked for its
 /// frame the way the wallpaper is; null when it can't be read. Always its first frame under the
 /// guard's veil, whatever the picture says of itself: its page has no switch for either.
 final sceneImageProvider = FutureProvider.autoDispose.family<ui.Image?, (CustomWallpaper, WallpaperFrame)>((

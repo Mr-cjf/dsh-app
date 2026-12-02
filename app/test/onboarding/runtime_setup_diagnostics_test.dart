@@ -338,7 +338,7 @@ void main() {
     await fixture.export(tester, '存到「下载」');
 
     final saved = fixture.files.saved.single;
-    expect(saved.name, 'dsh-go-diagnostics-20261105-123456.zip');
+    expect(saved.name, 'dsh-app-diagnostics-20261105-123456.zip');
     expect(saved.mime, 'application/zip');
     _expectBundle(saved.bytes, status: status, log: _diskLog, hasNativeFacts: true);
     expect(fixture.native.infoReads, 1);
@@ -370,7 +370,7 @@ void main() {
 
     final shared = fixture.shared.single;
     expect(shared.params.files!.single.mimeType, 'application/zip');
-    expect(shared.params.fileNameOverrides, ['dsh-go-diagnostics-20261105-123456.zip']);
+    expect(shared.params.fileNameOverrides, ['dsh-app-diagnostics-20261105-123456.zip']);
     _expectBundle(shared.bytes, status: status, log: _memoryLog, hasNativeFacts: false);
     expect(fixture.native.infoReads, 1);
     expect(fixture.native.logReads, 1);

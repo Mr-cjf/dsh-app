@@ -86,7 +86,7 @@ dsh-go App 会读 `$DSH_HOME/dsh-go/ui.json`（`DSH_HOME` 默认 `~/.dsh`），�
 | `drawer.sort` | `activity`（最近活动）或 `created`（创建时间） |
 | `drawer.filter` | 打开抽屉时的筛选：`all`、`running`、`pending`、`unread` |
 | `density` | `compact` 或 `comfortable` |
-| `hide` | 要藏起来的元素：`turnFooter`（回合脚注）、`tokenCount`（token 数）、`reasoningDetails`（思考过程）、`activityStrip`（生成中的活动条）、`whaleTail`（鲸尾动画）、`todoPill`（待办条）、`goalBar`（目标条）、`pluginCapsule`（聊天输入框上方由 App 绘制的「插件」入口） |
+| `hide` | 要藏起来的元素：`turnFooter`（回合脚注）、`tokenCount`（token 数）、`reasoningDetails`（思考过程）、`activityStrip`（生成中的活动条）、`todoPill`（待办条）、`goalBar`（目标条）、`pluginCapsule`（聊天输入框上方由 App 绘制的「插件」入口） |
 | `theme.mode` | `system`、`light`、`dark` |
 | `theme.accentPreset` | `mist` 雾蓝、`daiqing` 黛青、`dusk` 暮紫、`turquoise` 松石、`amber` 琥珀、`graphite` 石墨 |
 | `theme.accent` | 自定义强调色 `#RRGGBB`（App 会自动调到对比度达标）；和 `accentPreset` 二选一 |

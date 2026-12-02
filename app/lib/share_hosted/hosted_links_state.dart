@@ -13,6 +13,7 @@ import '../secrets/secure_storage.dart';
 import '../state/android_features.dart';
 import 'hosted_client.dart';
 import 'hosted_link.dart';
+import 'rust_hosted_crypto.dart';
 
 abstract class HostedLinkStore {
   Future<List<HostedLink>> load();
@@ -47,7 +48,11 @@ class SecureHostedLinkStore implements HostedLinkStore {
 final hostedLinkStoreProvider = Provider<HostedLinkStore>((ref) => const SecureHostedLinkStore());
 
 final hostedShareClientProvider = Provider<HostedShareClient>((ref) {
-  final client = HostedShareClient();
+  final crypto = RustHostedCrypto.instance;
+  // Off Android the client keeps its inline/isolate Dart path unchanged.
+  final client = crypto.nativeAvailable
+      ? HostedShareClient(seal: crypto.seal, open: crypto.open)
+      : HostedShareClient();
   ref.onDispose(client.close);
   return client;
 });

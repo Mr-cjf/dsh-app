@@ -70,12 +70,12 @@
 
 ## Features
 
-DSH Go combines a chat interface, an on-device runtime and remote connections. It is a third-party project built on [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). The DSH engine runs on your phone; model requests are still handled by the model provider you configure.
+DSH App combines a chat interface, an on-device runtime and remote connections. It is a third-party project built on [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). The DSH engine runs on your phone; model requests are still handled by the model provider you configure.
 
 - **On-device runtime:** install Ubuntu, Node.js and DSH from the app without Root or a separate Termux installation.
 - **Remote connections:** use DSH on a computer or server through SSH or [DSHarness Remote](https://github.com/liguobao/ds-harness-remote), developed by Li Guobao (liguobao).
 - **Chat and tools:** switch models, send images, use voice input, and respond to tool approvals and questions. Chat and web interfaces are available.
-- **Plugin interfaces:** use native tool cards, forms and panels from plugins adapted for DSH Go. This repository includes an SDK, guides and examples.
+- **Plugin interfaces:** use native tool cards, forms and panels from plugins adapted for DSH App. This repository includes an SDK, guides and examples.
 - **Phone control:** after you enable the required permissions, let the local engine read the screen, tap and type. You can stop it at any time.
 - **Sharing and appearance:** share, export and replay conversations, and customize themes, icons and pets.
 
@@ -103,7 +103,7 @@ Model requests go to the provider you configure. During phone-control tasks, rel
 
 ## Risks and disclaimer
 
-DSH Go is an unofficial community project. It is not affiliated with, endorsed by, or a representative of DeepSeek. Before using it, please understand:
+DSH App is an unofficial community project. It is not affiliated with, endorsed by, or a representative of DeepSeek. Before using it, please understand:
 
 - **AI is fallible:** answers, code and actions may be wrong, and malicious instructions in web pages, messages or files may mislead it. Verify important results; do not rely solely on AI output for high-stakes medical, legal or investment decisions.
 - **Tools have real effects:** commands and file changes on local or remote hosts, as well as phone control, may cause data loss, privacy breaches, or harm to accounts, funds or devices. Skipping confirmations, relaxing app rules or lifting limits reduces safeguards; confirmation and blocking mechanisms cannot eliminate all risks. Keep default protections, grant only necessary permissions, and avoid lifting limits on devices holding payment or banking details. See the [phone-control guide](docs/guide/en/04-phone-control.md).
@@ -117,7 +117,7 @@ DSH Go is an unofficial community project. It is not affiliated with, endorsed b
 <summary><b>Is this an official DeepSeek app?</b></summary>
 <br>
 
-No. DSH Go is an unofficial client made by the community, built on the open-source [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). DSH itself runs on your phone; model requests go to the provider you configure, so it needs a connection and bills your account with that provider.
+No. DSH App is an unofficial client made by the community, built on the open-source [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness). DSH itself runs on your phone; model requests go to the provider you configure, so it needs a connection and bills your account with that provider.
 
 </details>
 
@@ -133,7 +133,7 @@ The local web interface only answers to the app itself. Shared links are end-to-
 <summary><b>Will the system kill it in the background?</b></summary>
 <br>
 
-Some battery savers hold apps back. When that happens, DSH Go tells you and opens the right setting, on vivo, Xiaomi, Huawei, Honor and OPPO.
+Some battery savers hold apps back. When that happens, DSH App tells you and opens the right setting, on vivo, Xiaomi, Huawei, Honor and OPPO.
 
 </details>
 
@@ -227,7 +227,7 @@ The code is open source under [AGPL-3.0](LICENSE), and forking it to study, self
 
 This project is licensed under [AGPL-3.0](LICENSE). `sdk/` and `examples/` remain **MIT**. Third-party code and assets retain the terms stated in their own notices.
 
-- [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): the agent DSH Go runs and connects to.
+- [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness): the agent DSH App runs and connects to.
 - [dsh-Go](https://github.com/ccch1mneyyy/dsh-go): this project's upstream repository.
 - [DSH-TUI](https://github.com/ccch1mneyyy/dsh-TUI): home of the mascots, Deepy and Whale girl.
 
@@ -239,4 +239,4 @@ The DSH Go name, logo and mascots (Deepy and Whale girl) are not covered by the 
 
 <br>
 
-<p align="center"><sub>DSH Go is an unofficial client made by the community. It is not affiliated with or endorsed by DeepSeek. DeepSeek names and marks belong to their owners.</sub></p>
+<p align="center"><sub>DSH App is an unofficial client made by the community. It is not affiliated with or endorsed by DeepSeek. DeepSeek names and marks belong to their owners.</sub></p>

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:dsh_app/share_code/conversation_share.dart';
@@ -95,4 +96,17 @@ void main() {
       await tester.pump();
     });
   }
+
+  test('the share host reaches the core through RustShareCodec, never the generated bridge', () {
+    final source = File('lib/ui/share_code/share_code_host.dart').readAsStringSync();
+    // One gate and one core entry: a second platform check here would disagree
+    // with the codec's, and a direct bridge call or a second start could run
+    // from a worker, where the core's process-wide init must not happen.
+    expect(source, contains('share_code/rust_share_codec.dart'));
+    expect(source, contains('RustShareCodec.instance.decodeBody'));
+    expect(source, contains('RustCoreBootstrap.instance.nativeAvailable'));
+    expect(source, isNot(contains('share_code_api')));
+    expect(source, isNot(contains('Platform.')));
+    expect(source, isNot(contains('ensureInitialized')));
+  });
 }

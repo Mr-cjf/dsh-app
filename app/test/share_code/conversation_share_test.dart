@@ -5,6 +5,7 @@
 //   flutter test test/share_code/conversation_share_test.dart
 
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -263,7 +264,8 @@ void main() {
       final user = share.entries.whereType<UserEntry>().first;
       expect(user.images, isEmpty);
       expect(user.files.single.name, 'log.txt', reason: 'files are not pictures');
-      expect(decodeConversationFile(export.file(share).text).assets, isEmpty);
+      final file = await tester.runAsync(() => export.file(share));
+      expect(decodeConversationFile(file!.text).assets, isEmpty);
     });
 
     testWidgets('pictures are read once, shrunk and named by their hash', (tester) async {
@@ -284,7 +286,7 @@ void main() {
       final image = share.images.single;
       expect(image.id, assetIdOf(png));
       expect(image.name, '截图.png');
-      final file = export.file(share);
+      final file = (await tester.runAsync(() => export.file(share)))!;
       expect(decodeConversationFile(file.text).assets.keys, [image.id]);
       expect(file.bytes, lessThan(maxConversationFileBytes));
     });

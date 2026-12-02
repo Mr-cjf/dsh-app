@@ -33,7 +33,7 @@
   "harmonyLiveUnavailable": "This version has no progress notification",
   "harmonySchedulesLocal": "Tasks on this phone only fire while the app is running: they won't run on time while the system has it suspended",
   "harmonyPageUnavailable": "This page isn't available in this version",
-  "harmonyNotificationSettingsFailed": "Couldn’t open system settings. Turn on notifications in Settings → Notifications & status bar → DSH Go.",
+  "harmonyNotificationSettingsFailed": "Couldn’t open system settings. Turn on notifications in Settings → Notifications & status bar → DSH App.",
   "harmonySearchUnavailable": "This isn't available in this version",
   "harmonyCredentialsSection": "Keys",
   "harmonyCredentialsUnreadable": "Saved keys can’t be read",
@@ -43,7 +43,7 @@
   "harmonyCredentialsClearAction": "Clear keys",
   "harmonyCredentialsCleared": "Cleared. Enter them or sign in again.",
   "harmonyCredentialsClearFailed": "Couldn’t clear. Try again.",
-  "harmonyIconChangeFailed": "Couldn’t change it. The launcher icon can’t change under a custom theme or in an app twin.",
+  "harmonyIconChangeFailed": "Couldn’t change it. Changing the launcher icon isn’t supported on HarmonyOS.",
   "harmonyEngineUnclean": "Didn't exit cleanly",
   "harmonyFailureUnclean": "The engine didn't exit cleanly",
   "harmonyFailureUncleanHint": "The cause isn't known: the system may have reclaimed the app, the app may have been closed, or the engine may have hit an error.",
@@ -77,7 +77,7 @@
   "harmonyLiveFooter": "This is a plain notification. It stops updating once the system suspends the app.",
   "harmonyLockScreenPrivacy": "Whether the lock screen shows chat content is up to the system: check its lock screen notification setting",
   "harmonyLiveBlockedTitle": "The system isn't allowing progress notifications",
-  "harmonyLiveBlockedText": "Turn on notifications for DSH Go in system settings",
+  "harmonyLiveBlockedText": "Turn on notifications for DSH App in system settings",
   "harmonyAlertsOffTitle": "Alert notifications are off",
   "harmonyAlertsOffText": "You won't be alerted when a reply finishes or needs your approval",
   "harmonyEnableBanner": "Banners are off by default. To see them, turn on banner notifications",
@@ -100,7 +100,7 @@
   "harmonyLaunchEmbedded": "Inside the app",
   "harmonyLaunchNodeExited": "The engine exited",
   "harmonyKwAccent": "color,colour,accent,palette",
-  "harmonyKwPets": "pet,pets,companion,whale",
+  "harmonyKwPets": "pet,pets",
   "harmonyKwVoice": "speech recognition,dictation,microphone,mic,voice",
   "harmonyBackgroundSubtitleLong": "A running conversation tries to keep going after the app leaves the screen",
   "harmonyBackgroundLocalLong": "This version can ask for a long-running task: the conversation goes on in the background, with a notice in the notification bar. If the system says no or takes it back, it pauses with the app, and tries to pick up when you come back",
@@ -116,7 +116,13 @@
   "harmonySafeReopenNote": "Replies in progress stop, and the app reopens.",
   "harmonyRestoredReopening": "Restored the last good configuration. The app is reopening",
   "harmonySafeRepairPrompt": "My DSH has a problem in normal mode ({what}). It's in Safe mode now, on the default configuration that comes with the app, and my own configuration is untouched. Find the cause, and tell me what you'd change before changing it.",
-  "@harmonySafeRepairPrompt": {"placeholders": {"what": {"type": "String"}}},
+  "@harmonySafeRepairPrompt": {
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
   "harmonyRemindersTitle": "Alarms and timers",
   "harmonyRemindersCanHint": "The system reminds you when it's time; the engine doesn't run for it. The system can still say no, and the AI is told",
   "harmonyRemindersNoBuild": "This version doesn't have system reminders",

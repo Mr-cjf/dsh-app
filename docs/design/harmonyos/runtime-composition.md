@@ -1,5 +1,7 @@
 # O1/O2 组成 v2：固定输入、完整静态导入与真实宿主入口
 
+> 历史设计文档：所描述的 runtime/ohos 与 HAP 原生产物已不在本仓库，路径仅作当时记录。
+
 本轮以 `530f183906be2a218b1b09000400e01c9a572dba` 为基底，重新组成并运行当前 OH 运行时。最终目录载荷是 **14,253 个文件、160,393,179 字节**；该确切文件集合已经过真实 `Host::Start` 文件预检、宿主原样 argv/env/profile、实际 DSH 消费者及严格五工具/两审批回合。产品 Node 入口随后还执行了带相对模块、中文参数与相对文件访问的真实 Worker 脚本回合。
 
 本文保留已冻结组成 v2 的目录格式及其历史测量，替换旧组成包的构建定义和验证方法。追加10的单归档增量沿用这些输入与内容门，构建输出和当前实际产物见 [单归档组成](runtime-archive-composition.md)，安装器及公开 zlib 接口见 [单归档安装](runtime-archive.md)。下文的目录 ZIP 数字不代表新的单归档，也不与安装器测量混用。Linux 验证不代表目标 N-API ABI、HAP 安装或设备后台行为已通过。
@@ -40,7 +42,7 @@ npm ci --ignore-scripts --omit=optional --include=dev \
 | 用途 | 安装根下的路径 |
 | --- | --- |
 | DSH 可执行 JS 入口 | `node_modules/@deepseek-ai/dsh/lib/bin.js` |
-| 宿主唯一 preload | `runtime/ohos/preload.mjs` |
+| 宿主唯一 preload | `runtime/ohos/preload.mjs`（已随该目录移除） |
 | 虚拟进程插件 | `runtime/ohos/process/index.mjs` |
 | 沙箱策略插件 | `runtime/ohos/process/sandbox.mjs` |
 | 生命周期工具边界插件 | `runtime/ohos/lifecycle/index.mjs` |

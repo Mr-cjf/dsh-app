@@ -40,9 +40,12 @@ export 'src/session_transfer.dart';
 export 'src/channel/secure_channel.dart';
 export 'src/crypto/noise_ik.dart'
     show
+        DartNoiseSessionFactory,
         NoiseIkSession,
         NoiseRole,
+        NoiseSession,
         NoiseSessionError,
+        NoiseSessionFactory,
         X25519KeyPair,
         createNoisePrologue,
         formatFingerprint,

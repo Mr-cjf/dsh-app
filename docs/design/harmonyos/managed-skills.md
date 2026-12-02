@@ -47,7 +47,7 @@ Flutter OH StandardMessageCodec 将 INT32、可安全表示的 INT64 和 FLOAT64
 
 ## 实际证据和重跑
 
-`tooling/ohos/tests/managed-skill.test.mjs` 导入实际三个 ETS 文件，测试 loader 只替换扩展名、平台 fs/util 入口和类型 import；没有为产品添加测试分支。fs fixture 使用 Linux 的真实 fd、read/write/fsync/rename，保留与 OH File.path 相同的「原字符串 realpath」语义。19 项覆盖中文/短读短写/BOM、字节预算、非法 UTF-16、用户接管、根和静态 symlink、fsync 后取消、部分提交重试、临时名碰撞、Uint8Array 子视图、迟到 ready、owner 替换、100 个 pending、rename 在途取消和一次回包。运行命令：
+`tooling/ohos/tests/managed-skill.test.mjs`（已移除）导入实际三个 ETS 文件，测试 loader 只替换扩展名、平台 fs/util 入口和类型 import；没有为产品添加测试分支。fs fixture 使用 Linux 的真实 fd、read/write/fsync/rename，保留与 OH File.path 相同的「原字符串 realpath」语义。19 项覆盖中文/短读短写/BOM、字节预算、非法 UTF-16、用户接管、根和静态 symlink、fsync 后取消、部分提交重试、临时名碰撞、Uint8Array 子视图、迟到 ready、owner 替换、100 个 pending、rename 在途取消和一次回包。原运行命令：
 
 ```sh
 node --test --test-isolation=none tooling/ohos/tests/managed-skill.test.mjs

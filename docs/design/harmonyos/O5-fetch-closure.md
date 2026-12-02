@@ -1,5 +1,7 @@
 # O5：FormData 重放与响应体取消原因
 
+> 历史设计文档：所描述的 runtime/ohos 与 HAP 原生产物已不在本仓库，路径仅作当时记录。
+
 **Linux 原生验证已经完成；精确补丁待独立复核。未编译为鸿蒙目标，未在真机核实。** 下面区分官方桌面 Node、显式源码 bundle、重新构建的 Linux Node 和主线鸿蒙 libnode；前一层通过不能代替后一层。
 
 ## 改动与已有修复的关系
@@ -88,7 +90,7 @@ node tooling/ohos/prepare-node-fetch.mjs \
 
 第一次扩展矩阵使用裸 Linux 默认 Fetch，24个取消测试通过，但8个 FormData HTTP 测试失败；第二次仅加载网络 preload 仍相同。最小本地 GET 因果探针实得 `TypeError: fetch failed`，cause 是 `ReferenceError: WebAssembly is not defined`。源码表明 `installFetch()` 只在真实 `process.platform === 'openharmony'` 或显式测试 marker 下激活，Linux 单独 import 网络 preload 不生效。这两轮失败全部保留，不删除或淡化。
 
-正确的 Linux 验证入口先显式加载 `runtime/ohos/sim/marker.mjs`，再加载原生产 `runtime/ohos/net/preload.mjs`；严格模式使用原 `sim/preload.mjs` 加同一网络 preload。它们使用内置 Fetch 和现有生产 HTTP dispatcher，未载入源码 Fetch bundle、未更改生产平台判断、未新增环境开关。完整41项网络矩阵本身明确构造生产dispatcher；取消24项也明确构造dispatcher。FormData8项真实HTTP使用经过上述引导的global Fetch。第9项惰性Blob仍是精确源叶子检查，不能把它冒称全部来自二进制。
+正确的 Linux 验证入口先显式加载 `runtime/ohos/sim/marker.mjs`，再加载原生产 `runtime/ohos/net/preload.mjs`；严格模式使用原 `sim/preload.mjs` 加同一网络 preload（上述 sim/net 文件均已随 runtime/ohos 移除）。它们使用内置 Fetch 和现有生产 HTTP dispatcher，未载入源码 Fetch bundle、未更改生产平台判断、未新增环境开关。完整41项网络矩阵本身明确构造生产dispatcher；取消24项也明确构造dispatcher。FormData8项真实HTTP使用经过上述引导的global Fetch。第9项惰性Blob仍是精确源叶子检查，不能把它冒称全部来自二进制。
 
 因此本次结论是：**固定原生二进制 + 生产 HTTP dispatcher 的五项旧失败及扩展矩阵闭合**。没有宣称未启用OH网络层的默认Undici客户端可以在无Wasm下联网。
 

@@ -30,7 +30,7 @@ void _publisher(WorkshopPublishSample sample, String kind) {
   expect(access.worker, stateOrigin);
   expect(access.account, Uri.parse('https://github.com'));
   expect(access.capabilities!.account.origin, access.account);
-  expect(access.capabilities!.preview!.sources, {'pet-idle', 'companion-preview'});
+  expect(access.capabilities!.preview!.sources, {'pet-idle', 'theme-preview'});
   expect(state.pendingChecked, isTrue);
   expect(state.working, isFalse);
   expect(state.source!.kind, kind);
@@ -86,10 +86,12 @@ void main() {
       expect(item.entry.toJson(), workshopSamplePreviewEntry(kind: kind).toJson());
       _preview(item.entry.preview!, item.entry.metadata);
     });
+  }
 
+  for (final kind in ['pet', 'theme']) {
     test('$kind selected, ready and known pending snapshots retain one preview intent', () async {
       final selected = await (kind == 'pet'
-        ? publishPetPreviewSelected() : publishCompanionPreviewSelected());
+        ? publishPetPreviewSelected() : publishThemePreviewSelected());
       _publisher(selected, kind);
       expect(selected.publish.phase, WorkshopPublishPhase.idle);
       expect(selected.publish.input.rightsConfirmed, isFalse);
@@ -98,7 +100,7 @@ void main() {
       expect(selected.publish.result, isNull);
       expect(selected.publish.error, isNull);
       final input = selected.publish.source!.preview!;
-      if (kind == 'companion') {
+      if (kind == 'theme') {
         expect((input.width, input.height, input.size), (2, 3, workshopSamplePreviewPng().length));
       } else {
         expect(input.width, isNull, reason: 'the pet selection contains a mode, not derived image bytes');
@@ -106,7 +108,7 @@ void main() {
       }
 
       final ready = await (kind == 'pet'
-        ? publishPetPreviewReady() : publishCompanionPreviewReady());
+        ? publishPetPreviewReady() : publishThemePreviewReady());
       _publisher(ready, kind);
       final metadata = ready.publish.preparedMetadata!;
       expect(ready.publish.phase, WorkshopPublishPhase.ready);
@@ -118,14 +120,11 @@ void main() {
       if (kind == 'pet') {
         expect(ready.publish.files, ['pack.json', 'idle.png']);
       } else {
-        expect(ready.publish.files, [
-          'character/character.json', 'character/model.model3.json',
-          'character/model.moc3', 'character/texture.png', 'character/preview.png',
-        ]);
+        expect(ready.publish.files, ['preview.png', 'theme.json']);
       }
 
       final pending = await (kind == 'pet'
-        ? publishPetPreviewAwaitingReview() : publishCompanionPreviewAwaitingReview());
+        ? publishPetPreviewAwaitingReview() : publishThemePreviewAwaitingReview());
       _publisher(pending, kind);
       final result = pending.publish.result!;
       expect(pending.publish.phase, WorkshopPublishPhase.complete);
@@ -147,7 +146,7 @@ void main() {
 
   for (final (kind, code, factory) in [
     ('pet', 'workshop_preview_dimensions', publishPetPreviewDimensionsFailed),
-    ('companion', 'workshop_preview_conflict', publishCompanionPreviewConflictFailed),
+    ('theme', 'workshop_preview_conflict', publishThemePreviewConflictFailed),
   ]) {
     test('$kind preparation exposes the actual notifier error for $code', () async {
       final sample = await factory();
@@ -164,15 +163,15 @@ void main() {
     });
   }
 
-  test('a rejected companion input is a caller error before any notifier action', () async {
+  test('a rejected theme input is a caller error before any notifier action', () async {
     final harness = PublishHarness();
     try {
       await harness.start();
       expect(harness.controller.selectSource(const WorkshopPublishSource(
-        kind: 'companion', localId: 'companion', name: 'Companion')), isTrue);
+        kind: 'theme', localId: 'theme', name: 'Theme')), isTrue);
       expect(harness.controller.setInput(workshopSampleInput()), isTrue);
       final before = harness.state;
-      expect(() => WorkshopPreviewInput.companionPng(Uint8List(0)),
+      expect(() => WorkshopPreviewInput.themePng(Uint8List(0)),
         throwsA(isA<WorkshopException>().having((error) => error.code, 'code', 'workshop_preview_size')));
       expect(harness.state, same(before));
       expect(harness.state.source!.preview, isNull);

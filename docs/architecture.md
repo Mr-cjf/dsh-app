@@ -73,8 +73,8 @@ Flutter Dart ── MethodChannel ──> Swift（DshPlugin / EngineChannel）
 | `site/` | 官网与分享页静态站 | `home/`、`share/` | sparse-checkout 外 |
 | `tooling/` | 构建/发版/真机脚本与 Python 工具 | `build-apk.sh`、`dev-run.sh`、`release_assets.py` | |
 | `app/ohos/` | 鸿蒙 ArkTS 宿主工程（Ability、通道插件、运行时、桌面卡片） | `entry/src/main/ets/entryability/EntryAbility.ets` | Android 不读；§3B |
-| `runtime/ohos/` | 鸿蒙本机引擎：Node 宿主、虚拟进程、生命周期、组成器、Linux 客体 | `package/compose-runtime.py`、`preload.mjs` | 只进 OH 组成物 |
-| `tooling/ohos/` | 鸿蒙构建、ArkTS 检查、门禁、真机脚本 | `check-arkts.sh`、`run-gates.sh`、`device.sh` | `research/` 是一次性实验记录 |
+| `runtime/ohos/` | 鸿蒙本机引擎（Node 宿主、虚拟进程、生命周期、组成器、Linux 客体）的宿主实现，已不在本仓库 | 现仅保留 `licenses/` | 只进 OH 组成物 |
+| `tooling/ohos/` | 鸿蒙构建与 ArkTS 检查 | `check-arkts.sh`、`build-hap.sh` | 原 `run-gates.sh`（门禁）、`device.sh`（真机脚本）与 `research/`（一次性实验记录）均已移除 |
 | `docs/` | 设计（50）、维护合同（61）、测试（14）、用户指南、插件教程 | `architecture.md`（本文） | §8 有索引 |
 | `.github/workflows/` | CI（ci/goldens/pr-gate/runtime/ohos-compile） | `ci.yml` | §9 |
 | `.agents/skills/` | 内部流程技能：pr/review/audit/bug/vuln-check | `SKILL.md` | |
@@ -241,19 +241,19 @@ Android/iOS 后台执行的机制、系统回收恢复和三方方案取舍见 [
 
 ### 3.6 iOS 原生层（Swift）
 
-`app/ios/Runner/AppDelegate.swift` 注册 `DshPlugin`，后者把文件、通知、相册、语音等通道接到同一 Flutter 引擎。`EngineChannel.swift` 实现 `dsh/runtime`：在 App 沙盒安装运行时，启动同进程 NodeMobile 的 `dsh web`，把本机地址与状态交给 Dart；Dart 的 `LocalPaths.load()` 在首帧前向它读取 `guestRoot`，新会话才会使用真实的 iOS 工作目录。iOS 工程用 Swift Package Manager，包含单独签名的 NodeHost、原生 addon 和可选 `DshGuest.framework`，见 [`app/ios/README.md`](../app/ios/README.md)。
+`app/ios/Runner/AppDelegate.swift` 注册 `DshPlugin`，后者把文件、通知、相册、语音等通道接到同一 Flutter 引擎。`EngineChannel.swift`（已移除）实现 `dsh/runtime`：在 App 沙盒安装运行时，启动同进程 NodeMobile 的 `dsh web`，把本机地址与状态交给 Dart；Dart 的 `LocalPaths.load()` 在首帧前向它读取 `guestRoot`，新会话才会使用真实的 iOS 工作目录。iOS 工程用 Swift Package Manager，包含单独签名的 NodeHost、原生 addon 和可选 `DshGuest.framework`，见 `app/ios/README.md`（已移除）。
 
 | 入口 | 职责与边界 |
 |---|---|
-| `runtime/ios/`、`tooling/ios/prepare-engine.sh`、`specialize-runtime.py` | 在验证过的共享运行时组合上做 iOS 特化，生成 `Engine/runtime.zip`；NodeMobile 24.22.1 与 framework 随 App 签名，不把 Android PRoot/APK 产物直接放进 IPA |
-| `tooling/ios/ish/`、`GuestChannel.swift` | 可选 Linux guest。未安装时用 just-bash；安装 guest 后才有真实 Linux 环境，Python 等包还取决于 guest 内实际安装情况 |
-| `runtime/ios/phone/`、`IOSPhoneBridge.swift`、`IOSPhoneRunner.swift` | 引擎的手机工具请求以运行代/会话所有者绑定，经原生任务授权后选择 CoreDevice 或已启用的 XCTest；失败结果不自动跨路线重放 |
-| `IOSPhoneCoreDevice.swift`、`IOSPhoneSelfRunner.swift`、`PhoneRunner/` | CoreDevice 负责可用的应用控制和观察；本机缺少输入服务时，已签名的独立 PhoneRunner 承担 XCTest 元素观察与点按。能力以设备实际服务和用户设置为准 |
-| `IOSPhoneTaskConsent.swift`、`ContinuedRun.swift` | 每个手机任务首次在前台授权，最长 30 分钟；后续普通动作可在目标 App 前台继续。离开 DSH Go 时才请求 iOS 26 持续任务，系统可拒绝、过期或中止；画中画不是手机操控准入条件 |
-| `CompanionWidget/`、`IOSCompanionWidget.swift` | WidgetKit 小/中尺寸伙伴卡；主 App 写有限展示快照到专用 Keychain，扩展只读快照，不分享 Host 凭据 |
-| `PetOverlay/IOSPetOverlay.swift`、`VoiceChannel.swift`、`IOSAudioSessionCoordinator.swift` | 像素宠物 PiP 默认关闭且可选；`dsh/voice` 负责系统听写/录音，`dsh/speech` 负责通话与朗读 PCM，音频会话由原生协调器管理 |
+| `runtime/ios/`、`tooling/ios/prepare-engine.sh`、`specialize-runtime.py`（均已移除） | 在验证过的共享运行时组合上做 iOS 特化，生成 `Engine/runtime.zip`；NodeMobile 24.22.1 与 framework 随 App 签名，不把 Android PRoot/APK 产物直接放进 IPA |
+| `tooling/ios/ish/`、`GuestChannel.swift`（均已移除） | 可选 Linux guest。未安装时用 just-bash；安装 guest 后才有真实 Linux 环境，Python 等包还取决于 guest 内实际安装情况 |
+| `runtime/ios/phone/`、`IOSPhoneBridge.swift`、`IOSPhoneRunner.swift`（均已移除） | 引擎的手机工具请求以运行代/会话所有者绑定，经原生任务授权后选择 CoreDevice 或已启用的 XCTest；失败结果不自动跨路线重放 |
+| `IOSPhoneCoreDevice.swift`、`IOSPhoneSelfRunner.swift`、`PhoneRunner/`（均已移除） | CoreDevice 负责可用的应用控制和观察；本机缺少输入服务时，已签名的独立 PhoneRunner 承担 XCTest 元素观察与点按。能力以设备实际服务和用户设置为准 |
+| `IOSPhoneTaskConsent.swift`、`ContinuedRun.swift`（均已移除） | 每个手机任务首次在前台授权，最长 30 分钟；后续普通动作可在目标 App 前台继续。离开 DSH Go 时才请求 iOS 26 持续任务，系统可拒绝、过期或中止；画中画不是手机操控准入条件 |
+| `CompanionWidget/`、`IOSCompanionWidget.swift`（均已移除） | WidgetKit 小/中尺寸伙伴卡；主 App 写有限展示快照到专用 Keychain，扩展只读快照，不分享 Host 凭据 |
+| `PetOverlay/IOSPetOverlay.swift`（已移除）、`VoiceChannel.swift`、`IOSAudioSessionCoordinator.swift` | 像素宠物 PiP 默认关闭且可选；`dsh/voice` 负责系统听写/录音，`dsh/speech` 负责通话与朗读 PCM，音频会话由原生协调器管理 |
 
-iOS 仍有明确缺口：内置视频预览、通话实时 PCM 字幕、网页伙伴画中画渲染和 APK 式自更新没有等价原生实现；相关入口须降级或隐藏。每次共享 Flutter 新增平台通道，都要核对 iOS 注册及方法返回类型；当前清单和轻量 CI 检查在 [`tooling/ios/CHANNEL_COVERAGE.md`](../tooling/ios/CHANNEL_COVERAGE.md)。真机上的后台持续执行、XCTest 输入与可选 guest 软件包不能由模拟器编译推断。
+iOS 仍有明确缺口：内置视频预览、通话实时 PCM 字幕、网页伙伴画中画渲染和 APK 式自更新没有等价原生实现；相关入口须降级或隐藏。每次共享 Flutter 新增平台通道，都要核对 iOS 注册及方法返回类型；当前清单和轻量 CI 检查在 `tooling/ios/CHANNEL_COVERAGE.md`（已移除）。真机上的后台持续执行、XCTest 输入与可选 guest 软件包不能由模拟器编译推断。
 
 ## 3B. 鸿蒙宿主层（ArkTS）
 
@@ -269,7 +269,7 @@ iOS 仍有明确缺口：内置视频预览、通话实时 PCM 字幕、网页�
 │   └─ NativeHost 首次按需加载 libdsh_host.so（Ark N-API）                          │
 │        └─ C ABI → libnode.so：Node 24.22.1 --jitless，独立线程，一进程只启动一次  │
 │             dsh web + dsh-go-bridge，补丁 = 公共链 + OH 覆盖补丁                  │
-│             虚拟进程 runtime/ohos/process：just-bash、JS rg、isomorphic-git、     │
+│             虚拟进程（原实现已移除）：just-bash、JS rg、isomorphic-git、          │
 │             node 脚本走 Worker；可选 Linux 客体（TinyEMU，libdsh_linux.so）       │
 └──────────────────────────────────────────────────────────────────────────────────┘
 ```
@@ -281,13 +281,13 @@ iOS 仍有明确缺口：内置视频预览、通话实时 PCM 字幕、网页�
 | 部分 | 位置 | 说明 |
 |---|---|---|
 | ArkTS 工程 | `app/ohos/entry/src/main/ets/` | 构建与现状见 [`app/ohos/README.md`](../app/ohos/README.md)；凭据见 `app/ohos/secrets.md` |
-| 原生宿主 | `app/ohos/entry/src/main/cpp/`、`runtime/ohos/native/`、`runtime/ohos/node/` | `libdsh_host.so`（hvigor 现编）、`libnode.so` 等由 `build-hap-libs.py` 构建 |
-| 运行时组成 | `runtime/ohos/package/compose-runtime.py` | 一个 Stored `runtime.zip` 放在 HAP rawfile，安装时逐文件核 size/SHA |
+| 原生宿主 | `app/ohos/entry/src/main/cpp/`；`runtime/ohos/native/`、`runtime/ohos/node/` 已不在本仓库 | `libdsh_host.so`（hvigor 现编）、`libnode.so` 等由 `build-hap-libs.py` 构建 |
+| 运行时组成 | 原 `runtime/ohos/package/compose-runtime.py`（已不在本仓库） | 一个 Stored `runtime.zip` 放在 HAP rawfile，安装时逐文件核 size/SHA |
 | 引擎补丁 | `runtime/patches/series` + `pins.json` 的 `targetSets` | `series` 是唯一顺序；`android` 集合等于 main 的整条链，`ohos` 集合是公共链加 `ohos-*` 覆盖补丁。**新补丁必须登记进两个集合之一或两者**，否则 rtbuild 拒绝构建 |
-| OH 专属 JS | `runtime/ohos/{process,lifecycle,capabilities,publication,linux,net,plugins,preload.mjs}` | 只进 OH 组成物，Android 运行时字节不受影响 |
+| OH 专属 JS | 原 `runtime/ohos/` 下的 process、lifecycle、capabilities、publication、linux、net、plugins 与 `preload.mjs`（均已不在本仓库） | 只进 OH 组成物，Android 运行时字节不受影响 |
 | Dart 分支 | `state/android_features.dart` | `operatingSystemProvider`、`androidSystemFeaturesProvider`；另有少量 `*_ohos.dart`（语音、Linux、附件、空闲诊断） |
 | 无 OH 版的插件 | `app/ohos/pubspec_overrides.ohos.yaml`、`tooling/ohos/vendor_platform_switches.py`、`patch_framework.py` | 只在构建 HAP 时生效，不影响 Android |
-| 用户指南 | `docs/guide/harmony/` | 鸿蒙版单独一套，`guide_sync.py` 生成 `app/assets/skills/dsh-go-guide/harmony-*` |
+| 用户指南 | （暂无） | 鸿蒙版目前没有独立用户指南，`guide_sync.py` 只生成 zh/en 两套（`app/assets/skills/dsh-go-guide/`） |
 
 规则：
 
@@ -388,7 +388,7 @@ DSH npm 前缀（runtime/locks）→ rtbuild 按 series 应用目标平台的补
 → Gradle flavor 打为 APK 资产
 ```
 
-上图是 Android 构建链。iOS 则从同一 DSH 版本和桥出发：`runtime/ohos/package/prepare-inputs.py` 先准备隔离的 npm 前缀，`compose-runtime.py` 组合共享运行时，再由 `tooling/ios/specialize-runtime.py` 换入 iOS 的图像、存储与原生 addon 路径；`tooling/ios/prepare-engine.sh` 把 `runtime.zip`、NodeMobile 和 addon/framework 输入放到 `app/ios/Engine/`。Xcode 编译 iOS framework 并嵌入 App，产物与缓存不进 git。可选 iSH guest 单独构建，不是共享运行时 ZIP 的替代。
+上图是 Android 构建链。iOS 则从同一 DSH 版本和桥出发：原 `runtime/ohos/package/prepare-inputs.py`（已不在本仓库）先准备隔离的 npm 前缀，`compose-runtime.py`（已不在本仓库）组合共享运行时，再由 `tooling/ios/specialize-runtime.py`（已移除）换入 iOS 的图像、存储与原生 addon 路径；`tooling/ios/prepare-engine.sh`（已移除）把 `runtime.zip`、NodeMobile 和 addon/framework 输入放到 `app/ios/Engine/`（已移除）。Xcode 编译 iOS framework 并嵌入 App，产物与缓存不进 git。可选 iSH guest 单独构建，不是共享运行时 ZIP 的替代。
 
 升级：`manifest.upgrade` → `RuntimeInstaller` 解 staging → `EngineUpgrade` 事务
 （`engine.prepare` → `engine.upgrade` → 换入 → `rootfs.version`）→ 只替换固定引擎路径，
@@ -414,7 +414,7 @@ DSH npm 前缀（runtime/locks）→ rtbuild 按 series 应用目标平台的补
   Dart 侧 `dsh_client` 用 token 换 cookie（`dsh-auth-<base64url(sha256(authority))>`，30 天，绑定 host:port），
   之后 HTTP/WS 带 cookie、不带 Origin；WebView 兜底直接打开 `http://127.0.0.1:3080/?token=…`。
 - iOS Xcode 用 `Runner.xcworkspace`、Swift Package Manager；带本机引擎的构建必须先运行
-  `tooling/ios/prepare-engine.sh`。`EngineChannel` 在 App 内启动 NodeMobile 和本机 `dsh web`，
+  `tooling/ios/prepare-engine.sh`（已移除）。`EngineChannel`（已移除）在 App 内启动 NodeMobile 和本机 `dsh web`，
   通过实际端口与 token 建立本机连接；不能把 Android 的固定端口或 APK 安装器带过来。
 
 ## 6. 关键约束速查
@@ -428,7 +428,7 @@ DSH npm 前缀（runtime/locks）→ rtbuild 按 series 应用目标平台的补
 7. **本机限制**：这台开发机是手机，默认不跑全量测试/编译，见 `AGENTS.local.md`。
 8. **鸿蒙**：按功能分支、不全局放开；不改变 Android 的运行时字节；新引擎补丁登记进 `pins.json` 的 `targetSets`（§3B）。
 9. **iOS 准入**：共享 Dart 通道编译通过不代表 Swift 已注册；查看
-   `tooling/ios/CHANNEL_COVERAGE.md`，并在实际 iPhone 上验收手机操控、可选 guest 与覆盖安装。
+   `tooling/ios/CHANNEL_COVERAGE.md`（已移除），并在实际 iPhone 上验收手机操控、可选 guest 与覆盖安装。
 
 ## 7. 改哪儿：任务导航
 
@@ -445,17 +445,17 @@ DSH npm 前缀（runtime/locks）→ rtbuild 按 series 应用目标平台的补
 | 引擎补丁/升级 | §5.4/§5.5、`docs/maintenance/*-contract.md` | `runtime/patches/**`、`runtime/build-runtime.sh` | `python3 -I runtime/tests/test_patch_dsh.py`（构建需 x86_64 主机） |
 | 本机引擎生命周期 | `docs/design/runtime-cold-start.md` | Kotlin `runtime/`、`state/engine_control.dart` | 真机 + `(cd app/android && gradle :app:testArm64DebugUnitTest)` |
 | 手机操控 | `docs/design/phone-*.md` | Kotlin `phone/`、`state/phone_state.dart` | 真机 |
-| iOS 引擎 / guest | §3.6、`app/ios/README.md` | `EngineChannel.swift`、`runtime/ios/`、`tooling/ios/prepare-engine.sh` | iOS compile/guest CI + 真机启动 |
-| iOS 手机操控 | §3.6、`tooling/ios/phone-self-runner/README.md` | `IOSPhoneRunner.swift`、`IOSPhoneCoreDevice.swift`、`PhoneRunner/` | CoreDevice 服务探测、真机截图/输入/返回，逐项核对 |
-| iOS 小组件 / 语音 / PiP | §3.6、`tooling/ios/CHANNEL_COVERAGE.md` | `CompanionWidget/`、`VoiceChannel.swift`、`PetOverlay/` | 对应原生/Flutter 测试 + 真机行为 |
+| iOS 引擎 / guest | §3.6、`app/ios/README.md`（已移除） | `EngineChannel.swift`、`runtime/ios/`、`tooling/ios/prepare-engine.sh`（均已移除） | iOS compile/guest CI（已移除）+ 真机启动 |
+| iOS 手机操控 | §3.6、`tooling/ios/phone-self-runner/README.md`（已移除） | `IOSPhoneRunner.swift`、`IOSPhoneCoreDevice.swift`、`PhoneRunner/`（均已移除） | CoreDevice 服务探测、真机截图/输入/返回，逐项核对 |
+| iOS 小组件 / 语音 / PiP | §3.6、`tooling/ios/CHANNEL_COVERAGE.md`（已移除） | `CompanionWidget/`（已移除）、`VoiceChannel.swift`、`PetOverlay/`（已移除） | 对应原生/Flutter 测试 + 真机行为 |
 | 远程连接 | `docs/testing/remote-*.md` | `packages/dsh_remote`、`app/lib/remote/` | `cd packages/dsh_remote && dart test` |
 | 自更新 | `docs/design/self-update-installation.md` | `state/update_state.dart`、Kotlin `update/` | `dart test` + 真机 |
 | 插件 SDK | `docs/plugins/README.md`、`sdk/plugin-kit/README.md` | `sdk/plugin-kit/**` | 按序生成链（§9） |
 | 插件市场 | `docs/design/plugin-market.md` | `market/**`、`state/plugins/plugin_market.dart` | `cd market && npm test` |
 | CI/构建 | `docs/release.md`、`CONTRIBUTING.md` | `.github/workflows/**`、`tooling/**` | 看 `CI OK` |
-| 鸿蒙功能/通道 | §3B、`docs/design/harmonyos/README.md` 与对应专题 | `app/ohos/entry/src/main/ets/plugins/`、Dart 侧同名通道、`state/android_features.dart` | `tooling/ohos/check-arkts.sh`、对应 `runtime/tests/ohos/` 或 `tooling/ohos/tests/` |
-| 鸿蒙本机引擎 | `docs/design/harmonyos/README.md` §1–§2 | `runtime/ohos/**`、`app/ohos/.../ets/runtime/` | `bash tooling/ohos/run-gates.sh`（`tooling/ohos/GATES.zh.md`） |
-| 鸿蒙用户指南 | §8 | `docs/guide/harmony/**` | `python3 app/tool/guide_sync.py --check` |
+| 鸿蒙功能/通道 | §3B、`docs/design/harmonyos/README.md` 与对应专题 | `app/ohos/entry/src/main/ets/plugins/`、Dart 侧同名通道、`state/android_features.dart` | `tooling/ohos/check-arkts.sh`、对应 `runtime/tests/ohos/` 或 `tooling/ohos/tests/`（已移除） |
+| 鸿蒙本机引擎 | `docs/design/harmonyos/README.md` §1–§2 | `runtime/ohos/`（现仅保留 `licenses/`，宿主实现已不在本仓库）、`app/ohos/.../ets/runtime/` | 原鸿蒙全量门禁脚本 `tooling/ohos/run-gates.sh` 与 `GATES.zh.md` 已不在本仓库 |
+| 鸿蒙用户指南 | （暂无） | 鸿蒙版目前没有独立用户指南，`guide_sync.py` 只生成 zh/en 两套 | `python3 app/tool/guide_sync.py --check` |
 
 ## 8. 文档索引（docs/）
 
@@ -465,7 +465,7 @@ DSH npm 前缀（runtime/locks）→ rtbuild 按 series 应用目标平台的补
 | `docs/design/` | 55 | 实现规格/方案：改对应子系统前读（`bridge-contract`、`native-plugins-*`、`runtime-*`、`plugin-*`、`settings-ia`、`rendering`、`pets`、`companion`、`phone-*`、`share-*`、`self-update-installation` 等） |
 | `docs/maintenance/` | 61 | 45 份 `*-contract` 是某行为/补丁的合同（复现+边界+测试），改对应代码前读；其余是故障/迁移记录 |
 | `docs/testing/` | 14 | 真机/专项验证记录（remote、self-update、android-shell 等） |
-| `docs/guide/` | 12+12 | 用户指南（中文/英文），App 内置技能输入；`docs/guide/harmony/` 是鸿蒙版单独一套 |
+| `docs/guide/` | 12+12 | 用户指南（中文/英文），App 内置技能输入；鸿蒙版目前没有独立用户指南 |
 | `docs/design/harmonyos/` | — | 鸿蒙宿主与本机引擎：`README.md` 是总览和现状，其余是逐个通道/组件的协议与证据 |
 | `docs/plugins/` | 23+23 | 插件作者教程（含能力边界、发布与上架） |
 | `docs/pets/` | 2 | 宠物包作者指南（格式/导入/校验/发布） |
@@ -489,12 +489,12 @@ DSH npm 前缀（runtime/locks）→ rtbuild 按 series 应用目标平台的补
 | Android JVM | `(cd app/android && gradle :app:testArm64DebugUnitTest)`（需 JDK17） |
 | 真机 | `tooling/dev-run.sh`（热重载）/ `tooling/build-apk.sh`；真机结论不能由桌面替代 |
 | 鸿蒙 ArkTS | `tooling/ohos/check-arkts.sh --sdk <OpenHarmony SDK> --hms-stubs`（严格 ArkTS 真编译，Linux 可跑） |
-| 鸿蒙全量门禁 | `bash tooling/ohos/run-gates.sh --config <inputs.json> --out <dir>`：运行时、虚拟进程、通道、Flutter、与 main 的 Android 对照；输入见 `gate-inputs.example.json` |
-| 鸿蒙真机 | Actions `ohos-aot-<sha>` → `check-arkts.sh --full …` → `tooling/ohos/device.sh install <hap>`（见 `app/ohos/README.md`） |
-| iOS | `python3 -B tooling/ios/test-channel-contract.py`；`iOS compile`/`iOS guest`/`iOS UI tour` CI；Xcode unsigned 编译和签名后的真机安装分别记录 |
+| 鸿蒙全量门禁 | 原 `tooling/ohos/run-gates.sh --config <inputs.json> --out <dir>`（已不在本仓库）：运行时、虚拟进程、通道、Flutter、与 main 的 Android 对照；输入示例 `gate-inputs.example.json` 亦已移除 |
+| 鸿蒙真机 | Actions `ohos-aot-<sha>` → `check-arkts.sh --full …` → 原 `tooling/ohos/device.sh install <hap>`（已不在本仓库；流程见 `app/ohos/README.md`） |
+| iOS | `python3 -B tooling/ios/test-channel-contract.py`（已移除）；`iOS compile`/`iOS guest`/`iOS UI tour` CI（已移除）；Xcode unsigned 编译和签名后的真机安装分别记录 |
 
 CI：`.github/workflows/ci.yml` 按 paths-filter 在 PR 上跑改动涉及部分，push `main` 全量，看 `CI OK`；
-`ios-compile.yml`、`ios-guest.yml`、`ios-ui-tour.yml` 在相关路径改动时检查 iOS 编译、运行时与界面（含 `main`），
+`ios-compile.yml`、`ios-guest.yml`、`ios-ui-tour.yml`（均已移除）曾用于在相关路径改动时检查 iOS 编译、运行时与界面（含 `main`），
 不能代替签名和 iPhone 真机结果；`ohos-compile.yml` 在推到 `claude/harmonyos-ohos`、`ohos/**` 时于 macOS 编鸿蒙 Dart 产物（`ohos-aot-<sha>`）；
 `pr-gate.yml` 关闭外部 PR；`goldens.yml` 手动渲染 golden。
 本机（手机）默认只做静态阅读/轻量检查，不跑全量测试/编译（`AGENTS.local.md`）。

@@ -5,7 +5,7 @@ import '../../state/app_info.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 
-/// The dsh-go mark: the terminal window from the app's icon set ([AppIcons.command]),
+/// The DSH App mark: the terminal window from the app's icon set ([AppIcons.command]),
 /// on its own or on the launcher tile.
 ///
 /// - By default the mark takes the theme's accent colour.

@@ -181,10 +181,15 @@ class FakeShareNet implements ShareNet {
 }
 
 /// A throwaway rootfs with DSH home in it.
-GuestFs tempGuest() {
+///
+/// [withSkillsRoot] creates an empty `$DSH_HOME/skills`, as an installed DSH
+/// home has. Reading treats a missing root as "nothing installed", so a case
+/// that tests a missing or file-shaped skills root passes `false`.
+GuestFs tempGuest({bool withSkillsRoot = true}) {
   final runtime = Directory.systemTemp.createTempSync('share-guest-');
   final root = Directory('${runtime.path}/rootfs')..createSync();
   Directory('${root.path}/root/.dsh').createSync(recursive: true);
+  if (withSkillsRoot) Directory('${root.path}/root/.dsh/skills').createSync();
   return GuestFs(root);
 }
 

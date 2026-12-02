@@ -43,6 +43,8 @@ URI 只能来自本次系统 picker 的返回值。逐项核对固定 `file://do
 
 ## 实际检查与重跑
 
+`tooling/ohos/tests/web-files.test.mjs`（已移除）的原运行命令：
+
 ```sh
 node --test --test-isolation=none tooling/ohos/tests/web-files.test.mjs
 ```

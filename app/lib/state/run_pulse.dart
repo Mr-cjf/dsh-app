@@ -1,5 +1,5 @@
 // What the live stream says about a running turn that the transcript does not
-// keep, i.e. how fast tokens are flowing right now (for the whale-tail
+// keep, i.e. how fast tokens are flowing right now (for the brand-mark
 // indicator) and whether the context is being compacted. The token estimate
 // follows DeepSeek's published rule of thumb (1 Chinese character ≈ 0.6
 // token, 1 English character ≈ 0.3 token).
@@ -90,7 +90,7 @@ class TokenRateMeter {
   }
 }
 
-/// 速度 → 鲸尾的四档,带迟滞。
+/// 速度 → 品牌标记的四档,带迟滞。
 ///
 /// | 档 | 意思 | 进入 | 退出 |
 /// |---|---|---|---|
@@ -146,7 +146,7 @@ class SpeedGauge {
   }
 }
 
-/// 一个会话的实时脉搏:鲸尾档位、估算速度、是否正在压缩上下文。
+/// 一个会话的实时脉搏:品牌标记档位、估算速度、是否正在压缩上下文。
 ///
 /// [ChatController] 把每个事件交给 [observe];界面监听它(档位或压缩状态
 /// 变了才通知)。有 token 在流时每 [tick] 重算一次,停下来回到 1 档后计时器
@@ -182,7 +182,7 @@ class RunPulse extends ChangeNotifier {
   double _tps = 0;
   DateTime? _compactingSince;
 
-  /// 鲸尾档位 1–4。
+  /// 品牌标记档位 1–4。
   int get level => gauge.level;
 
   /// 最近一次算出的速度(token/秒,已校准);停着为 0。

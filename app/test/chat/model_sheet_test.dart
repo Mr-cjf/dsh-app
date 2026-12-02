@@ -9,7 +9,6 @@ import 'package:dsh_app/state/settings_state.dart';
 import 'package:dsh_app/ui/chat/chat_screen.dart';
 import 'package:dsh_app/ui/chat/empty_state.dart';
 import 'package:dsh_app/ui/chat/model_sheet.dart';
-import 'package:dsh_app/ui/chat/widgets/whale_tail.dart';
 import 'package:dsh_app/ui/common/app_sheet.dart';
 import 'package:dsh_app/ui/common/segmented_pill.dart';
 import 'package:dsh_app/ui/common/sheet_title_bar.dart';
@@ -168,7 +167,6 @@ ModelSelection? _picked(WidgetTester tester, ChatHarness harness) {
 void main() {
   setUpAll(() async {
     await loadTestFonts();
-    await WhaleSprites.load();
     chatClock = () => DateTime(2026, 10, 23, 15, 20);
   });
 

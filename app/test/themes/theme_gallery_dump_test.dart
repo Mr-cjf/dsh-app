@@ -24,7 +24,6 @@ import 'package:dsh_app/state/chat_state.dart';
 import 'package:dsh_app/ui/chat/chat_screen.dart';
 import 'package:dsh_app/ui/chat/empty_state.dart';
 import 'package:dsh_app/ui/chat/widgets/live_clock.dart';
-import 'package:dsh_app/ui/chat/widgets/whale_tail.dart';
 import 'package:dsh_app/ui/common/side_insets.dart';
 import 'package:dsh_app/ui/theme/theme.dart';
 import 'package:dsh_client/dsh_client.dart';
@@ -138,7 +137,6 @@ void main() {
     setUpAll(() async {
       await loadTestFonts();
       await _loadSerif();
-      await WhaleSprites.load();
       chatClock = () => DateTime(2026, 10, 23, 15, 20);
       runClock = () => DateTime(2026, 10, 23, 15, 20);
       Directory(_outDir!).createSync(recursive: true);

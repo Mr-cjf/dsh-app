@@ -1,0 +1,9 @@
+# NOTE (Windows): build outputs of this HAR; nothing here is validated yet.
+/node_modules
+/oh_modules
+/.preview
+/build
+/.cxx
+/.test
+# Cargokit copies the built libdsh_core.so here during an OHOS build.
+/libs

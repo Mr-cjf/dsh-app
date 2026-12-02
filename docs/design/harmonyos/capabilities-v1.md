@@ -156,6 +156,6 @@ Android 的选中 DSH diff、pins 和 companion 字节输入与基底一致，�
 
 此值是 v1 的新增枚举项。旧客户端将它读成 unknown，不能当作 none；新客户端的 `RuntimeNodeScripts.workerRebased` 只接受线值 `worker-rebased`，不接受 Dart 拼写 `workerRebased`。原有 worker、process、none 的解析不变。
 
-该后端只执行本地 `.js` / `.cjs` / `.mjs` 文件。专属 Worker 中的 `process.cwd/chdir` 及固定清单里的公开 `fs` / `fs/promises` 路径参数使用调用的工作区；主线程与普通 Worker 不变。原生 addon、`process.binding` 仍看到进程 cwd，交互 stdin、PTY 和 `child_process` 不可用，不能由这个值推导出 OS 子进程或完整安全沙箱。实际语义、测试及已知差异见 [O4-Node-Worker.md](../../../runtime/ohos/process/O4-Node-Worker.md)。
+该后端只执行本地 `.js` / `.cjs` / `.mjs` 文件。专属 Worker 中的 `process.cwd/chdir` 及固定清单里的公开 `fs` / `fs/promises` 路径参数使用调用的工作区；主线程与普通 Worker 不变。原生 addon、`process.binding` 仍看到进程 cwd，交互 stdin、PTY 和 `child_process` 不可用，不能由这个值推导出 OS 子进程或完整安全沙箱。实际语义、测试及已知差异见 `O4-Node-Worker.md`（已移除）。
 
-主线 Flutter 界面负责消费新增枚举。本包只交协议与纯 Dart 模型：`app/lib/ui/engine/engine_capabilities.dart` 的穷尽 switch 必须在合入模型时同步增加 workerRebased 分支。精确衔接片段见 O4 文档；模型测试通过不表示尚未更新的整个 App 可编译。
+主线 Flutter 界面负责消费新增枚举。本包只交协议与纯 Dart 模型：`app/lib/ui/engine/engine_capabilities.dart` 的穷尽 switch 必须在合入模型时同步增加 workerRebased 分支。精确衔接片段见 O4 文档（已移除）；模型测试通过不表示尚未更新的整个 App 可编译。

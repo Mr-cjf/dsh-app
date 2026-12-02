@@ -44,7 +44,7 @@ AOSP 16.0 / QPR1 / QPR2 / 17 的 `Notification.hasPromotableCharacteristics()` �
 | 宠物 attention / error | 做完了 / 出错了 | 「完成」/「出错」 | 只在 App 不在前台时显示宠物这一下，跟随「一轮完成」「出错或被停下」两个通知开关 |
 
 - 手机操控优先：DSH 在动你的手机，这是最需要看见、也最需要能随时停下的事。
-- 文案由宠物状态归约（`PetMood`）而来，岛和宠物说的永远一致；大图标是当前宠物在这个状态下的第一帧（Deepy 敲电脑、举牌、蹦跳），没选宠物就不放。
+- 文案由宠物状态归约（`PetMood`）而来，岛和宠物说的永远一致；大图标是当前宠物在这个状态下的第一帧（敲电脑、举牌、蹦跳），没选宠物就不放。
 - 点击打开宠物的「最相关对话」，和点悬浮宠物去的是同一个地方。
 - 审批按钮仍只放在「等你确认」通知上，实时活动不重复放。
 - 锁屏隐藏敏感内容时只显示「DSH 正在干活」这类泛化文字，标题照 `alertTitle` 脱敏。
@@ -71,7 +71,7 @@ AOSP 16.0 / QPR1 / QPR2 / 17 的 `Notification.hasPromotableCharacteristics()` �
 
 同一个 `LivePush`，iOS 自己画。参考过 issue #1500 的做法（独立扩展 + App Group + 内联小图），这里改成：
 
-- **不加扩展。** 活动放进现有的 `CompanionWidget` 扩展：按系统版本分两个 WidgetBundle（扩展最低 iOS 15，bundle 里写不了 `if #available`）。不用新的 Bundle ID 和描述文件，重签工具处理一个扩展就够。
+- **不加扩展。** 活动放进现有的 `CompanionWidget` 扩展（已移除）：按系统版本分两个 WidgetBundle（扩展最低 iOS 15，bundle 里写不了 `if #available`）。不用新的 Bundle ID 和描述文件，重签工具处理一个扩展就够。
 - **不另起一套 Dart。** 归约、开关、文案都是安卓那套；iOS 只多带几样（`liveWith`）：主题色（浅 / 深）、按钮文字、能不能停、宠物静帧。
 - **宠物图走共享 Keychain。** 扩展读不到 Flutter 资源和 App 沙盒（导入的宠物在 Documents 里），App 用 `PetSheets` 把这个状态的第一帧画成 PNG（最长边 180 px，像素画整数倍），存进伙伴小组件已在用的 Keychain 组（`LiveArtStore`）。不用 App Group：那要每份描述文件都带上组，侧载最容易丢。同一张图只过一次通道。
 - **只在有事时出现。** 没有在跑的对话就没有卡片，不常驻一只空闲宠物。
@@ -95,9 +95,9 @@ AOSP 16.0 / QPR1 / QPR2 / 17 的 `Notification.hasPromotableCharacteristics()` �
 
 | 文件 | 作用 |
 |---|---|
-| `app/ios/CompanionWidget/LiveActivityShared.swift` | 两个 target 共用：内容状态、`LiveArtStore`、停止意图 |
-| `app/ios/CompanionWidget/LiveActivityWidget.swift` | 岛和锁屏的样子 |
-| `app/ios/Runner/IOSLiveActivity.swift` | 起、更新、结束，前台补开，续期，划掉，停止转给 Dart |
+| `app/ios/CompanionWidget/LiveActivityShared.swift`（已移除） | 两个 target 共用：内容状态、`LiveArtStore`、停止意图 |
+| `app/ios/CompanionWidget/LiveActivityWidget.swift`（已移除） | 岛和锁屏的样子 |
+| `app/ios/Runner/IOSLiveActivity.swift`（已移除） | 起、更新、结束，前台补开，续期，划掉，停止转给 Dart |
 | `app/lib/notify/live_art.dart` | 宠物静帧 |
 
 ## 4. 验证

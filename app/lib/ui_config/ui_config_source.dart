@@ -217,7 +217,8 @@ class LocalUiConfigSource implements UiConfigSource, UiConfigStatusSink {
     await watch?.cancel();
   }
 
-  static bool _isConfig(String path) => path == 'ui.json' || path.endsWith('/ui.json');
+  // Both separators: Windows' Directory.watch() reports `\`-separated paths.
+  static bool _isConfig(String path) => path.split(RegExp(r'[\\/]')).last == 'ui.json';
 
   static bool _touchesConfig(FileSystemEvent event) =>
       _isConfig(event.path) || (event is FileSystemMoveEvent && _isConfig(event.destination ?? ''));
@@ -244,6 +245,9 @@ class LocalUiConfigSource implements UiConfigSource, UiConfigStatusSink {
     try {
       final stat = file.statSync();
       if (stat.type != FileSystemEntityType.file) {
+        // Windows' Directory.watch() goes quiet when its directory is deleted
+        // (no error, no done), so drop it and rebuild on the next kick.
+        if (!dir.existsSync()) unawaited(_disarm());
         _emit(const UiConfigAbsent());
         return;
       }

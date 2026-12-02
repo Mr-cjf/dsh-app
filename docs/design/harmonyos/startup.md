@@ -1,12 +1,14 @@
 # M6-4：唯一预加载与专用宿主启动契约
 
+> 历史设计文档：所描述的 runtime/ohos 与 HAP 原生产物已不在本仓库，路径仅作当时记录。
+
 当前 `dsh_node_start` 已由 [P1A 嵌入式退出合同](embedded-exit.md) 改用公开嵌入 API，保留本文的参数与预加载顺序。下文有关直接调用 `node::Start` 的运行记录属于 M6-4 历史证据；不能据此声称当前 App 宿主、Ark 符号隔离或真机已验证。
 
 **未在 OpenHarmony 真机核实。** 本后继接在34持久账本及网络 M3-5 之后，合并 M5-3 的首个预加载约定。Linux 真实宿主入口、显式仿真、设备 ABI 三种证据分开；不引入旧 O7c 的 `--expose-internals`，不改 M6-5 待评估的 linked 注册 API。
 
 ## 产品唯一入口
 
-宿主只配置 **`runtime/ohos/preload.mjs`**。该模块使用两次按顺序等待的动态 import：先完成 `net/dsh-preload.mjs`，再加载并完成 `publication/preload.mjs`。使用动态等待是为了让第二步连模块求值都在网络成功之后发生；网络失败则 publication 不加载，publication 恢复失败则 DSH 主入口不执行。
+宿主只配置**唯一产品 preload 模块**（原 `runtime/ohos/preload.mjs`，该文件已随 `runtime/ohos/` 移除；下文 argv 示例中的同名路径仅作当时记录）。该模块使用两次按顺序等待的动态 import：先完成 `net/dsh-preload.mjs`，再加载并完成 `publication/preload.mjs`。使用动态等待是为了让第二步连模块求值都在网络成功之后发生；网络失败则 publication 不加载，publication 恢复失败则 DSH 主入口不执行。
 
 网络步骤仍以 `process.argv[1]` 为真正的 DSH bin，从它解析锁定的 DSH 0.2.1-rc.4 / Undici 8.11.2，并保持既有晚加载拒绝和 safe-base 规则。wrapper 不改写 argv，不另起 Node。原 `bootstrap.mjs` 没有要求 argv 中直接出现内部 preload 文件名的比较；原保护的是它必须早于 Undici API 首次导入，这个条件在 wrapper 的第一步继续生效。
 

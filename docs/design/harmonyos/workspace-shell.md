@@ -1,5 +1,7 @@
 # 913：目录 FD 租约的 Node 消费者与虚拟 shell
 
+> 历史设计文档：所描述的 runtime/ohos 与 HAP 原生产物已不在本仓库，路径仅作当时记录。
+
 913是911的累计后继；从6459f947应用本累计补丁，不要再叠加911。它实现了固定虚拟挂载下的真实shell文件命令与原生租约生命周期。**root910仍负责生产任务消费、虚拟cwd准入及固定preload接线；本补丁没有改runtime.mjs、worker.mjs或主preload，也没有接Node脚本/Python/git/Linux9P。** 本文不把单独Bash消费者测试写成整个App P1完成。
 
 ## 可信接线合同（910必须执行）
@@ -63,7 +65,7 @@ task RO在Native ticket内执行，不能仅绕过JS read-only proxy就写入；
 
 ## 打包与本机命令
 
-compose-runtime增加process/files/*.mjs。构建源/测试不进payload。HAP loader固定加入libdsh_workspace_grants.so；build-hap-libs.py新增可选`--workspace-grants`，执行files/build-addon.py；build-hap.sh仅在该库实际存在时带入，audit-hap仅在对应native输入存在时扩展精确白名单，并比较输入字节、沿用整个目录N-API/NEEDED审计。
+compose-runtime增加process/files/*.mjs。构建源/测试不进payload。HAP loader固定加入libdsh_workspace_grants.so；build-hap-libs.py（已移除）新增可选`--workspace-grants`，执行files/build-addon.py；build-hap.sh仅在该库实际存在时带入，audit-hap仅在对应native输入存在时扩展精确白名单，并比较输入字节、沿用整个目录N-API/NEEDED审计。
 
 build-addon.py要求固定Node24.22.1 headers/libnode与napi-rename.h，OH clang、SDK sysroot和已有libc++工具链flags，先核隔离再构建再核隔离。只导入重命名Node N-API，Ark N-API留在libdsh_host；通过dlsym调用不含N-API的C ABI。
 

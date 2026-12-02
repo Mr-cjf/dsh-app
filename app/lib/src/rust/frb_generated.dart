@@ -3,17 +3,22 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/backup_store_api.dart';
 import 'api/core_api.dart';
+import 'api/hosted_share_api.dart';
+import 'api/mux_ready_api.dart';
+import 'api/noise_ik_api.dart';
 import 'api/share_code_api.dart';
-
+import 'api/ssh_api.dart';
 import 'dart:async';
 import 'dart:convert';
-
 import 'frb_generated.dart';
 import 'frb_generated.io.dart'
     if (dart.library.js_interop) 'frb_generated.web.dart';
-
+import 'noise_ik.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
+import 'ssh.dart';
+import 'ssh/channel.dart';
 
 /// Main entrypoint of the Rust API
 class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
@@ -70,7 +75,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1519338948;
+  int get rustContentHash => 1479266298;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -82,9 +87,105 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 }
 
 abstract class RustLibApi extends BaseApi {
+  void crateApiMuxReadyApiMuxReadyBridgeClear({required MuxReadyBridge that});
+
+  BigInt crateApiMuxReadyApiMuxReadyBridgeCommit({
+    required MuxReadyBridge that,
+    required String clientId,
+    required String home,
+  });
+
+  bool crateApiMuxReadyApiMuxReadyBridgeIsReady({required MuxReadyBridge that});
+
+  BigInt crateApiMuxReadyApiMuxReadyBridgeLastNumber({
+    required MuxReadyBridge that,
+  });
+
+  MuxReadyBridge crateApiMuxReadyApiMuxReadyBridgeNew();
+
+  void crateApiNoiseIkApiNoiseIkSessionClose({required NoiseIkSession that});
+
+  NoiseIkSession crateApiNoiseIkApiNoiseIkSessionCreateInitiator({
+    required List<int> localPrivateKey,
+    required List<int> localPublicKey,
+    required List<int> remotePublicKey,
+    required List<int> prologue,
+  });
+
+  Uint8List crateApiNoiseIkApiNoiseIkSessionDecrypt({
+    required NoiseIkSession that,
+    required List<int> ciphertext,
+  });
+
+  Uint8List crateApiNoiseIkApiNoiseIkSessionEncrypt({
+    required NoiseIkSession that,
+    required List<int> plaintext,
+  });
+
+  bool crateApiNoiseIkApiNoiseIkSessionIsClosed({required NoiseIkSession that});
+
+  bool crateApiNoiseIkApiNoiseIkSessionIsReady({required NoiseIkSession that});
+
+  HandshakeRead crateApiNoiseIkApiNoiseIkSessionReadHandshake({
+    required NoiseIkSession that,
+    required List<int> message,
+  });
+
+  BigInt crateApiNoiseIkApiNoiseIkSessionReceiveCounter({
+    required NoiseIkSession that,
+  });
+
+  BigInt crateApiNoiseIkApiNoiseIkSessionSendCounter({
+    required NoiseIkSession that,
+  });
+
+  Uint8List crateApiNoiseIkApiNoiseIkSessionWriteHandshake({
+    required NoiseIkSession that,
+    required List<int> payload,
+  });
+
+  Future<BackupDeleteOutput> crateApiBackupStoreApiBackupStoreDeleteBlob({
+    required String directory,
+    required String id,
+  });
+
+  Future<BackupReadOutput> crateApiBackupStoreApiBackupStoreReadBlob({
+    required String directory,
+    required List<int> key,
+    required String id,
+  });
+
+  Future<BackupReadOutput> crateApiBackupStoreApiBackupStoreReadCatalog({
+    required String directory,
+    required List<int> key,
+  });
+
+  Future<BackupStoreFailure?> crateApiBackupStoreApiBackupStoreWriteBlob({
+    required String directory,
+    required List<int> key,
+    required String id,
+    required List<int> plaintext,
+  });
+
+  Future<BackupStoreFailure?> crateApiBackupStoreApiBackupStoreWriteCatalog({
+    required String directory,
+    required List<int> key,
+    required List<int> plaintext,
+  });
+
   String crateApiCoreApiCoreVersion();
 
   String crateApiCoreApiEcho({required String text});
+
+  Future<HostedShareOutput> crateApiHostedShareApiHostedShareOpen({
+    required List<int> blob,
+    required List<int> key,
+  });
+
+  Future<HostedShareOutput> crateApiHostedShareApiHostedShareSeal({
+    required List<int> file,
+    required List<int> key,
+  });
 
   Future<void> crateApiCoreApiInitApp();
 
@@ -94,6 +195,102 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<String> crateApiShareCodeApiShareCodeEncode({required List<int> body});
+
+  Future<void> crateApiSshApiSshAuthenticatePassword({
+    required BigInt sessionId,
+    required String username,
+    required String password,
+    required BigInt timeoutMs,
+  });
+
+  Future<void> crateApiSshApiSshAuthenticatePublicKey({
+    required BigInt sessionId,
+    required String username,
+    required String privateKeyPem,
+    String? passphrase,
+    required BigInt timeoutMs,
+  });
+
+  Future<HostKeyRequest> crateApiSshApiSshBeginHostKey({
+    required String host,
+    required int port,
+    required BigInt connectTimeoutMs,
+    required BigInt handshakeTimeoutMs,
+  });
+
+  Future<void> crateApiSshApiSshChannelClose({
+    required BigInt sessionId,
+    required BigInt channelId,
+  });
+
+  Future<ChannelEvent> crateApiSshApiSshChannelRead({
+    required BigInt sessionId,
+    required BigInt channelId,
+    required int maxBytes,
+  });
+
+  Future<void> crateApiSshApiSshChannelSendEof({
+    required BigInt sessionId,
+    required BigInt channelId,
+  });
+
+  Future<void> crateApiSshApiSshChannelWrite({
+    required BigInt sessionId,
+    required BigInt channelId,
+    required List<int> data,
+  });
+
+  Future<void> crateApiSshApiSshClose({required BigInt requestId});
+
+  Future<void> crateApiSshApiSshHostKeyDecision({
+    required BigInt requestId,
+    required BigInt kexId,
+    required bool allow,
+  });
+
+  Future<BigInt> crateApiSshApiSshOpenDirectTcpip({
+    required BigInt sessionId,
+    required String targetHost,
+    required int targetPort,
+    required String originHost,
+    required BigInt timeoutMs,
+  });
+
+  Future<BigInt> crateApiSshApiSshOpenExec({
+    required BigInt sessionId,
+    required String command,
+    required BigInt timeoutMs,
+  });
+
+  Future<void> crateApiSshApiSshPing({
+    required BigInt sessionId,
+    required BigInt timeoutMs,
+  });
+
+  Future<HostKeyInfo> crateApiSshApiSshProbeHostKey({
+    required String host,
+    required int port,
+    required BigInt connectTimeoutMs,
+    required BigInt handshakeTimeoutMs,
+  });
+
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_MuxReadyBridge;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_MuxReadyBridge;
+
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_MuxReadyBridgePtr;
+
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_NoiseIkSession;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_NoiseIkSession;
+
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_NoiseIkSessionPtr;
 }
 
 class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
@@ -105,12 +302,667 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   });
 
   @override
+  void crateApiMuxReadyApiMuxReadyBridgeClear({required MuxReadyBridge that}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 1)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiMuxReadyApiMuxReadyBridgeClearConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiMuxReadyApiMuxReadyBridgeClearConstMeta =>
+      const TaskConstMeta(
+        debugName: "MuxReadyBridge_clear",
+        argNames: ["that"],
+      );
+
+  @override
+  BigInt crateApiMuxReadyApiMuxReadyBridgeCommit({
+    required MuxReadyBridge that,
+    required String clientId,
+    required String home,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge(
+            that,
+            serializer,
+          );
+          sse_encode_String(clientId, serializer);
+          sse_encode_String(home, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 2)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_u_64,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiMuxReadyApiMuxReadyBridgeCommitConstMeta,
+        argValues: [that, clientId, home],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiMuxReadyApiMuxReadyBridgeCommitConstMeta =>
+      const TaskConstMeta(
+        debugName: "MuxReadyBridge_commit",
+        argNames: ["that", "clientId", "home"],
+      );
+
+  @override
+  bool crateApiMuxReadyApiMuxReadyBridgeIsReady({
+    required MuxReadyBridge that,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 3)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bool,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiMuxReadyApiMuxReadyBridgeIsReadyConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiMuxReadyApiMuxReadyBridgeIsReadyConstMeta =>
+      const TaskConstMeta(
+        debugName: "MuxReadyBridge_is_ready",
+        argNames: ["that"],
+      );
+
+  @override
+  BigInt crateApiMuxReadyApiMuxReadyBridgeLastNumber({
+    required MuxReadyBridge that,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_u_64,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiMuxReadyApiMuxReadyBridgeLastNumberConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiMuxReadyApiMuxReadyBridgeLastNumberConstMeta =>
+      const TaskConstMeta(
+        debugName: "MuxReadyBridge_last_number",
+        argNames: ["that"],
+      );
+
+  @override
+  MuxReadyBridge crateApiMuxReadyApiMuxReadyBridgeNew() {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData:
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiMuxReadyApiMuxReadyBridgeNewConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiMuxReadyApiMuxReadyBridgeNewConstMeta =>
+      const TaskConstMeta(debugName: "MuxReadyBridge_new", argNames: []);
+
+  @override
+  void crateApiNoiseIkApiNoiseIkSessionClose({required NoiseIkSession that}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 6)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiNoiseIkApiNoiseIkSessionCloseConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiNoiseIkApiNoiseIkSessionCloseConstMeta =>
+      const TaskConstMeta(
+        debugName: "NoiseIkSession_close",
+        argNames: ["that"],
+      );
+
+  @override
+  NoiseIkSession crateApiNoiseIkApiNoiseIkSessionCreateInitiator({
+    required List<int> localPrivateKey,
+    required List<int> localPublicKey,
+    required List<int> remotePublicKey,
+    required List<int> prologue,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_list_prim_u_8_loose(localPrivateKey, serializer);
+          sse_encode_list_prim_u_8_loose(localPublicKey, serializer);
+          sse_encode_list_prim_u_8_loose(remotePublicKey, serializer);
+          sse_encode_list_prim_u_8_loose(prologue, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData:
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession,
+          decodeErrorData: sse_decode_noise_ik_error,
+        ),
+        constMeta: kCrateApiNoiseIkApiNoiseIkSessionCreateInitiatorConstMeta,
+        argValues: [localPrivateKey, localPublicKey, remotePublicKey, prologue],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiNoiseIkApiNoiseIkSessionCreateInitiatorConstMeta =>
+      const TaskConstMeta(
+        debugName: "NoiseIkSession_create_initiator",
+        argNames: [
+          "localPrivateKey",
+          "localPublicKey",
+          "remotePublicKey",
+          "prologue",
+        ],
+      );
+
+  @override
+  Uint8List crateApiNoiseIkApiNoiseIkSessionDecrypt({
+    required NoiseIkSession that,
+    required List<int> ciphertext,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+            that,
+            serializer,
+          );
+          sse_encode_list_prim_u_8_loose(ciphertext, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_prim_u_8_strict,
+          decodeErrorData: sse_decode_noise_ik_error,
+        ),
+        constMeta: kCrateApiNoiseIkApiNoiseIkSessionDecryptConstMeta,
+        argValues: [that, ciphertext],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiNoiseIkApiNoiseIkSessionDecryptConstMeta =>
+      const TaskConstMeta(
+        debugName: "NoiseIkSession_decrypt",
+        argNames: ["that", "ciphertext"],
+      );
+
+  @override
+  Uint8List crateApiNoiseIkApiNoiseIkSessionEncrypt({
+    required NoiseIkSession that,
+    required List<int> plaintext,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+            that,
+            serializer,
+          );
+          sse_encode_list_prim_u_8_loose(plaintext, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 9)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_prim_u_8_strict,
+          decodeErrorData: sse_decode_noise_ik_error,
+        ),
+        constMeta: kCrateApiNoiseIkApiNoiseIkSessionEncryptConstMeta,
+        argValues: [that, plaintext],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiNoiseIkApiNoiseIkSessionEncryptConstMeta =>
+      const TaskConstMeta(
+        debugName: "NoiseIkSession_encrypt",
+        argNames: ["that", "plaintext"],
+      );
+
+  @override
+  bool crateApiNoiseIkApiNoiseIkSessionIsClosed({
+    required NoiseIkSession that,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bool,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiNoiseIkApiNoiseIkSessionIsClosedConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiNoiseIkApiNoiseIkSessionIsClosedConstMeta =>
+      const TaskConstMeta(
+        debugName: "NoiseIkSession_is_closed",
+        argNames: ["that"],
+      );
+
+  @override
+  bool crateApiNoiseIkApiNoiseIkSessionIsReady({required NoiseIkSession that}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bool,
+          decodeErrorData: sse_decode_noise_ik_error,
+        ),
+        constMeta: kCrateApiNoiseIkApiNoiseIkSessionIsReadyConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiNoiseIkApiNoiseIkSessionIsReadyConstMeta =>
+      const TaskConstMeta(
+        debugName: "NoiseIkSession_is_ready",
+        argNames: ["that"],
+      );
+
+  @override
+  HandshakeRead crateApiNoiseIkApiNoiseIkSessionReadHandshake({
+    required NoiseIkSession that,
+    required List<int> message,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+            that,
+            serializer,
+          );
+          sse_encode_list_prim_u_8_loose(message, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_handshake_read,
+          decodeErrorData: sse_decode_noise_ik_error,
+        ),
+        constMeta: kCrateApiNoiseIkApiNoiseIkSessionReadHandshakeConstMeta,
+        argValues: [that, message],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiNoiseIkApiNoiseIkSessionReadHandshakeConstMeta =>
+      const TaskConstMeta(
+        debugName: "NoiseIkSession_read_handshake",
+        argNames: ["that", "message"],
+      );
+
+  @override
+  BigInt crateApiNoiseIkApiNoiseIkSessionReceiveCounter({
+    required NoiseIkSession that,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_u_64,
+          decodeErrorData: sse_decode_noise_ik_error,
+        ),
+        constMeta: kCrateApiNoiseIkApiNoiseIkSessionReceiveCounterConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiNoiseIkApiNoiseIkSessionReceiveCounterConstMeta =>
+      const TaskConstMeta(
+        debugName: "NoiseIkSession_receive_counter",
+        argNames: ["that"],
+      );
+
+  @override
+  BigInt crateApiNoiseIkApiNoiseIkSessionSendCounter({
+    required NoiseIkSession that,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 14)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_u_64,
+          decodeErrorData: sse_decode_noise_ik_error,
+        ),
+        constMeta: kCrateApiNoiseIkApiNoiseIkSessionSendCounterConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiNoiseIkApiNoiseIkSessionSendCounterConstMeta =>
+      const TaskConstMeta(
+        debugName: "NoiseIkSession_send_counter",
+        argNames: ["that"],
+      );
+
+  @override
+  Uint8List crateApiNoiseIkApiNoiseIkSessionWriteHandshake({
+    required NoiseIkSession that,
+    required List<int> payload,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+            that,
+            serializer,
+          );
+          sse_encode_list_prim_u_8_loose(payload, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_prim_u_8_strict,
+          decodeErrorData: sse_decode_noise_ik_error,
+        ),
+        constMeta: kCrateApiNoiseIkApiNoiseIkSessionWriteHandshakeConstMeta,
+        argValues: [that, payload],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiNoiseIkApiNoiseIkSessionWriteHandshakeConstMeta =>
+      const TaskConstMeta(
+        debugName: "NoiseIkSession_write_handshake",
+        argNames: ["that", "payload"],
+      );
+
+  @override
+  Future<BackupDeleteOutput> crateApiBackupStoreApiBackupStoreDeleteBlob({
+    required String directory,
+    required String id,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(directory, serializer);
+          sse_encode_String(id, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 16,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_backup_delete_output,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiBackupStoreApiBackupStoreDeleteBlobConstMeta,
+        argValues: [directory, id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiBackupStoreApiBackupStoreDeleteBlobConstMeta =>
+      const TaskConstMeta(
+        debugName: "backup_store_delete_blob",
+        argNames: ["directory", "id"],
+      );
+
+  @override
+  Future<BackupReadOutput> crateApiBackupStoreApiBackupStoreReadBlob({
+    required String directory,
+    required List<int> key,
+    required String id,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(directory, serializer);
+          sse_encode_list_prim_u_8_loose(key, serializer);
+          sse_encode_String(id, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 17,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_backup_read_output,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiBackupStoreApiBackupStoreReadBlobConstMeta,
+        argValues: [directory, key, id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiBackupStoreApiBackupStoreReadBlobConstMeta =>
+      const TaskConstMeta(
+        debugName: "backup_store_read_blob",
+        argNames: ["directory", "key", "id"],
+      );
+
+  @override
+  Future<BackupReadOutput> crateApiBackupStoreApiBackupStoreReadCatalog({
+    required String directory,
+    required List<int> key,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(directory, serializer);
+          sse_encode_list_prim_u_8_loose(key, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 18,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_backup_read_output,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiBackupStoreApiBackupStoreReadCatalogConstMeta,
+        argValues: [directory, key],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiBackupStoreApiBackupStoreReadCatalogConstMeta =>
+      const TaskConstMeta(
+        debugName: "backup_store_read_catalog",
+        argNames: ["directory", "key"],
+      );
+
+  @override
+  Future<BackupStoreFailure?> crateApiBackupStoreApiBackupStoreWriteBlob({
+    required String directory,
+    required List<int> key,
+    required String id,
+    required List<int> plaintext,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(directory, serializer);
+          sse_encode_list_prim_u_8_loose(key, serializer);
+          sse_encode_String(id, serializer);
+          sse_encode_list_prim_u_8_loose(plaintext, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 19,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_backup_store_failure,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiBackupStoreApiBackupStoreWriteBlobConstMeta,
+        argValues: [directory, key, id, plaintext],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiBackupStoreApiBackupStoreWriteBlobConstMeta =>
+      const TaskConstMeta(
+        debugName: "backup_store_write_blob",
+        argNames: ["directory", "key", "id", "plaintext"],
+      );
+
+  @override
+  Future<BackupStoreFailure?> crateApiBackupStoreApiBackupStoreWriteCatalog({
+    required String directory,
+    required List<int> key,
+    required List<int> plaintext,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(directory, serializer);
+          sse_encode_list_prim_u_8_loose(key, serializer);
+          sse_encode_list_prim_u_8_loose(plaintext, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 20,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_backup_store_failure,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiBackupStoreApiBackupStoreWriteCatalogConstMeta,
+        argValues: [directory, key, plaintext],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiBackupStoreApiBackupStoreWriteCatalogConstMeta =>
+      const TaskConstMeta(
+        debugName: "backup_store_write_catalog",
+        argNames: ["directory", "key", "plaintext"],
+      );
+
+  @override
   String crateApiCoreApiCoreVersion() {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 1)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 21)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -133,7 +985,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(text, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 2)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 22)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -150,6 +1002,76 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "echo", argNames: ["text"]);
 
   @override
+  Future<HostedShareOutput> crateApiHostedShareApiHostedShareOpen({
+    required List<int> blob,
+    required List<int> key,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_list_prim_u_8_loose(blob, serializer);
+          sse_encode_list_prim_u_8_loose(key, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 23,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_hosted_share_output,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiHostedShareApiHostedShareOpenConstMeta,
+        argValues: [blob, key],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiHostedShareApiHostedShareOpenConstMeta =>
+      const TaskConstMeta(
+        debugName: "hosted_share_open",
+        argNames: ["blob", "key"],
+      );
+
+  @override
+  Future<HostedShareOutput> crateApiHostedShareApiHostedShareSeal({
+    required List<int> file,
+    required List<int> key,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_list_prim_u_8_loose(file, serializer);
+          sse_encode_list_prim_u_8_loose(key, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 24,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_hosted_share_output,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiHostedShareApiHostedShareSealConstMeta,
+        argValues: [file, key],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiHostedShareApiHostedShareSealConstMeta =>
+      const TaskConstMeta(
+        debugName: "hosted_share_seal",
+        argNames: ["file", "key"],
+      );
+
+  @override
   Future<void> crateApiCoreApiInitApp() {
     return handler.executeNormal(
       NormalTask(
@@ -158,7 +1080,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 3,
+            funcId: 25,
             port: port_,
           );
         },
@@ -190,7 +1112,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 4,
+            funcId: 26,
             port: port_,
           );
         },
@@ -223,7 +1145,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 5,
+            funcId: 27,
             port: port_,
           );
         },
@@ -241,6 +1163,584 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiShareCodeApiShareCodeEncodeConstMeta =>
       const TaskConstMeta(debugName: "share_code_encode", argNames: ["body"]);
 
+  @override
+  Future<void> crateApiSshApiSshAuthenticatePassword({
+    required BigInt sessionId,
+    required String username,
+    required String password,
+    required BigInt timeoutMs,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_64(sessionId, serializer);
+          sse_encode_String(username, serializer);
+          sse_encode_String(password, serializer);
+          sse_encode_u_64(timeoutMs, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 28,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_ssh_error,
+        ),
+        constMeta: kCrateApiSshApiSshAuthenticatePasswordConstMeta,
+        argValues: [sessionId, username, password, timeoutMs],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSshApiSshAuthenticatePasswordConstMeta =>
+      const TaskConstMeta(
+        debugName: "ssh_authenticate_password",
+        argNames: ["sessionId", "username", "password", "timeoutMs"],
+      );
+
+  @override
+  Future<void> crateApiSshApiSshAuthenticatePublicKey({
+    required BigInt sessionId,
+    required String username,
+    required String privateKeyPem,
+    String? passphrase,
+    required BigInt timeoutMs,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_64(sessionId, serializer);
+          sse_encode_String(username, serializer);
+          sse_encode_String(privateKeyPem, serializer);
+          sse_encode_opt_String(passphrase, serializer);
+          sse_encode_u_64(timeoutMs, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 29,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_ssh_error,
+        ),
+        constMeta: kCrateApiSshApiSshAuthenticatePublicKeyConstMeta,
+        argValues: [sessionId, username, privateKeyPem, passphrase, timeoutMs],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSshApiSshAuthenticatePublicKeyConstMeta =>
+      const TaskConstMeta(
+        debugName: "ssh_authenticate_public_key",
+        argNames: [
+          "sessionId",
+          "username",
+          "privateKeyPem",
+          "passphrase",
+          "timeoutMs",
+        ],
+      );
+
+  @override
+  Future<HostKeyRequest> crateApiSshApiSshBeginHostKey({
+    required String host,
+    required int port,
+    required BigInt connectTimeoutMs,
+    required BigInt handshakeTimeoutMs,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(host, serializer);
+          sse_encode_u_16(port, serializer);
+          sse_encode_u_64(connectTimeoutMs, serializer);
+          sse_encode_u_64(handshakeTimeoutMs, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 30,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_host_key_request,
+          decodeErrorData: sse_decode_ssh_error,
+        ),
+        constMeta: kCrateApiSshApiSshBeginHostKeyConstMeta,
+        argValues: [host, port, connectTimeoutMs, handshakeTimeoutMs],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSshApiSshBeginHostKeyConstMeta =>
+      const TaskConstMeta(
+        debugName: "ssh_begin_host_key",
+        argNames: ["host", "port", "connectTimeoutMs", "handshakeTimeoutMs"],
+      );
+
+  @override
+  Future<void> crateApiSshApiSshChannelClose({
+    required BigInt sessionId,
+    required BigInt channelId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_64(sessionId, serializer);
+          sse_encode_u_64(channelId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 31,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_ssh_error,
+        ),
+        constMeta: kCrateApiSshApiSshChannelCloseConstMeta,
+        argValues: [sessionId, channelId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSshApiSshChannelCloseConstMeta =>
+      const TaskConstMeta(
+        debugName: "ssh_channel_close",
+        argNames: ["sessionId", "channelId"],
+      );
+
+  @override
+  Future<ChannelEvent> crateApiSshApiSshChannelRead({
+    required BigInt sessionId,
+    required BigInt channelId,
+    required int maxBytes,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_64(sessionId, serializer);
+          sse_encode_u_64(channelId, serializer);
+          sse_encode_u_32(maxBytes, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 32,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_channel_event,
+          decodeErrorData: sse_decode_ssh_error,
+        ),
+        constMeta: kCrateApiSshApiSshChannelReadConstMeta,
+        argValues: [sessionId, channelId, maxBytes],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSshApiSshChannelReadConstMeta =>
+      const TaskConstMeta(
+        debugName: "ssh_channel_read",
+        argNames: ["sessionId", "channelId", "maxBytes"],
+      );
+
+  @override
+  Future<void> crateApiSshApiSshChannelSendEof({
+    required BigInt sessionId,
+    required BigInt channelId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_64(sessionId, serializer);
+          sse_encode_u_64(channelId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 33,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_ssh_error,
+        ),
+        constMeta: kCrateApiSshApiSshChannelSendEofConstMeta,
+        argValues: [sessionId, channelId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSshApiSshChannelSendEofConstMeta =>
+      const TaskConstMeta(
+        debugName: "ssh_channel_send_eof",
+        argNames: ["sessionId", "channelId"],
+      );
+
+  @override
+  Future<void> crateApiSshApiSshChannelWrite({
+    required BigInt sessionId,
+    required BigInt channelId,
+    required List<int> data,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_64(sessionId, serializer);
+          sse_encode_u_64(channelId, serializer);
+          sse_encode_list_prim_u_8_loose(data, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 34,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_ssh_error,
+        ),
+        constMeta: kCrateApiSshApiSshChannelWriteConstMeta,
+        argValues: [sessionId, channelId, data],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSshApiSshChannelWriteConstMeta =>
+      const TaskConstMeta(
+        debugName: "ssh_channel_write",
+        argNames: ["sessionId", "channelId", "data"],
+      );
+
+  @override
+  Future<void> crateApiSshApiSshClose({required BigInt requestId}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_64(requestId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 35,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_ssh_error,
+        ),
+        constMeta: kCrateApiSshApiSshCloseConstMeta,
+        argValues: [requestId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSshApiSshCloseConstMeta =>
+      const TaskConstMeta(debugName: "ssh_close", argNames: ["requestId"]);
+
+  @override
+  Future<void> crateApiSshApiSshHostKeyDecision({
+    required BigInt requestId,
+    required BigInt kexId,
+    required bool allow,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_64(requestId, serializer);
+          sse_encode_u_64(kexId, serializer);
+          sse_encode_bool(allow, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 36,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_ssh_error,
+        ),
+        constMeta: kCrateApiSshApiSshHostKeyDecisionConstMeta,
+        argValues: [requestId, kexId, allow],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSshApiSshHostKeyDecisionConstMeta =>
+      const TaskConstMeta(
+        debugName: "ssh_host_key_decision",
+        argNames: ["requestId", "kexId", "allow"],
+      );
+
+  @override
+  Future<BigInt> crateApiSshApiSshOpenDirectTcpip({
+    required BigInt sessionId,
+    required String targetHost,
+    required int targetPort,
+    required String originHost,
+    required BigInt timeoutMs,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_64(sessionId, serializer);
+          sse_encode_String(targetHost, serializer);
+          sse_encode_u_16(targetPort, serializer);
+          sse_encode_String(originHost, serializer);
+          sse_encode_u_64(timeoutMs, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 37,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_u_64,
+          decodeErrorData: sse_decode_ssh_error,
+        ),
+        constMeta: kCrateApiSshApiSshOpenDirectTcpipConstMeta,
+        argValues: [sessionId, targetHost, targetPort, originHost, timeoutMs],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSshApiSshOpenDirectTcpipConstMeta =>
+      const TaskConstMeta(
+        debugName: "ssh_open_direct_tcpip",
+        argNames: [
+          "sessionId",
+          "targetHost",
+          "targetPort",
+          "originHost",
+          "timeoutMs",
+        ],
+      );
+
+  @override
+  Future<BigInt> crateApiSshApiSshOpenExec({
+    required BigInt sessionId,
+    required String command,
+    required BigInt timeoutMs,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_64(sessionId, serializer);
+          sse_encode_String(command, serializer);
+          sse_encode_u_64(timeoutMs, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 38,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_u_64,
+          decodeErrorData: sse_decode_ssh_error,
+        ),
+        constMeta: kCrateApiSshApiSshOpenExecConstMeta,
+        argValues: [sessionId, command, timeoutMs],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSshApiSshOpenExecConstMeta => const TaskConstMeta(
+    debugName: "ssh_open_exec",
+    argNames: ["sessionId", "command", "timeoutMs"],
+  );
+
+  @override
+  Future<void> crateApiSshApiSshPing({
+    required BigInt sessionId,
+    required BigInt timeoutMs,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_u_64(sessionId, serializer);
+          sse_encode_u_64(timeoutMs, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 39,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_ssh_error,
+        ),
+        constMeta: kCrateApiSshApiSshPingConstMeta,
+        argValues: [sessionId, timeoutMs],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSshApiSshPingConstMeta => const TaskConstMeta(
+    debugName: "ssh_ping",
+    argNames: ["sessionId", "timeoutMs"],
+  );
+
+  @override
+  Future<HostKeyInfo> crateApiSshApiSshProbeHostKey({
+    required String host,
+    required int port,
+    required BigInt connectTimeoutMs,
+    required BigInt handshakeTimeoutMs,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(host, serializer);
+          sse_encode_u_16(port, serializer);
+          sse_encode_u_64(connectTimeoutMs, serializer);
+          sse_encode_u_64(handshakeTimeoutMs, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 40,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_host_key_info,
+          decodeErrorData: sse_decode_ssh_error,
+        ),
+        constMeta: kCrateApiSshApiSshProbeHostKeyConstMeta,
+        argValues: [host, port, connectTimeoutMs, handshakeTimeoutMs],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiSshApiSshProbeHostKeyConstMeta =>
+      const TaskConstMeta(
+        debugName: "ssh_probe_host_key",
+        argNames: ["host", "port", "connectTimeoutMs", "handshakeTimeoutMs"],
+      );
+
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_MuxReadyBridge => wire
+      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_MuxReadyBridge => wire
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge;
+
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_NoiseIkSession => wire
+      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession;
+
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_NoiseIkSession => wire
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession;
+
+  @protected
+  MuxReadyBridge
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return MuxReadyBridgeImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  NoiseIkSession
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return NoiseIkSessionImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  MuxReadyBridge
+  dco_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return MuxReadyBridgeImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  NoiseIkSession
+  dco_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return NoiseIkSessionImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  MuxReadyBridge
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return MuxReadyBridgeImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  NoiseIkSession
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return NoiseIkSessionImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  MuxReadyBridge
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return MuxReadyBridgeImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  NoiseIkSession
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return NoiseIkSessionImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
   @protected
   String dco_decode_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -248,9 +1748,136 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  BackupDeleteOutput dco_decode_backup_delete_output(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return BackupDeleteOutput(
+      deleted: dco_decode_bool(arr[0]),
+      failure: dco_decode_opt_box_autoadd_backup_store_failure(arr[1]),
+    );
+  }
+
+  @protected
+  BackupReadOutput dco_decode_backup_read_output(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return BackupReadOutput(
+      data: dco_decode_opt_list_prim_u_8_strict(arr[0]),
+      failure: dco_decode_opt_box_autoadd_backup_store_failure(arr[1]),
+    );
+  }
+
+  @protected
+  BackupStoreFailure dco_decode_backup_store_failure(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return BackupStoreFailure.values[raw as int];
+  }
+
+  @protected
   bool dco_decode_bool(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as bool;
+  }
+
+  @protected
+  BackupStoreFailure dco_decode_box_autoadd_backup_store_failure(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_backup_store_failure(raw);
+  }
+
+  @protected
+  HostedShareFailure dco_decode_box_autoadd_hosted_share_failure(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_hosted_share_failure(raw);
+  }
+
+  @protected
+  ChannelEvent dco_decode_channel_event(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    switch (raw[0]) {
+      case 0:
+        return ChannelEvent_Stdout(
+          data: dco_decode_list_prim_u_8_strict(raw[1]),
+        );
+      case 1:
+        return ChannelEvent_Stderr(
+          data: dco_decode_list_prim_u_8_strict(raw[1]),
+        );
+      case 2:
+        return ChannelEvent_ExitStatus(status: dco_decode_u_32(raw[1]));
+      case 3:
+        return ChannelEvent_Eof();
+      case 4:
+        return ChannelEvent_Close();
+      default:
+        throw Exception("unreachable");
+    }
+  }
+
+  @protected
+  HandshakeRead dco_decode_handshake_read(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return HandshakeRead(
+      message: dco_decode_list_prim_u_8_strict(arr[0]),
+      payload: dco_decode_list_prim_u_8_strict(arr[1]),
+    );
+  }
+
+  @protected
+  HostKeyInfo dco_decode_host_key_info(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return HostKeyInfo(
+      keyType: dco_decode_String(arr[0]),
+      fingerprint: dco_decode_String(arr[1]),
+    );
+  }
+
+  @protected
+  HostKeyRequest dco_decode_host_key_request(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return HostKeyRequest(
+      requestId: dco_decode_u_64(arr[0]),
+      kexId: dco_decode_u_64(arr[1]),
+      keyType: dco_decode_String(arr[2]),
+      fingerprint: dco_decode_String(arr[3]),
+    );
+  }
+
+  @protected
+  HostedShareFailure dco_decode_hosted_share_failure(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return HostedShareFailure.values[raw as int];
+  }
+
+  @protected
+  HostedShareOutput dco_decode_hosted_share_output(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return HostedShareOutput(
+      data: dco_decode_opt_list_prim_u_8_strict(arr[0]),
+      failure: dco_decode_opt_box_autoadd_hosted_share_failure(arr[1]),
+    );
+  }
+
+  @protected
+  int dco_decode_i_32(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
   }
 
   @protected
@@ -266,9 +1893,35 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  NoiseIkError dco_decode_noise_ik_error(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return NoiseIkError.values[raw as int];
+  }
+
+  @protected
   String? dco_decode_opt_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_String(raw);
+  }
+
+  @protected
+  BackupStoreFailure? dco_decode_opt_box_autoadd_backup_store_failure(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_backup_store_failure(raw);
+  }
+
+  @protected
+  HostedShareFailure? dco_decode_opt_box_autoadd_hosted_share_failure(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_hosted_share_failure(raw);
   }
 
   @protected
@@ -290,6 +1943,66 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  SshError dco_decode_ssh_error(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    switch (raw[0]) {
+      case 0:
+        return SshError_Tcp(dco_decode_String(raw[1]));
+      case 1:
+        return SshError_Handshake(dco_decode_String(raw[1]));
+      case 2:
+        return SshError_HandshakeOrder(dco_decode_String(raw[1]));
+      case 3:
+        return SshError_Auth(dco_decode_String(raw[1]));
+      case 4:
+        return SshError_PrivateKey(dco_decode_String(raw[1]));
+      case 5:
+        return SshError_HostKeyMismatch(
+          expected: dco_decode_String(raw[1]),
+          actual: dco_decode_String(raw[2]),
+        );
+      case 6:
+        return SshError_HostKeyRejected();
+      case 7:
+        return SshError_HostKeyUnverified();
+      case 8:
+        return SshError_TunnelRefused();
+      case 9:
+        return SshError_Timeout();
+      case 10:
+        return SshError_Cancelled();
+      case 11:
+        return SshError_Io(dco_decode_String(raw[1]));
+      case 12:
+        return SshError_SessionClosed();
+      case 13:
+        return SshError_ChannelClosed();
+      case 14:
+        return SshError_Internal(dco_decode_String(raw[1]));
+      default:
+        throw Exception("unreachable");
+    }
+  }
+
+  @protected
+  int dco_decode_u_16(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
+  }
+
+  @protected
+  int dco_decode_u_32(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
+  }
+
+  @protected
+  BigInt dco_decode_u_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dcoDecodeU64(raw);
+  }
+
+  @protected
   int dco_decode_u_8(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as int;
@@ -302,6 +2015,108 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  BigInt dco_decode_usize(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dcoDecodeU64(raw);
+  }
+
+  @protected
+  MuxReadyBridge
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return MuxReadyBridgeImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  NoiseIkSession
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return NoiseIkSessionImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  MuxReadyBridge
+  sse_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return MuxReadyBridgeImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  NoiseIkSession
+  sse_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return NoiseIkSessionImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  MuxReadyBridge
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return MuxReadyBridgeImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  NoiseIkSession
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return NoiseIkSessionImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  MuxReadyBridge
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return MuxReadyBridgeImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  NoiseIkSession
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return NoiseIkSessionImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
   String sse_decode_String(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_list_prim_u_8_strict(deserializer);
@@ -309,9 +2124,138 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  BackupDeleteOutput sse_decode_backup_delete_output(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_deleted = sse_decode_bool(deserializer);
+    var var_failure = sse_decode_opt_box_autoadd_backup_store_failure(
+      deserializer,
+    );
+    return BackupDeleteOutput(deleted: var_deleted, failure: var_failure);
+  }
+
+  @protected
+  BackupReadOutput sse_decode_backup_read_output(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_data = sse_decode_opt_list_prim_u_8_strict(deserializer);
+    var var_failure = sse_decode_opt_box_autoadd_backup_store_failure(
+      deserializer,
+    );
+    return BackupReadOutput(data: var_data, failure: var_failure);
+  }
+
+  @protected
+  BackupStoreFailure sse_decode_backup_store_failure(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return BackupStoreFailure.values[inner];
+  }
+
+  @protected
   bool sse_decode_bool(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getUint8() != 0;
+  }
+
+  @protected
+  BackupStoreFailure sse_decode_box_autoadd_backup_store_failure(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_backup_store_failure(deserializer));
+  }
+
+  @protected
+  HostedShareFailure sse_decode_box_autoadd_hosted_share_failure(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_hosted_share_failure(deserializer));
+  }
+
+  @protected
+  ChannelEvent sse_decode_channel_event(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var tag_ = sse_decode_i_32(deserializer);
+    switch (tag_) {
+      case 0:
+        var var_data = sse_decode_list_prim_u_8_strict(deserializer);
+        return ChannelEvent_Stdout(data: var_data);
+      case 1:
+        var var_data = sse_decode_list_prim_u_8_strict(deserializer);
+        return ChannelEvent_Stderr(data: var_data);
+      case 2:
+        var var_status = sse_decode_u_32(deserializer);
+        return ChannelEvent_ExitStatus(status: var_status);
+      case 3:
+        return ChannelEvent_Eof();
+      case 4:
+        return ChannelEvent_Close();
+      default:
+        throw UnimplementedError('');
+    }
+  }
+
+  @protected
+  HandshakeRead sse_decode_handshake_read(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_message = sse_decode_list_prim_u_8_strict(deserializer);
+    var var_payload = sse_decode_list_prim_u_8_strict(deserializer);
+    return HandshakeRead(message: var_message, payload: var_payload);
+  }
+
+  @protected
+  HostKeyInfo sse_decode_host_key_info(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_keyType = sse_decode_String(deserializer);
+    var var_fingerprint = sse_decode_String(deserializer);
+    return HostKeyInfo(keyType: var_keyType, fingerprint: var_fingerprint);
+  }
+
+  @protected
+  HostKeyRequest sse_decode_host_key_request(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_requestId = sse_decode_u_64(deserializer);
+    var var_kexId = sse_decode_u_64(deserializer);
+    var var_keyType = sse_decode_String(deserializer);
+    var var_fingerprint = sse_decode_String(deserializer);
+    return HostKeyRequest(
+      requestId: var_requestId,
+      kexId: var_kexId,
+      keyType: var_keyType,
+      fingerprint: var_fingerprint,
+    );
+  }
+
+  @protected
+  HostedShareFailure sse_decode_hosted_share_failure(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return HostedShareFailure.values[inner];
+  }
+
+  @protected
+  HostedShareOutput sse_decode_hosted_share_output(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_data = sse_decode_opt_list_prim_u_8_strict(deserializer);
+    var var_failure = sse_decode_opt_box_autoadd_hosted_share_failure(
+      deserializer,
+    );
+    return HostedShareOutput(data: var_data, failure: var_failure);
+  }
+
+  @protected
+  int sse_decode_i_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getInt32();
   }
 
   @protected
@@ -329,11 +2273,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  NoiseIkError sse_decode_noise_ik_error(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return NoiseIkError.values[inner];
+  }
+
+  @protected
   String? sse_decode_opt_String(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_String(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  BackupStoreFailure? sse_decode_opt_box_autoadd_backup_store_failure(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_backup_store_failure(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  HostedShareFailure? sse_decode_opt_box_autoadd_hosted_share_failure(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_hosted_share_failure(deserializer));
     } else {
       return null;
     }
@@ -361,6 +2338,77 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  SshError sse_decode_ssh_error(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var tag_ = sse_decode_i_32(deserializer);
+    switch (tag_) {
+      case 0:
+        var var_field0 = sse_decode_String(deserializer);
+        return SshError_Tcp(var_field0);
+      case 1:
+        var var_field0 = sse_decode_String(deserializer);
+        return SshError_Handshake(var_field0);
+      case 2:
+        var var_field0 = sse_decode_String(deserializer);
+        return SshError_HandshakeOrder(var_field0);
+      case 3:
+        var var_field0 = sse_decode_String(deserializer);
+        return SshError_Auth(var_field0);
+      case 4:
+        var var_field0 = sse_decode_String(deserializer);
+        return SshError_PrivateKey(var_field0);
+      case 5:
+        var var_expected = sse_decode_String(deserializer);
+        var var_actual = sse_decode_String(deserializer);
+        return SshError_HostKeyMismatch(
+          expected: var_expected,
+          actual: var_actual,
+        );
+      case 6:
+        return SshError_HostKeyRejected();
+      case 7:
+        return SshError_HostKeyUnverified();
+      case 8:
+        return SshError_TunnelRefused();
+      case 9:
+        return SshError_Timeout();
+      case 10:
+        return SshError_Cancelled();
+      case 11:
+        var var_field0 = sse_decode_String(deserializer);
+        return SshError_Io(var_field0);
+      case 12:
+        return SshError_SessionClosed();
+      case 13:
+        return SshError_ChannelClosed();
+      case 14:
+        var var_field0 = sse_decode_String(deserializer);
+        return SshError_Internal(var_field0);
+      default:
+        throw UnimplementedError('');
+    }
+  }
+
+  @protected
+  int sse_decode_u_16(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getUint16();
+  }
+
+  @protected
+  int sse_decode_u_32(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getUint32();
+  }
+
+  @protected
+  BigInt sse_decode_u_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getBigUint64();
+  }
+
+  @protected
   int sse_decode_u_8(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return deserializer.buffer.getUint8();
@@ -372,9 +2420,113 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  int sse_decode_i_32(SseDeserializer deserializer) {
+  BigInt sse_decode_usize(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getInt32();
+    return deserializer.buffer.getBigUint64();
+  }
+
+  @protected
+  void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge(
+    MuxReadyBridge self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as MuxReadyBridgeImpl).frbInternalSseEncode(move: true),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+    NoiseIkSession self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as NoiseIkSessionImpl).frbInternalSseEncode(move: true),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge(
+    MuxReadyBridge self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as MuxReadyBridgeImpl).frbInternalSseEncode(move: false),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+    NoiseIkSession self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as NoiseIkSessionImpl).frbInternalSseEncode(move: false),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge(
+    MuxReadyBridge self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as MuxReadyBridgeImpl).frbInternalSseEncode(move: false),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+    NoiseIkSession self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as NoiseIkSessionImpl).frbInternalSseEncode(move: false),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge(
+    MuxReadyBridge self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as MuxReadyBridgeImpl).frbInternalSseEncode(move: null),
+      serializer,
+    );
+  }
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+    NoiseIkSession self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize(
+      (self as NoiseIkSessionImpl).frbInternalSseEncode(move: null),
+      serializer,
+    );
   }
 
   @protected
@@ -384,9 +2536,127 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_backup_delete_output(
+    BackupDeleteOutput self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bool(self.deleted, serializer);
+    sse_encode_opt_box_autoadd_backup_store_failure(self.failure, serializer);
+  }
+
+  @protected
+  void sse_encode_backup_read_output(
+    BackupReadOutput self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_list_prim_u_8_strict(self.data, serializer);
+    sse_encode_opt_box_autoadd_backup_store_failure(self.failure, serializer);
+  }
+
+  @protected
+  void sse_encode_backup_store_failure(
+    BackupStoreFailure self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
   void sse_encode_bool(bool self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putUint8(self ? 1 : 0);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_backup_store_failure(
+    BackupStoreFailure self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_backup_store_failure(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_hosted_share_failure(
+    HostedShareFailure self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_hosted_share_failure(self, serializer);
+  }
+
+  @protected
+  void sse_encode_channel_event(ChannelEvent self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    switch (self) {
+      case ChannelEvent_Stdout(data: final data):
+        sse_encode_i_32(0, serializer);
+        sse_encode_list_prim_u_8_strict(data, serializer);
+      case ChannelEvent_Stderr(data: final data):
+        sse_encode_i_32(1, serializer);
+        sse_encode_list_prim_u_8_strict(data, serializer);
+      case ChannelEvent_ExitStatus(status: final status):
+        sse_encode_i_32(2, serializer);
+        sse_encode_u_32(status, serializer);
+      case ChannelEvent_Eof():
+        sse_encode_i_32(3, serializer);
+      case ChannelEvent_Close():
+        sse_encode_i_32(4, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_handshake_read(HandshakeRead self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_prim_u_8_strict(self.message, serializer);
+    sse_encode_list_prim_u_8_strict(self.payload, serializer);
+  }
+
+  @protected
+  void sse_encode_host_key_info(HostKeyInfo self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.keyType, serializer);
+    sse_encode_String(self.fingerprint, serializer);
+  }
+
+  @protected
+  void sse_encode_host_key_request(
+    HostKeyRequest self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_64(self.requestId, serializer);
+    sse_encode_u_64(self.kexId, serializer);
+    sse_encode_String(self.keyType, serializer);
+    sse_encode_String(self.fingerprint, serializer);
+  }
+
+  @protected
+  void sse_encode_hosted_share_failure(
+    HostedShareFailure self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_hosted_share_output(
+    HostedShareOutput self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_list_prim_u_8_strict(self.data, serializer);
+    sse_encode_opt_box_autoadd_hosted_share_failure(self.failure, serializer);
+  }
+
+  @protected
+  void sse_encode_i_32(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putInt32(self);
   }
 
   @protected
@@ -412,12 +2682,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_noise_ik_error(NoiseIkError self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_String(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_backup_store_failure(
+    BackupStoreFailure? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_backup_store_failure(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_hosted_share_failure(
+    HostedShareFailure? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_hosted_share_failure(self, serializer);
     }
   }
 
@@ -445,6 +2747,73 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_ssh_error(SshError self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    switch (self) {
+      case SshError_Tcp(field0: final field0):
+        sse_encode_i_32(0, serializer);
+        sse_encode_String(field0, serializer);
+      case SshError_Handshake(field0: final field0):
+        sse_encode_i_32(1, serializer);
+        sse_encode_String(field0, serializer);
+      case SshError_HandshakeOrder(field0: final field0):
+        sse_encode_i_32(2, serializer);
+        sse_encode_String(field0, serializer);
+      case SshError_Auth(field0: final field0):
+        sse_encode_i_32(3, serializer);
+        sse_encode_String(field0, serializer);
+      case SshError_PrivateKey(field0: final field0):
+        sse_encode_i_32(4, serializer);
+        sse_encode_String(field0, serializer);
+      case SshError_HostKeyMismatch(
+        expected: final expected,
+        actual: final actual,
+      ):
+        sse_encode_i_32(5, serializer);
+        sse_encode_String(expected, serializer);
+        sse_encode_String(actual, serializer);
+      case SshError_HostKeyRejected():
+        sse_encode_i_32(6, serializer);
+      case SshError_HostKeyUnverified():
+        sse_encode_i_32(7, serializer);
+      case SshError_TunnelRefused():
+        sse_encode_i_32(8, serializer);
+      case SshError_Timeout():
+        sse_encode_i_32(9, serializer);
+      case SshError_Cancelled():
+        sse_encode_i_32(10, serializer);
+      case SshError_Io(field0: final field0):
+        sse_encode_i_32(11, serializer);
+        sse_encode_String(field0, serializer);
+      case SshError_SessionClosed():
+        sse_encode_i_32(12, serializer);
+      case SshError_ChannelClosed():
+        sse_encode_i_32(13, serializer);
+      case SshError_Internal(field0: final field0):
+        sse_encode_i_32(14, serializer);
+        sse_encode_String(field0, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_u_16(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putUint16(self);
+  }
+
+  @protected
+  void sse_encode_u_32(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putUint32(self);
+  }
+
+  @protected
+  void sse_encode_u_64(BigInt self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putBigUint64(self);
+  }
+
+  @protected
   void sse_encode_u_8(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     serializer.buffer.putUint8(self);
@@ -456,8 +2825,129 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_i_32(int self, SseSerializer serializer) {
+  void sse_encode_usize(BigInt self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putInt32(self);
+    serializer.buffer.putBigUint64(self);
   }
+}
+
+@sealed
+class MuxReadyBridgeImpl extends RustOpaque implements MuxReadyBridge {
+  // Not to be used by end users
+  MuxReadyBridgeImpl.frbInternalDcoDecode(List<dynamic> wire)
+    : super.frbInternalDcoDecode(wire, _kStaticData);
+
+  // Not to be used by end users
+  MuxReadyBridgeImpl.frbInternalSseDecode(BigInt ptr, int externalSizeOnNative)
+    : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
+
+  static final _kStaticData = RustArcStaticData(
+    rustArcIncrementStrongCount:
+        RustLib.instance.api.rust_arc_increment_strong_count_MuxReadyBridge,
+    rustArcDecrementStrongCount:
+        RustLib.instance.api.rust_arc_decrement_strong_count_MuxReadyBridge,
+    rustArcDecrementStrongCountPtr:
+        RustLib.instance.api.rust_arc_decrement_strong_count_MuxReadyBridgePtr,
+  );
+
+  /// 断线/关闭：清当前代次，保留 `lastNumber`。
+  void clear() =>
+      RustLib.instance.api.crateApiMuxReadyApiMuxReadyBridgeClear(that: this);
+
+  /// 提交一次已接受的 ready，返回新的代次号（从 1 开始，单调递增）。
+  BigInt commit({required String clientId, required String home}) =>
+      RustLib.instance.api.crateApiMuxReadyApiMuxReadyBridgeCommit(
+        that: this,
+        clientId: clientId,
+        home: home,
+      );
+
+  /// 当前是否有已提交且尚未清空的代次（只读诊断）。
+  bool isReady() =>
+      RustLib.instance.api.crateApiMuxReadyApiMuxReadyBridgeIsReady(that: this);
+
+  /// 已接受的 ready 个数：0 表示从未提交；`clear` 不回退。
+  BigInt lastNumber() => RustLib.instance.api
+      .crateApiMuxReadyApiMuxReadyBridgeLastNumber(that: this);
+}
+
+@sealed
+class NoiseIkSessionImpl extends RustOpaque implements NoiseIkSession {
+  // Not to be used by end users
+  NoiseIkSessionImpl.frbInternalDcoDecode(List<dynamic> wire)
+    : super.frbInternalDcoDecode(wire, _kStaticData);
+
+  // Not to be used by end users
+  NoiseIkSessionImpl.frbInternalSseDecode(BigInt ptr, int externalSizeOnNative)
+    : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
+
+  static final _kStaticData = RustArcStaticData(
+    rustArcIncrementStrongCount:
+        RustLib.instance.api.rust_arc_increment_strong_count_NoiseIkSession,
+    rustArcDecrementStrongCount:
+        RustLib.instance.api.rust_arc_decrement_strong_count_NoiseIkSession,
+    rustArcDecrementStrongCountPtr:
+        RustLib.instance.api.rust_arc_decrement_strong_count_NoiseIkSessionPtr,
+  );
+
+  /// Drops all protocol state. Synchronous and idempotent; later calls
+  /// return `Destroyed`. Dart: `close()`.
+  void close() =>
+      RustLib.instance.api.crateApiNoiseIkApiNoiseIkSessionClose(that: this);
+
+  /// Decrypts one transport message (maximum 65535 bytes). Any failure is
+  /// terminal for the session.
+  /// Dart: `decrypt(ciphertext)`.
+  Uint8List decrypt({required List<int> ciphertext}) =>
+      RustLib.instance.api.crateApiNoiseIkApiNoiseIkSessionDecrypt(
+        that: this,
+        ciphertext: ciphertext,
+      );
+
+  /// Encrypts one transport plaintext (maximum 65519 bytes).
+  /// Dart: `encrypt(plaintext)`.
+  Uint8List encrypt({required List<int> plaintext}) =>
+      RustLib.instance.api.crateApiNoiseIkApiNoiseIkSessionEncrypt(
+        that: this,
+        plaintext: plaintext,
+      );
+
+  /// Always answers, including after close.
+  /// Dart: `isClosed()`.
+  bool isClosed() =>
+      RustLib.instance.api.crateApiNoiseIkApiNoiseIkSessionIsClosed(that: this);
+
+  /// `true` after the handshake completed; `Destroyed` when closed.
+  /// Dart: `isReady()`.
+  bool isReady() =>
+      RustLib.instance.api.crateApiNoiseIkApiNoiseIkSessionIsReady(that: this);
+
+  /// Reads the next handshake message and returns both the message and the
+  /// peer's payload.
+  /// Dart: `readHandshake(message)`.
+  HandshakeRead readHandshake({required List<int> message}) =>
+      RustLib.instance.api.crateApiNoiseIkApiNoiseIkSessionReadHandshake(
+        that: this,
+        message: message,
+      );
+
+  /// Transport messages received so far (`BigInt` in Dart).
+  /// Dart: `receiveCounter()`.
+  BigInt receiveCounter() => RustLib.instance.api
+      .crateApiNoiseIkApiNoiseIkSessionReceiveCounter(that: this);
+
+  /// Transport messages sent so far (`BigInt` in Dart).
+  /// Dart: `sendCounter()`.
+  BigInt sendCounter() => RustLib.instance.api
+      .crateApiNoiseIkApiNoiseIkSessionSendCounter(that: this);
+
+  /// Writes the next handshake message carrying `payload`: the initiator's
+  /// first frame is 96 bytes plus the payload, the responder's reply is 48
+  /// bytes plus the payload.
+  /// Dart: `writeHandshake(payload)`.
+  Uint8List writeHandshake({required List<int> payload}) =>
+      RustLib.instance.api.crateApiNoiseIkApiNoiseIkSessionWriteHandshake(
+        that: this,
+        payload: payload,
+      );
 }

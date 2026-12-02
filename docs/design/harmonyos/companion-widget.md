@@ -1,12 +1,14 @@
 # 伙伴桌面卡片：后端与本机接线合同（1310）
 
+> **已移除**：伙伴/伙伴小屋功能已从 App 中删除，本文仅作历史设计记录保留，其中的路径与类名多数已不存在。
+
 **桌面卡片界面与注册待本机，当前非整项可上桌面。** 本补丁提供 `dsh/companion_widget` 数据后端和 `CompanionFormAbility`；不包含卡片页面、图片资产、字符串资源或 manifest/profile 注册。保存成功只证明状态已持久化和本次已知实例的 SDK 调用完成，不能说明卡片已出现在桌面。目标 API 26 手机的 SDK 编译、冻结行为、桌面呈现均未在真机核实。
 
 ## 现有生产路径
 
-`app/lib/ui/companion/companion_page.dart::_widgetUpdate` 已在伙伴状态和话语变化时调用 `companionWidgetProvider.update`，没有 Android 平台门。本补丁不修改此页面，也不修改 `app/lib/companion/companion_widget.dart`。原 Dart 合同会捕获原生异常；卡片保存/刷新失败不会影响伙伴页面，但也不会向页面假报“已添加”。
+`app/lib/ui/companion/companion_page.dart::_widgetUpdate`（已移除）已在伙伴状态和话语变化时调用 `companionWidgetProvider.update`，没有 Android 平台门。本补丁不修改此页面，也不修改 `app/lib/companion/companion_widget.dart`（已移除）。原 Dart 合同会捕获原生异常；卡片保存/刷新失败不会影响伙伴页面，但也不会向页面假报“已添加”。
 
-基底 Android 合同来自 `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/companion/CompanionWidget.kt`：通道仅有 `update`，成功返回 null，没有事件；非 Map 是无操作，未知方法 notImplemented。下面九个字段由当前真实生产者发送。字段缺省保留旧值，显式 null 删除，布尔/对象忽略。鸿蒙只保存这九个有消费者的键；未知键忽略。
+基底 Android 合同来自 `app/android/app/src/main/kotlin/io/github/ccch1mneyyy/dsh_app/companion/CompanionWidget.kt`（已移除）：通道仅有 `update`，成功返回 null，没有事件；非 Map 是无操作，未知方法 notImplemented。下面九个字段由当前真实生产者发送。字段缺省保留旧值，显式 null 删除，布尔/对象忽略。鸿蒙只保存这九个有消费者的键；未知键忽略。
 
 | 字段 | 有效类型 | 意义 |
 | --- | --- | --- |
@@ -46,8 +48,8 @@ UI 更新先原子存储，再查询 API 20 `getPublishedRunningFormInfos()`，�
 ## 本机需完成的具体文件
 
 1. **`app/ohos/entry/src/main/module.json5`**：在 extensionAbilities 注册 name=`CompanionFormAbility`、srcEntry=`./ets/formability/CompanionFormAbility.ets`、type=`form`；metadata 的 name 固定为 `ohos.extension.form`，resource 指向 `$profile:companion_form`。label/description 引用本机新增的本地化资源。保持现有权限列表；不要为本项加入 KEEP_BACKGROUND_RUNNING 或媒体读取权限。
-2. **`app/ohos/entry/src/main/resources/base/profile/companion_form.json`**：forms 中 name=`companion_room`、uiSyntax=`arkts`、src 指向本机卡片页；updateEnabled=true、updateDuration=1（30 分钟）。页面的尺寸、设计宽度和支持大小由本机选择。不要启用 dataProxy/Push 或创建独立常驻服务。bundle/module/ability/form/dimension 是卡片身份的一部分，发布后改变需要按官方升级规则处理。
-3. **`app/ohos/entry/src/main/ets/widget/pages/CompanionCard.ets`（建议路径）**：用 ArkTS 卡片数据存储绑定上面的九个输出字段；ready=false 提供初始/待刷新表现。nameDefault 和 statusDefault 解析本地化资源；line 空则隐藏；pose 映射三张本地图片；不在页面启动任何后台执行/通话。
+2. **`app/ohos/entry/src/main/resources/base/profile/companion_form.json`（未创建；伙伴功能已移除）**：forms 中 name=`companion_room`、uiSyntax=`arkts`、src 指向本机卡片页；updateEnabled=true、updateDuration=1（30 分钟）。页面的尺寸、设计宽度和支持大小由本机选择。不要启用 dataProxy/Push 或创建独立常驻服务。bundle/module/ability/form/dimension 是卡片身份的一部分，发布后改变需要按官方升级规则处理。
+3. **`app/ohos/entry/src/main/ets/widget/pages/CompanionCard.ets`（建议路径，未创建；伙伴功能已移除）**：用 ArkTS 卡片数据存储绑定上面的九个输出字段；ready=false 提供初始/待刷新表现。nameDefault 和 statusDefault 解析本地化资源；line 空则隐藏；pose 映射三张本地图片；不在页面启动任何后台执行/通话。
 4. **资源文件**：提供 companion_widget_idle / companion_widget_happy / companion_widget_sleeping 对应媒体和名称/等待/睡眠文案。本次 ZIP 源码只见 Android 对三张 drawable 的引用，没有图像文件字节，因此这里不复制或伪造它们。本机可沿用现有正式视觉资产生成流程。
 5. **卡片点击**：只在用户 click 中调用 `postCardAction` 的 router 事件，目标 bundle 为本应用，uri 固定 `dshgo://open/companion`。不同时指定 abilityName（官方说它优先于 uri），不使用需要保活权限的 call 事件。现有 AppLinksPlugin 要求 Want.action=`ohos.want.action.viewData` 并接收 uri；本机必须实测 cold/warm 两种卡片 router 到达的 Want，确认进入伙伴页面。宿主链接回归不能代替这个系统路由实测。
 6. **Flutter UI**：当前 `_widgetUpdate` 已发送，无需重新加一个平台门或复制伙伴逻辑。若本机加“添加桌面卡片”说明/入口，应在上述页面、注册、资源和真机流程齐备后呈现；本补丁没有宣称添加成功的接口。

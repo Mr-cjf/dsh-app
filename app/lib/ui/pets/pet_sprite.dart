@@ -2,7 +2,7 @@
 // sheet's grid and put back at their `box` on the canvas; pixel art is sampled
 // nearest-neighbour at a whole number of device pixels per art pixel, so every
 // art pixel is equally wide and edges stay hard. The cell-cutting follows the
-// whale tail (whale_tail.dart).
+// app's other sprite sheets.
 
 import 'dart:async';
 import 'dart:math' as math;

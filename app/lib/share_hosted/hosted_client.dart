@@ -8,6 +8,7 @@ import 'dart:io' show SocketException, HandshakeException;
 import 'dart:isolate';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:http/http.dart' as http;
 
 import '../l10n/l10n.dart';
@@ -65,9 +66,6 @@ class HostedShareClient {
   /// The host's cap on one blob (20 MB).
   static const maxBlobBytes = 20 * 1024 * 1024;
 
-  /// Files this large are sealed on a background isolate.
-  static const _isolateFrom = 256 * 1024;
-
   static const _timeout = Duration(seconds: 90);
 
   void close() => _client.close();
@@ -77,11 +75,20 @@ class HostedShareClient {
   Future<HostedLink> upload(Uint8List file, HostedTtl ttl, {String? title}) async {
     final key = newHostedKey();
     final seal = _seal;
-    final blob = seal != null
-        ? await seal(file, key)
-        : file.length < _isolateFrom
-        ? sealHosted(file, key)
-        : await Isolate.run(() => sealHosted(file, key));
+    final Uint8List blob;
+    try {
+      blob = seal != null
+          ? await seal(file, key)
+          : file.length < hostedIsolateFrom
+          ? sealHosted(file, key)
+          : await Isolate.run(() => sealHosted(file, key));
+    } on HostedFormatException catch (error) {
+      debugPrint('hosted share: seal failed: $error');
+      throw const HostedShareException(HostedShareError.rejected);
+    } on HostedCryptoRuntimeException catch (error) {
+      debugPrint('hosted share: seal failed: $error');
+      throw const HostedShareException(HostedShareError.rejected);
+    }
     if (blob.length > maxBlobBytes) throw const HostedShareException(HostedShareError.tooLarge);
     final created = _clock();
     final res = await _send(
@@ -145,12 +152,15 @@ class HostedShareClient {
       final open = _open;
       final opened = open != null
           ? await open(blob, key)
-          : blob.length < _isolateFrom
+          : blob.length < hostedIsolateFrom
           ? openHosted(blob, key)
           : await Isolate.run(() => openHosted(blob, key));
       return opened;
     } on HostedFormatException {
       throw const HostedShareException(HostedShareError.broken);
+    } on HostedCryptoRuntimeException catch (error) {
+      debugPrint('hosted share: open failed: $error');
+      rethrow;
     }
   }
 

@@ -8,7 +8,8 @@
 // not while the chat runs, not in a launch that already showed a notice),
 // the release switch off keeps it inert, failing preferences change nothing
 // visible, the dialog fits 360 wide at 1 and 1.3× text and a tablet, the
-// whale bobs in only with animations on, and goldens light and dark.
+// terminal mark and its stars bob in only with animations on, and goldens
+// light and dark.
 //
 //   flutter test --update-goldens test/star/star_prompt_test.dart
 
@@ -29,6 +30,7 @@ import 'package:dsh_app/state/voice_state.dart';
 import 'package:dsh_app/ui/common/side_insets.dart';
 import 'package:dsh_app/ui/settings/about_page.dart';
 import 'package:dsh_app/ui/settings/settings_widgets.dart';
+import 'package:dsh_app/ui/shell/brand_mark.dart';
 import 'package:dsh_app/ui/shell/root_gate.dart';
 import 'package:dsh_app/ui/star/star_prompt_dialog.dart';
 import 'package:dsh_app/ui/star/star_prompt_host.dart';
@@ -274,10 +276,6 @@ Future<_Bench> _pumpDialog(
     ),
   );
   await tester.pump();
-  // Decoded for real (FakeAsync never finishes a decode), as the host does before it opens.
-  await tester.runAsync(
-    () => precacheImage(const AssetImage(StarPromptDialog.asset), tester.element(find.byType(Scaffold))),
-  );
   await tester.tap(find.text('打开'));
   await tester.pump();
   return bench;
@@ -286,14 +284,23 @@ Future<_Bench> _pumpDialog(
 Finder get _dialog => find.byType(StarPromptDialog);
 Finder _key(String key) => find.byKey(ValueKey(key));
 
+/// The picture is drawn, not decoded: the terminal mark and star points, the
+/// month's with its 1 badge, all of it out of the screen reader's way.
+void _expectVectorPicture(WidgetTester tester, {required bool month}) {
+  final picture = _key('star-picture');
+  expect(find.descendant(of: picture, matching: find.byType(Image)), findsNothing);
+  expect(find.descendant(of: picture, matching: find.byType(BrandMark)), findsOneWidget);
+  expect(find.descendant(of: picture, matching: find.byIcon(Icons.star)), findsWidgets);
+  expect(find.descendant(of: picture, matching: find.text('1')), month ? findsOneWidget : findsNothing);
+  expect(find.ancestor(of: picture, matching: find.byType(ExcludeSemantics)), findsWidgets);
+}
+
+/// The square the art is drawn in: 192 at most, however large the frame.
+Size _artSize(WidgetTester tester) =>
+    tester.getSize(find.descendant(of: _key('star-picture'), matching: find.byType(Stack)));
+
 void main() {
-  setUp(() {
-    SharedPreferences.setMockInitialValues({});
-    // A decode begun under FakeAsync never ends: no test inherits one.
-    imageCache
-      ..clear()
-      ..clearLiveImages();
-  });
+  setUp(() => SharedPreferences.setMockInitialValues({}));
 
   group('the record', () {
     test('first ask at half an hour: 29 minutes no, 30 yes', () {
@@ -342,12 +349,12 @@ void main() {
     test('the first line tells the real time: half an hour, then whole hours', () {
       final zh = lookupL10n(AppLocale.zhCN);
       final en = lookupL10n(AppLocale.en);
-      expect(zh.starPromptTitle(0), '本鱼已经在 DSH Go 里陪你半个小时啦⁠~');
-      expect(zh.starPromptTitle(1), '本鱼已经在 DSH Go 里陪你一个小时啦⁠~');
-      expect(zh.starPromptTitle(5), '本鱼已经在 DSH Go 里陪你 5 个小时啦⁠~');
-      expect(en.starPromptTitle(0), 'I’ve kept you company in DSH Go for half an hour now~');
-      expect(en.starPromptTitle(1), 'I’ve kept you company in DSH Go for an hour now~');
-      expect(en.starPromptTitle(6), 'I’ve kept you company in DSH Go for 6 hours now~');
+      expect(zh.starPromptTitle(0), '我已经在 DSH App 里陪你半个小时啦⁠~');
+      expect(zh.starPromptTitle(1), '我已经在 DSH App 里陪你一个小时啦⁠~');
+      expect(zh.starPromptTitle(5), '我已经在 DSH App 里陪你 5 个小时啦⁠~');
+      expect(en.starPromptTitle(0), 'I’ve kept you company in DSH App for half an hour now~');
+      expect(en.starPromptTitle(1), 'I’ve kept you company in DSH App for an hour now~');
+      expect(en.starPromptTitle(6), 'I’ve kept you company in DSH App for 6 hours now~');
     });
 
     test('keeps through JSON; the earlier prompt’s record keeps only whether it was finished', () {
@@ -392,7 +399,7 @@ void main() {
       await bench.settle();
       expect(bench.showing, isTrue);
       expect(find.text(_title(0)), findsOneWidget);
-      expect(find.text('本鱼已经在 DSH Go 里陪你半个小时啦⁠~'), findsOneWidget);
+      expect(find.text('我已经在 DSH App 里陪你半个小时啦⁠~'), findsOneWidget);
       expect(bench.store.record, const StarPromptRecord(used: _halfHour, shows: 1, askedAt: _halfHour));
     });
 
@@ -531,7 +538,7 @@ void main() {
           }
           expect(bench.showing, isFalse);
         }
-        expect(find.text('本鱼已经在 DSH Go 里陪你 20 个小时啦⁠~'), findsNothing);
+        expect(find.text('我已经在 DSH App 里陪你 20 个小时啦⁠~'), findsNothing);
         expect(bench.store.record!.shows, StarPromptRules.maxShows);
         expect(bench.store.record!.finished, isFalse);
         final reads = bench.clock.reads;
@@ -574,10 +581,10 @@ void main() {
         expect(find.text(zh.starMonthTitle), findsOneWidget);
         expect(find.text(zh.starMonthBody), findsOneWidget);
         expect(find.text(zh.starMonthPlea), findsOneWidget);
-        expect(
-          find.byWidgetPredicate((w) => w is StarPicture && w.asset == StarPromptDialog.monthAsset),
-          findsOneWidget,
-        );
+        _expectVectorPicture(tester, month: true);
+        // The month keeps its larger square; the art inside is capped at 192.
+        expect(tester.getRect(_key('star-picture')).width, StarPromptDialog.monthPictureMax);
+        expect(_artSize(tester).width, StarPromptDialog.pictureMax);
         expect(bench.store.record!.month, isTrue);
         await bench.tap('star-later');
         await bench.use(const Duration(minutes: 1));
@@ -846,8 +853,8 @@ void main() {
     });
   });
 
-  group('设置 › 关于 DSH Go', () {
-    testWidgets('给 DSH Go 点个 star opens GitHub and ends the prompt', (tester) async {
+  group('设置 › 关于 DSH App', () {
+    testWidgets('给 DSH App 点个 star opens GitHub and ends the prompt', (tester) async {
       usePhoneSurface(tester);
       final bench = _Bench(tester, MemoryStarStore(_due), TestClock());
       await tester.pumpWidget(
@@ -865,7 +872,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final row = find.widgetWithText(SettingsTile, '给 DSH Go 点个 star');
+      final row = find.widgetWithText(SettingsTile, '给 DSH App 点个 star');
       await tester.scrollUntilVisible(row, 300, scrollable: find.byType(Scrollable).first);
       await tester.pumpAndSettle();
       await tester.tap(row);
@@ -943,6 +950,17 @@ void main() {
       });
     }
 
+    testWidgets('the picture is the terminal mark and stars, not a bitmap', (tester) async {
+      await _pumpDialog(tester);
+      await tester.pumpAndSettle();
+      _expectVectorPicture(tester, month: false);
+      // A tall phone: the regular ask's art takes the whole 192 square.
+      final picture = tester.getRect(_key('star-picture'));
+      expect(picture.width, StarPromptDialog.pictureMax);
+      expect(picture.height, StarPromptDialog.pictureMax);
+      expect(_artSize(tester).width, StarPromptDialog.pictureMax);
+    });
+
     testWidgets('a tablet keeps a phone’s dialog', (tester) async {
       await _pumpDialog(tester, width: 800, height: 1280);
       await tester.pumpAndSettle();
@@ -958,10 +976,10 @@ void main() {
       await _pumpDialog(tester, width: 360, height: 780, scale: 1.3, locale: const Locale('en'), hours: 6);
       await tester.pumpAndSettle();
       fits(tester);
-      expect(find.text('I’ve kept you company in DSH Go for 6 hours now~'), findsOneWidget);
+      expect(find.text('I’ve kept you company in DSH App for 6 hours now~'), findsOneWidget);
     });
 
-    testWidgets('animations on: the whale bobs in and comes to rest at full size', (tester) async {
+    testWidgets('animations on: the mark bobs in and comes to rest at full size', (tester) async {
       await _pumpDialog(tester, reduceMotion: false);
       final opacity = find.ancestor(of: _key('star-picture'), matching: find.byType(Opacity)).first;
       final scaled = find.ancestor(of: _key('star-picture'), matching: find.byType(Transform)).first;
@@ -975,7 +993,7 @@ void main() {
       expect(tester.widget<Transform>(scaled).transform.getMaxScaleOnAxis(), moreOrLessEquals(1));
     });
 
-    testWidgets('animations off: she is simply there', (tester) async {
+    testWidgets('animations off: it is simply there', (tester) async {
       await _pumpDialog(tester);
       await tester.pump();
       expect(find.ancestor(of: _key('star-picture'), matching: find.byType(Opacity)), findsNothing);

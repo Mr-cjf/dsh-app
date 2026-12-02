@@ -113,13 +113,13 @@ abstract class L10n {
   /// No description provided for @a11yRestoreNotice.
   ///
   /// In zh, this message translates to:
-  /// **'开启后，在系统设置里关掉无障碍会被自动打开；要关闭手机操控，请在 DSH Go 里关。'**
+  /// **'开启后，在系统设置里关掉无障碍会被自动打开；要关闭手机操控，请在 DSH App 里关。'**
   String get a11yRestoreNotice;
 
   /// No description provided for @a11yRestoreForceStop.
   ///
   /// In zh, this message translates to:
-  /// **'被强制停止后，重新打开 DSH Go 才能恢复。'**
+  /// **'被强制停止后，重新打开 DSH App 才能恢复。'**
   String get a11yRestoreForceStop;
 
   /// No description provided for @a11yRestoreGrant.
@@ -191,7 +191,7 @@ abstract class L10n {
   /// No description provided for @accessPickTitle.
   ///
   /// In zh, this message translates to:
-  /// **'想让 DSH Go 帮你做哪些事'**
+  /// **'想让 DSH App 帮你做哪些事'**
   String get accessPickTitle;
 
   /// No description provided for @accessPickMessage.
@@ -461,7 +461,7 @@ abstract class L10n {
   /// No description provided for @accessPopupWhy.
   ///
   /// In zh, this message translates to:
-  /// **'手机操控做完能回到 DSH Go'**
+  /// **'手机操控做完能回到 DSH App'**
   String get accessPopupWhy;
 
   /// No description provided for @accessVivoPopupPath.
@@ -3215,7 +3215,7 @@ abstract class L10n {
   /// No description provided for @androidShellAuthorizeHint.
   ///
   /// In zh, this message translates to:
-  /// **'先安装并启动 Shizuku，再点此按钮允许 dsh-Go。打开本页或刷新不会申请授权。'**
+  /// **'先安装并启动 Shizuku，再点此按钮允许 DSH App。打开本页或刷新不会申请授权。'**
   String get androidShellAuthorizeHint;
 
   /// No description provided for @androidShellStatus.
@@ -5183,7 +5183,7 @@ abstract class L10n {
   /// No description provided for @botsProjectHome.
   ///
   /// In zh, this message translates to:
-  /// **'DSH Go 项目主页'**
+  /// **'DSH App 项目主页'**
   String get botsProjectHome;
 
   /// No description provided for @botsOpenSource.
@@ -5389,60 +5389,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'一直显示'**
   String get botsPetAlways;
-
-  /// No description provided for @botsPetOverlayPixel.
-  ///
-  /// In zh, this message translates to:
-  /// **'像素宠物'**
-  String get botsPetOverlayPixel;
-
-  /// No description provided for @botsPetOverlayCompanion.
-  ///
-  /// In zh, this message translates to:
-  /// **'小屋里的她'**
-  String get botsPetOverlayCompanion;
-
-  /// No description provided for @botsPetOverlayCompanionNamed.
-  ///
-  /// In zh, this message translates to:
-  /// **'小屋里的{name}'**
-  String botsPetOverlayCompanionNamed(String name);
-
-  /// No description provided for @botsPetOverlayNoPack.
-  ///
-  /// In zh, this message translates to:
-  /// **'先去伙伴小屋里请一位角色'**
-  String get botsPetOverlayNoPack;
-
-  /// No description provided for @botsPetOverlayPackBroken.
-  ///
-  /// In zh, this message translates to:
-  /// **'角色包不完整，去伙伴小屋里重新导入'**
-  String get botsPetOverlayPackBroken;
-
-  /// No description provided for @botsPetOverlayUnavailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'这台手机暂时请不出她'**
-  String get botsPetOverlayUnavailable;
-
-  /// No description provided for @botsPetOverlayCompanionHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'点一下和她互动，连点两下打开对话。比像素宠物更耗电，熄屏和隐藏时会停下来'**
-  String get botsPetOverlayCompanionHint;
-
-  /// No description provided for @botsPetOverlayLoading.
-  ///
-  /// In zh, this message translates to:
-  /// **'正在请她出来…'**
-  String get botsPetOverlayLoading;
-
-  /// No description provided for @botsPetOverlayFallback.
-  ///
-  /// In zh, this message translates to:
-  /// **'她没能出来，先由像素宠物顶班'**
-  String get botsPetOverlayFallback;
 
   /// No description provided for @botsPetSwitchDisabled.
   ///
@@ -9284,4630 +9230,6 @@ abstract class L10n {
   /// **'{month}月{day}日'**
   String commonMonthDay(String month, int day);
 
-  /// No description provided for @companionPhoneConnectionReplaced.
-  ///
-  /// In zh, this message translates to:
-  /// **'另一条手机连接已接手这个会话。请回到当前伙伴会话后再试。'**
-  String get companionPhoneConnectionReplaced;
-
-  /// No description provided for @companionPhoneSessionUnavailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'主机找不到当前的伙伴会话，或这个会话已换了预设。请重新打开伙伴小屋。'**
-  String get companionPhoneSessionUnavailable;
-
-  /// No description provided for @companionPhoneToolsConflict.
-  ///
-  /// In zh, this message translates to:
-  /// **'主机没有接入这次手机工具连接。请重新打开当前伙伴会话后再试。'**
-  String get companionPhoneToolsConflict;
-
-  /// No description provided for @companionHostSelectionChanged.
-  ///
-  /// In zh, this message translates to:
-  /// **'主机会话的模型选择已改变。请检查当前会话后再发送。'**
-  String get companionHostSelectionChanged;
-
-  /// No description provided for @companionLocalDisconnected.
-  ///
-  /// In zh, this message translates to:
-  /// **'未连上本机引擎。请检查引擎是否正在运行。'**
-  String get companionLocalDisconnected;
-
-  /// No description provided for @companionLocalUnavailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'本机引擎暂时不能打开伙伴会话。请检查引擎及其伙伴预设。'**
-  String get companionLocalUnavailable;
-
-  /// No description provided for @companionLocalModelUnavailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'本机引擎无法使用这个伙伴原先选择的模型。请检查模型设置。'**
-  String get companionLocalModelUnavailable;
-
-  /// No description provided for @companionContinuedOnPhone.
-  ///
-  /// In zh, this message translates to:
-  /// **'主机尚未收到这句话，这一轮已转为轻量模式。'**
-  String get companionContinuedOnPhone;
-
-  /// No description provided for @companionLogOnDevice.
-  ///
-  /// In zh, this message translates to:
-  /// **'手机上的记录'**
-  String get companionLogOnDevice;
-
-  /// No description provided for @companionSessionUsingTool.
-  ///
-  /// In zh, this message translates to:
-  /// **'正在用 {tool}'**
-  String companionSessionUsingTool(String tool);
-
-  /// No description provided for @companionTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'伙伴小屋'**
-  String get companionTitle;
-
-  /// No description provided for @companionEntrySubtitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'和她待一会儿'**
-  String get companionEntrySubtitle;
-
-  /// No description provided for @companionDefaultName.
-  ///
-  /// In zh, this message translates to:
-  /// **'她'**
-  String get companionDefaultName;
-
-  /// No description provided for @companionInputHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'和{name}说点什么'**
-  String companionInputHint(String name);
-
-  /// No description provided for @companionMenu.
-  ///
-  /// In zh, this message translates to:
-  /// **'更多'**
-  String get companionMenu;
-
-  /// No description provided for @companionVoice.
-  ///
-  /// In zh, this message translates to:
-  /// **'语音'**
-  String get companionVoice;
-
-  /// No description provided for @companionSystemAssistant.
-  ///
-  /// In zh, this message translates to:
-  /// **'系统数字助理'**
-  String get companionSystemAssistant;
-
-  /// No description provided for @companionAssistantChoose.
-  ///
-  /// In zh, this message translates to:
-  /// **'选择默认数字助理'**
-  String get companionAssistantChoose;
-
-  /// No description provided for @companionAssistantChooseHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'在 Android 设置选中 DSH Go 小屋伙伴，再用手机的助理手势或按键唤起。'**
-  String get companionAssistantChooseHint;
-
-  /// No description provided for @companionAssistantSelected.
-  ///
-  /// In zh, this message translates to:
-  /// **'小屋伙伴已设为默认助理。再次打开可切换回其他助理。'**
-  String get companionAssistantSelected;
-
-  /// No description provided for @companionAssistantSettingsMissing.
-  ///
-  /// In zh, this message translates to:
-  /// **'找不到助理选择页。请在系统设置搜索「默认数字助理」。'**
-  String get companionAssistantSettingsMissing;
-
-  /// No description provided for @companionAssistantSharePage.
-  ///
-  /// In zh, this message translates to:
-  /// **'带上唤起时的页面文字'**
-  String get companionAssistantSharePage;
-
-  /// No description provided for @companionAssistantSharePageHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'仅使用 Android 允许提供的文字，发送本轮问题时交给伙伴模型。你可以在发送前移除。'**
-  String get companionAssistantSharePageHint;
-
-  /// No description provided for @companionAssistantPageAttached.
-  ///
-  /// In zh, this message translates to:
-  /// **'已附当前页面文字'**
-  String get companionAssistantPageAttached;
-
-  /// No description provided for @companionAssistantCalendarAccess.
-  ///
-  /// In zh, this message translates to:
-  /// **'允许读取日历'**
-  String get companionAssistantCalendarAccess;
-
-  /// No description provided for @companionAssistantCalendarHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'让伙伴和手机工具读取可见日程。查询结果会发给当前模型。'**
-  String get companionAssistantCalendarHint;
-
-  /// No description provided for @companionAssistantCalendarAllowed.
-  ///
-  /// In zh, this message translates to:
-  /// **'已授权读取。点此可在系统应用权限中撤回。'**
-  String get companionAssistantCalendarAllowed;
-
-  /// No description provided for @companionAssistantAppPermissions.
-  ///
-  /// In zh, this message translates to:
-  /// **'打开系统应用权限'**
-  String get companionAssistantAppPermissions;
-
-  /// No description provided for @companionStop.
-  ///
-  /// In zh, this message translates to:
-  /// **'让她停下'**
-  String get companionStop;
-
-  /// No description provided for @companionSend.
-  ///
-  /// In zh, this message translates to:
-  /// **'发送'**
-  String get companionSend;
-
-  /// No description provided for @companionNotConnected.
-  ///
-  /// In zh, this message translates to:
-  /// **'现在连不上引擎，等一下再和我说吧。'**
-  String get companionNotConnected;
-
-  /// No description provided for @companionSendFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'这句话没送出去，要不要再说一次？'**
-  String get companionSendFailed;
-
-  /// No description provided for @companionAgentRetryClosed.
-  ///
-  /// In zh, this message translates to:
-  /// **'刚才那件事我可能已经动手了，怕做两遍。你先在「交代的事」里看一眼，再告诉我要不要接着来？'**
-  String get companionAgentRetryClosed;
-
-  /// No description provided for @companionPhoneRunStopped.
-  ///
-  /// In zh, this message translates to:
-  /// **'手机上的事做到一半断了，我怕重复操作就先停在这儿。你看一眼手机现在的样子，要接着来就再跟我说一声。'**
-  String get companionPhoneRunStopped;
-
-  /// No description provided for @companionLogTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'聊天记录'**
-  String get companionLogTitle;
-
-  /// No description provided for @companionContextUnsupported.
-  ///
-  /// In zh, this message translates to:
-  /// **'这台主机还不支持她的上下文：名字、设定、刚才发生的事和手机里的记忆都传不过去，只发你说的话。升级主机或换成轻量模式就好。'**
-  String get companionContextUnsupported;
-
-  /// No description provided for @companionLogEmpty.
-  ///
-  /// In zh, this message translates to:
-  /// **'还没有说过话。'**
-  String get companionLogEmpty;
-
-  /// No description provided for @companionLogYou.
-  ///
-  /// In zh, this message translates to:
-  /// **'你'**
-  String get companionLogYou;
-
-  /// No description provided for @companionLogOpenChat.
-  ///
-  /// In zh, this message translates to:
-  /// **'在主对话里看'**
-  String get companionLogOpenChat;
-
-  /// No description provided for @companionLogOlder.
-  ///
-  /// In zh, this message translates to:
-  /// **'加载更早的记录'**
-  String get companionLogOlder;
-
-  /// No description provided for @companionLogSteps.
-  ///
-  /// In zh, this message translates to:
-  /// **'{count} 步'**
-  String companionLogSteps(int count);
-
-  /// No description provided for @companionLogFilterAll.
-  ///
-  /// In zh, this message translates to:
-  /// **'全部'**
-  String get companionLogFilterAll;
-
-  /// No description provided for @companionLogFilterMedia.
-  ///
-  /// In zh, this message translates to:
-  /// **'图片和文件'**
-  String get companionLogFilterMedia;
-
-  /// No description provided for @companionLogFilterScreen.
-  ///
-  /// In zh, this message translates to:
-  /// **'她看屏说的'**
-  String get companionLogFilterScreen;
-
-  /// No description provided for @companionLogSearch.
-  ///
-  /// In zh, this message translates to:
-  /// **'搜索聊天记录'**
-  String get companionLogSearch;
-
-  /// No description provided for @companionLogNoMatch.
-  ///
-  /// In zh, this message translates to:
-  /// **'没有找到相关的记录。'**
-  String get companionLogNoMatch;
-
-  /// No description provided for @companionLogScreenTag.
-  ///
-  /// In zh, this message translates to:
-  /// **'看屏'**
-  String get companionLogScreenTag;
-
-  /// No description provided for @companionLogExpand.
-  ///
-  /// In zh, this message translates to:
-  /// **'展开聊天记录'**
-  String get companionLogExpand;
-
-  /// No description provided for @companionLogCollapse.
-  ///
-  /// In zh, this message translates to:
-  /// **'回到小屋'**
-  String get companionLogCollapse;
-
-  /// No description provided for @companionMenuHistory.
-  ///
-  /// In zh, this message translates to:
-  /// **'查看聊天记录'**
-  String get companionMenuHistory;
-
-  /// No description provided for @companionMenuRestart.
-  ///
-  /// In zh, this message translates to:
-  /// **'清空对话'**
-  String get companionMenuRestart;
-
-  /// No description provided for @companionMenuRestartHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'开始一段新对话'**
-  String get companionMenuRestartHint;
-
-  /// No description provided for @companionMenuRestartConfirm.
-  ///
-  /// In zh, this message translates to:
-  /// **'她会忘记这段对话。旧的记录还留在主机上，不会被删除。'**
-  String get companionMenuRestartConfirm;
-
-  /// No description provided for @companionMenuRemovePack.
-  ///
-  /// In zh, this message translates to:
-  /// **'移除素材'**
-  String get companionMenuRemovePack;
-
-  /// No description provided for @companionMenuRemoveConfirm.
-  ///
-  /// In zh, this message translates to:
-  /// **'这台手机上的角色素材会被删除，聊天记录不受影响。下次进来时要重新导入。'**
-  String get companionMenuRemoveConfirm;
-
-  /// No description provided for @companionCreditAuthor.
-  ///
-  /// In zh, this message translates to:
-  /// **'作者：{name}'**
-  String companionCreditAuthor(String name);
-
-  /// No description provided for @companionSetupTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'把她接回家'**
-  String get companionSetupTitle;
-
-  /// No description provided for @companionSetupBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'角色素材不在 App 里，要用时才放进手机。选择素材包（zip）导入后就能见到她。'**
-  String get companionSetupBody;
-
-  /// No description provided for @companionSetupImport.
-  ///
-  /// In zh, this message translates to:
-  /// **'导入素材包'**
-  String get companionSetupImport;
-
-  /// No description provided for @companionFailedTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'她没能出来'**
-  String get companionFailedTitle;
-
-  /// No description provided for @companionFailedBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'这台手机上加载失败了（{reason}）。可以重新导入素材包再试一次。'**
-  String companionFailedBody(String reason);
-
-  /// No description provided for @companionFailedBodyPlain.
-  ///
-  /// In zh, this message translates to:
-  /// **'她刚才没加载出来。先重试，还不行再重新导入素材包。'**
-  String get companionFailedBodyPlain;
-
-  /// No description provided for @companionPackBroken.
-  ///
-  /// In zh, this message translates to:
-  /// **'这个文件打不开，可能不是素材包或已经损坏。'**
-  String get companionPackBroken;
-
-  /// No description provided for @companionPackRuntimeMismatch.
-  ///
-  /// In zh, this message translates to:
-  /// **'素材包里的运行库和这个版本的 App 对不上。'**
-  String get companionPackRuntimeMismatch;
-
-  /// No description provided for @companionPackNoRuntime.
-  ///
-  /// In zh, this message translates to:
-  /// **'这个包只有角色，手机上还没有运行库。先导入完整的素材包。'**
-  String get companionPackNoRuntime;
-
-  /// No description provided for @companionPackNoModel.
-  ///
-  /// In zh, this message translates to:
-  /// **'包里没有找到 Live2D 模型（.model3.json）。把模型的整个文件夹打成 zip 再试。'**
-  String get companionPackNoModel;
-
-  /// No description provided for @companionPackUnsafe.
-  ///
-  /// In zh, this message translates to:
-  /// **'包里有不允许的文件或路径，没有导入。'**
-  String get companionPackUnsafe;
-
-  /// No description provided for @companionPackTooLarge.
-  ///
-  /// In zh, this message translates to:
-  /// **'素材包太大了。'**
-  String get companionPackTooLarge;
-
-  /// No description provided for @companionPackStorage.
-  ///
-  /// In zh, this message translates to:
-  /// **'写入失败，看看手机存储空间够不够。'**
-  String get companionPackStorage;
-
-  /// No description provided for @companionGreetFirst.
-  ///
-  /// In zh, this message translates to:
-  /// **'你好呀，我是{name}。以后就住在这里了，请多指教。'**
-  String companionGreetFirst(String name);
-
-  /// No description provided for @companionGreetMorning.
-  ///
-  /// In zh, this message translates to:
-  /// **'早呀，今天也要好好吃早饭。'**
-  String get companionGreetMorning;
-
-  /// No description provided for @companionGreetNoon.
-  ///
-  /// In zh, this message translates to:
-  /// **'中午啦，吃过饭了吗？'**
-  String get companionGreetNoon;
-
-  /// No description provided for @companionGreetAfternoon.
-  ///
-  /// In zh, this message translates to:
-  /// **'下午好，我刚才在发呆。'**
-  String get companionGreetAfternoon;
-
-  /// No description provided for @companionGreetEvening.
-  ///
-  /// In zh, this message translates to:
-  /// **'晚上好，今天过得怎么样？'**
-  String get companionGreetEvening;
-
-  /// No description provided for @companionGreetLate.
-  ///
-  /// In zh, this message translates to:
-  /// **'这么晚还没睡呀？'**
-  String get companionGreetLate;
-
-  /// No description provided for @companionGreetLong.
-  ///
-  /// In zh, this message translates to:
-  /// **'好久不见，我还以为你把我忘啦。'**
-  String get companionGreetLong;
-
-  /// No description provided for @companionGreetBack.
-  ///
-  /// In zh, this message translates to:
-  /// **'嗯？又回来啦。'**
-  String get companionGreetBack;
-
-  /// No description provided for @companionWake.
-  ///
-  /// In zh, this message translates to:
-  /// **'嗯……我没睡着，就是眯了一下。'**
-  String get companionWake;
-
-  /// No description provided for @companionPat1.
-  ///
-  /// In zh, this message translates to:
-  /// **'嘿嘿……再摸一会儿也可以。'**
-  String get companionPat1;
-
-  /// No description provided for @companionPat2.
-  ///
-  /// In zh, this message translates to:
-  /// **'唔，好舒服。'**
-  String get companionPat2;
-
-  /// No description provided for @companionPat3.
-  ///
-  /// In zh, this message translates to:
-  /// **'头发要被你弄乱啦。'**
-  String get companionPat3;
-
-  /// No description provided for @companionTapHead1.
-  ///
-  /// In zh, this message translates to:
-  /// **'怎么啦？'**
-  String get companionTapHead1;
-
-  /// No description provided for @companionTapHead2.
-  ///
-  /// In zh, this message translates to:
-  /// **'嗯？'**
-  String get companionTapHead2;
-
-  /// No description provided for @companionTapFace1.
-  ///
-  /// In zh, this message translates to:
-  /// **'别戳脸啦。'**
-  String get companionTapFace1;
-
-  /// No description provided for @companionTapFace2.
-  ///
-  /// In zh, this message translates to:
-  /// **'哇，手好凉。'**
-  String get companionTapFace2;
-
-  /// No description provided for @companionTapFace3.
-  ///
-  /// In zh, this message translates to:
-  /// **'我脸上有东西吗？'**
-  String get companionTapFace3;
-
-  /// No description provided for @companionTapBody1.
-  ///
-  /// In zh, this message translates to:
-  /// **'哎，吓我一跳。'**
-  String get companionTapBody1;
-
-  /// No description provided for @companionTapBody2.
-  ///
-  /// In zh, this message translates to:
-  /// **'干嘛呀？'**
-  String get companionTapBody2;
-
-  /// No description provided for @companionTapBody3.
-  ///
-  /// In zh, this message translates to:
-  /// **'围裙刚洗过的！'**
-  String get companionTapBody3;
-
-  /// No description provided for @companionTapTail1.
-  ///
-  /// In zh, this message translates to:
-  /// **'尾巴不可以随便碰！'**
-  String get companionTapTail1;
-
-  /// No description provided for @companionTapTail2.
-  ///
-  /// In zh, this message translates to:
-  /// **'呀，好痒。'**
-  String get companionTapTail2;
-
-  /// No description provided for @companionTapTail3.
-  ///
-  /// In zh, this message translates to:
-  /// **'这可是很重要的尾巴。'**
-  String get companionTapTail3;
-
-  /// No description provided for @companionTapLegs1.
-  ///
-  /// In zh, this message translates to:
-  /// **'地上有什么吗？'**
-  String get companionTapLegs1;
-
-  /// No description provided for @companionTapLegs2.
-  ///
-  /// In zh, this message translates to:
-  /// **'你在看哪里呀。'**
-  String get companionTapLegs2;
-
-  /// No description provided for @companionTease1.
-  ///
-  /// In zh, this message translates to:
-  /// **'别闹了，头都晕了。'**
-  String get companionTease1;
-
-  /// No description provided for @companionTease2.
-  ///
-  /// In zh, this message translates to:
-  /// **'再戳就不理你了！'**
-  String get companionTease2;
-
-  /// No description provided for @companionTease3.
-  ///
-  /// In zh, this message translates to:
-  /// **'你是不是很闲？'**
-  String get companionTease3;
-
-  /// No description provided for @companionShake1.
-  ///
-  /// In zh, this message translates to:
-  /// **'哇啊，别摇啦！'**
-  String get companionShake1;
-
-  /// No description provided for @companionShake2.
-  ///
-  /// In zh, this message translates to:
-  /// **'头好晕……水都晃起来了。'**
-  String get companionShake2;
-
-  /// No description provided for @companionShake3.
-  ///
-  /// In zh, this message translates to:
-  /// **'再摇我要吐泡泡了！'**
-  String get companionShake3;
-
-  /// No description provided for @companionShakeDizzy.
-  ///
-  /// In zh, this message translates to:
-  /// **'头好晕……世界在转。'**
-  String get companionShakeDizzy;
-
-  /// No description provided for @companionStatusIdle.
-  ///
-  /// In zh, this message translates to:
-  /// **'在发呆'**
-  String get companionStatusIdle;
-
-  /// No description provided for @companionStatusListening.
-  ///
-  /// In zh, this message translates to:
-  /// **'在听你说'**
-  String get companionStatusListening;
-
-  /// No description provided for @companionStatusThinking.
-  ///
-  /// In zh, this message translates to:
-  /// **'在想'**
-  String get companionStatusThinking;
-
-  /// No description provided for @companionStatusSpeaking.
-  ///
-  /// In zh, this message translates to:
-  /// **'在说话'**
-  String get companionStatusSpeaking;
-
-  /// No description provided for @companionStatusSleeping.
-  ///
-  /// In zh, this message translates to:
-  /// **'睡着了'**
-  String get companionStatusSleeping;
-
-  /// No description provided for @companionStatusAway.
-  ///
-  /// In zh, this message translates to:
-  /// **'不在'**
-  String get companionStatusAway;
-
-  /// No description provided for @companionListening.
-  ///
-  /// In zh, this message translates to:
-  /// **'在听…'**
-  String get companionListening;
-
-  /// No description provided for @companionTouchHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'摸摸她的头试试'**
-  String get companionTouchHint;
-
-  /// No description provided for @companionArriving.
-  ///
-  /// In zh, this message translates to:
-  /// **'她正在游过来…'**
-  String get companionArriving;
-
-  /// No description provided for @companionPrivacyLine.
-  ///
-  /// In zh, this message translates to:
-  /// **'素材只存在这台手机上，聊天走当前主机。'**
-  String get companionPrivacyLine;
-
-  /// No description provided for @companionMemoryTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'她记得的事'**
-  String get companionMemoryTitle;
-
-  /// No description provided for @companionMemoryCard.
-  ///
-  /// In zh, this message translates to:
-  /// **'卡片'**
-  String get companionMemoryCard;
-
-  /// No description provided for @companionMemoryPerson.
-  ///
-  /// In zh, this message translates to:
-  /// **'人物档案'**
-  String get companionMemoryPerson;
-
-  /// No description provided for @companionMemoryDiary.
-  ///
-  /// In zh, this message translates to:
-  /// **'日记'**
-  String get companionMemoryDiary;
-
-  /// No description provided for @companionMemoryImpression.
-  ///
-  /// In zh, this message translates to:
-  /// **'她对你的印象'**
-  String get companionMemoryImpression;
-
-  /// No description provided for @companionMemorySearchTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'记忆检索'**
-  String get companionMemorySearchTitle;
-
-  /// No description provided for @companionMemorySearchDescription.
-  ///
-  /// In zh, this message translates to:
-  /// **'下载约24 MB的模型，用手机本地查找意思相近的记忆。'**
-  String get companionMemorySearchDescription;
-
-  /// No description provided for @companionMemorySearchDownload.
-  ///
-  /// In zh, this message translates to:
-  /// **'下载模型'**
-  String get companionMemorySearchDownload;
-
-  /// No description provided for @companionMemorySearchReady.
-  ///
-  /// In zh, this message translates to:
-  /// **'本地模型已就绪'**
-  String get companionMemorySearchReady;
-
-  /// No description provided for @companionMemorySearchDownloading.
-  ///
-  /// In zh, this message translates to:
-  /// **'正在下载…'**
-  String get companionMemorySearchDownloading;
-
-  /// No description provided for @companionMemorySearchFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'暂时无法准备本地模型。可以重试下载。'**
-  String get companionMemorySearchFailed;
-
-  /// No description provided for @companionMemorySearchUnavailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'此设备暂不支持本地记忆检索。'**
-  String get companionMemorySearchUnavailable;
-
-  /// No description provided for @companionMemoryScope.
-  ///
-  /// In zh, this message translates to:
-  /// **'保存在{host}，两种模式共用。你可以随时改或忘。'**
-  String companionMemoryScope(String host);
-
-  /// No description provided for @companionMemoryAdd.
-  ///
-  /// In zh, this message translates to:
-  /// **'添加'**
-  String get companionMemoryAdd;
-
-  /// No description provided for @companionMemoryEdit.
-  ///
-  /// In zh, this message translates to:
-  /// **'更新现况'**
-  String get companionMemoryEdit;
-
-  /// No description provided for @companionMemorySave.
-  ///
-  /// In zh, this message translates to:
-  /// **'保存'**
-  String get companionMemorySave;
-
-  /// No description provided for @companionMemoryHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'比如：我喜欢无糖的茶，不喝咖啡'**
-  String get companionMemoryHint;
-
-  /// No description provided for @companionMemoryForget.
-  ///
-  /// In zh, this message translates to:
-  /// **'忘掉'**
-  String get companionMemoryForget;
-
-  /// No description provided for @companionMemoryForgetTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'让她忘掉这件事？'**
-  String get companionMemoryForgetTitle;
-
-  /// No description provided for @companionMemoryEmpty.
-  ///
-  /// In zh, this message translates to:
-  /// **'还没有记下什么'**
-  String get companionMemoryEmpty;
-
-  /// No description provided for @companionMemoryEmptyHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'你们聊过的事，她会自己慢慢记住。想让她特别记着什么，也可以写在这里。'**
-  String get companionMemoryEmptyHint;
-
-  /// No description provided for @companionMemoryUnsupported.
-  ///
-  /// In zh, this message translates to:
-  /// **'这台主机还不能保存她的记忆'**
-  String get companionMemoryUnsupported;
-
-  /// No description provided for @companionMemoryUnsupportedHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'经 DSH Remote 中继连接时用不了，或者这台主机的 dsh-go 桥接比较旧。'**
-  String get companionMemoryUnsupportedHint;
-
-  /// No description provided for @companionMemoryLoadFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'没读到'**
-  String get companionMemoryLoadFailed;
-
-  /// No description provided for @companionMemoryRetry.
-  ///
-  /// In zh, this message translates to:
-  /// **'重试'**
-  String get companionMemoryRetry;
-
-  /// No description provided for @companionMemoryConflict.
-  ///
-  /// In zh, this message translates to:
-  /// **'刚才另一处改过了，已经刷新'**
-  String get companionMemoryConflict;
-
-  /// No description provided for @companionMemoryFull.
-  ///
-  /// In zh, this message translates to:
-  /// **'记满了，先删掉一些吧'**
-  String get companionMemoryFull;
-
-  /// No description provided for @companionMemorySaveFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'没保存上，再试一次吧'**
-  String get companionMemorySaveFailed;
-
-  /// No description provided for @companionStatusSnacking.
-  ///
-  /// In zh, this message translates to:
-  /// **'在吃点心'**
-  String get companionStatusSnacking;
-
-  /// No description provided for @companionStatusPlaying.
-  ///
-  /// In zh, this message translates to:
-  /// **'在玩泡泡'**
-  String get companionStatusPlaying;
-
-  /// No description provided for @companionStatusResting.
-  ///
-  /// In zh, this message translates to:
-  /// **'在软垫上歇着'**
-  String get companionStatusResting;
-
-  /// No description provided for @companionSnack1.
-  ///
-  /// In zh, this message translates to:
-  /// **'啊呜——好吃！'**
-  String get companionSnack1;
-
-  /// No description provided for @companionSnack2.
-  ///
-  /// In zh, this message translates to:
-  /// **'是海苔味的，谢谢你。'**
-  String get companionSnack2;
-
-  /// No description provided for @companionSnack3.
-  ///
-  /// In zh, this message translates to:
-  /// **'嗯……我还能再吃一块吗？'**
-  String get companionSnack3;
-
-  /// No description provided for @companionPlay1.
-  ///
-  /// In zh, this message translates to:
-  /// **'嘿，接住啦！'**
-  String get companionPlay1;
-
-  /// No description provided for @companionPlay2.
-  ///
-  /// In zh, this message translates to:
-  /// **'泡泡软软的，好好玩。'**
-  String get companionPlay2;
-
-  /// No description provided for @companionPlay3.
-  ///
-  /// In zh, this message translates to:
-  /// **'它又飘回去了。'**
-  String get companionPlay3;
-
-  /// No description provided for @companionRest1.
-  ///
-  /// In zh, this message translates to:
-  /// **'那我在这儿靠一会儿。'**
-  String get companionRest1;
-
-  /// No description provided for @companionRest2.
-  ///
-  /// In zh, this message translates to:
-  /// **'你说，我听着呢。'**
-  String get companionRest2;
-
-  /// No description provided for @companionTouchHintHome.
-  ///
-  /// In zh, this message translates to:
-  /// **'点点贝壳、泡泡和软垫，点心还能拖到她嘴边'**
-  String get companionTouchHintHome;
-
-  /// No description provided for @companionMenuMode.
-  ///
-  /// In zh, this message translates to:
-  /// **'对话方式'**
-  String get companionMenuMode;
-
-  /// No description provided for @companionModeLight.
-  ///
-  /// In zh, this message translates to:
-  /// **'轻量'**
-  String get companionModeLight;
-
-  /// No description provided for @companionModeLightHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'只聊天。手机直连模型，不用启动引擎'**
-  String get companionModeLightHint;
-
-  /// No description provided for @companionModeFull.
-  ///
-  /// In zh, this message translates to:
-  /// **'完整'**
-  String get companionModeFull;
-
-  /// No description provided for @companionModeFullHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'主机上的 DSH 引擎，带工具和手机操控'**
-  String get companionModeFullHint;
-
-  /// No description provided for @companionLightNoKey.
-  ///
-  /// In zh, this message translates to:
-  /// **'轻量模式要用 DeepSeek API Key，在设置里填上就能和我聊啦。'**
-  String get companionLightNoKey;
-
-  /// No description provided for @companionLightBadKey.
-  ///
-  /// In zh, this message translates to:
-  /// **'API Key 好像不对，或者已经失效了。'**
-  String get companionLightBadKey;
-
-  /// No description provided for @companionLightBusy.
-  ///
-  /// In zh, this message translates to:
-  /// **'那边有点忙，等一下再和我说吧。'**
-  String get companionLightBusy;
-
-  /// No description provided for @companionNotConnectedTryLight.
-  ///
-  /// In zh, this message translates to:
-  /// **'现在连不上电脑那边。你可以检查连接，或在「对话方式」里换成轻量模式。'**
-  String get companionNotConnectedTryLight;
-
-  /// No description provided for @companionHostModelUnavailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'电脑那边还没选好模型。选好后我们再聊，或在「对话方式」里换成轻量模式。'**
-  String get companionHostModelUnavailable;
-
-  /// No description provided for @companionHostUnavailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'电脑那边暂时接不了这次对话。检查连接和更新后再试，或在「对话方式」里换成轻量模式。'**
-  String get companionHostUnavailable;
-
-  /// No description provided for @companionMenuRestartLightHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'开始新对话，保留旧记录'**
-  String get companionMenuRestartLightHint;
-
-  /// No description provided for @companionMenuRestartLightConfirm.
-  ///
-  /// In zh, this message translates to:
-  /// **'开始一段新对话。她记得的事和旧聊天记录都会保留。'**
-  String get companionMenuRestartLightConfirm;
-
-  /// No description provided for @companionInviteRest.
-  ///
-  /// In zh, this message translates to:
-  /// **'要不要陪我在软垫上歇一会儿？'**
-  String get companionInviteRest;
-
-  /// No description provided for @companionInviteAccept.
-  ///
-  /// In zh, this message translates to:
-  /// **'好呀'**
-  String get companionInviteAccept;
-
-  /// No description provided for @companionInviteDecline.
-  ///
-  /// In zh, this message translates to:
-  /// **'等会儿'**
-  String get companionInviteDecline;
-
-  /// No description provided for @companionInviteYes1.
-  ///
-  /// In zh, this message translates to:
-  /// **'嘿嘿，就歇一小会儿。'**
-  String get companionInviteYes1;
-
-  /// No description provided for @companionInviteYes2.
-  ///
-  /// In zh, this message translates to:
-  /// **'那我先躺好啦，你也放松点。'**
-  String get companionInviteYes2;
-
-  /// No description provided for @companionMenuPace.
-  ///
-  /// In zh, this message translates to:
-  /// **'她多主动'**
-  String get companionMenuPace;
-
-  /// No description provided for @companionPaceHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'她只在你安静陪着她时开口：邀你歇一会儿，或提一句别的对话。深夜不说，每次进门最多邀一次。'**
-  String get companionPaceHint;
-
-  /// No description provided for @companionPaceQuiet.
-  ///
-  /// In zh, this message translates to:
-  /// **'安静'**
-  String get companionPaceQuiet;
-
-  /// No description provided for @companionPaceQuietHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'不主动开口，你找她时才说话'**
-  String get companionPaceQuietHint;
-
-  /// No description provided for @companionPaceRare.
-  ///
-  /// In zh, this message translates to:
-  /// **'偶尔'**
-  String get companionPaceRare;
-
-  /// No description provided for @companionPaceRareHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'一天最多 2 次，至少隔 6 小时'**
-  String get companionPaceRareHint;
-
-  /// No description provided for @companionPaceOften.
-  ///
-  /// In zh, this message translates to:
-  /// **'常常'**
-  String get companionPaceOften;
-
-  /// No description provided for @companionPaceOftenHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'一天最多 6 次，至少隔 2 小时'**
-  String get companionPaceOftenHint;
-
-  /// No description provided for @companionPaceChatty.
-  ///
-  /// In zh, this message translates to:
-  /// **'话多'**
-  String get companionPaceChatty;
-
-  /// No description provided for @companionPaceChattyHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'一天最多 12 次，至少隔半小时'**
-  String get companionPaceChattyHint;
-
-  /// No description provided for @companionSetupBundled.
-  ///
-  /// In zh, this message translates to:
-  /// **'接她回家'**
-  String get companionSetupBundled;
-
-  /// No description provided for @companionSetupBodyBundled.
-  ///
-  /// In zh, this message translates to:
-  /// **'她就在 App 里，点一下就到，素材只解压到这台手机上。也可以导入别的素材包，或者把 Live2D 模型的文件夹打成 zip 直接导入。'**
-  String get companionSetupBodyBundled;
-
-  /// No description provided for @companionSetupImportOther.
-  ///
-  /// In zh, this message translates to:
-  /// **'导入别的素材包'**
-  String get companionSetupImportOther;
-
-  /// No description provided for @companionMenuRemoveConfirmBundled.
-  ///
-  /// In zh, this message translates to:
-  /// **'这台手机上解压出来的角色素材会被删除，聊天记录不受影响。之后随时可以再接她回来。'**
-  String get companionMenuRemoveConfirmBundled;
-
-  /// No description provided for @companionHug1.
-  ///
-  /// In zh, this message translates to:
-  /// **'唔……抱抱。'**
-  String get companionHug1;
-
-  /// No description provided for @companionHug2.
-  ///
-  /// In zh, this message translates to:
-  /// **'被你这样抱着，好安心。'**
-  String get companionHug2;
-
-  /// No description provided for @companionHug3.
-  ///
-  /// In zh, this message translates to:
-  /// **'再抱一会儿，就一会儿。'**
-  String get companionHug3;
-
-  /// No description provided for @companionBondTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'你们的关系'**
-  String get companionBondTitle;
-
-  /// No description provided for @companionBond0.
-  ///
-  /// In zh, this message translates to:
-  /// **'初识'**
-  String get companionBond0;
-
-  /// No description provided for @companionBond1.
-  ///
-  /// In zh, this message translates to:
-  /// **'熟悉'**
-  String get companionBond1;
-
-  /// No description provided for @companionBond2.
-  ///
-  /// In zh, this message translates to:
-  /// **'朋友'**
-  String get companionBond2;
-
-  /// No description provided for @companionBond3.
-  ///
-  /// In zh, this message translates to:
-  /// **'亲近'**
-  String get companionBond3;
-
-  /// No description provided for @companionBond4.
-  ///
-  /// In zh, this message translates to:
-  /// **'很亲'**
-  String get companionBond4;
-
-  /// No description provided for @companionBond5.
-  ///
-  /// In zh, this message translates to:
-  /// **'离不开'**
-  String get companionBond5;
-
-  /// No description provided for @companionCloser1.
-  ///
-  /// In zh, this message translates to:
-  /// **'好像……没那么紧张了。'**
-  String get companionCloser1;
-
-  /// No description provided for @companionCloser2.
-  ///
-  /// In zh, this message translates to:
-  /// **'和你待着，越来越自在了。'**
-  String get companionCloser2;
-
-  /// No description provided for @companionCloser3.
-  ///
-  /// In zh, this message translates to:
-  /// **'以后也要常来哦，我会想你的。'**
-  String get companionCloser3;
-
-  /// No description provided for @companionCloser4.
-  ///
-  /// In zh, this message translates to:
-  /// **'你在的时候，连安静待着都很开心。'**
-  String get companionCloser4;
-
-  /// No description provided for @companionCloser5.
-  ///
-  /// In zh, this message translates to:
-  /// **'不知不觉，已经很习惯有你在了。'**
-  String get companionCloser5;
-
-  /// No description provided for @companionPatClose.
-  ///
-  /// In zh, this message translates to:
-  /// **'最喜欢被你摸头了。'**
-  String get companionPatClose;
-
-  /// No description provided for @companionHugClose.
-  ///
-  /// In zh, this message translates to:
-  /// **'抱紧一点也没关系哦。'**
-  String get companionHugClose;
-
-  /// No description provided for @companionTaskDoneUntitled.
-  ///
-  /// In zh, this message translates to:
-  /// **'你那边的任务跑完啦。'**
-  String get companionTaskDoneUntitled;
-
-  /// No description provided for @companionTaskFailedUntitled.
-  ///
-  /// In zh, this message translates to:
-  /// **'你那边的任务好像出错了，要去看看吗？'**
-  String get companionTaskFailedUntitled;
-
-  /// No description provided for @companionTaskOpen.
-  ///
-  /// In zh, this message translates to:
-  /// **'去看看'**
-  String get companionTaskOpen;
-
-  /// No description provided for @companionMenuSignals.
-  ///
-  /// In zh, this message translates to:
-  /// **'她会提起什么'**
-  String get companionMenuSignals;
-
-  /// No description provided for @companionAlwaysOn.
-  ///
-  /// In zh, this message translates to:
-  /// **'她一直在'**
-  String get companionAlwaysOn;
-
-  /// No description provided for @companionAlwaysOnHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'离开小屋她也在。通知栏里留着她，可以直接回她一句'**
-  String get companionAlwaysOnHint;
-
-  /// No description provided for @companionAlwaysOnRunning.
-  ///
-  /// In zh, this message translates to:
-  /// **'她在通知栏里陪着你'**
-  String get companionAlwaysOnRunning;
-
-  /// No description provided for @companionAlwaysOnNoNotify.
-  ///
-  /// In zh, this message translates to:
-  /// **'通知被关了，打开后才能在通知栏里回她'**
-  String get companionAlwaysOnNoNotify;
-
-  /// No description provided for @companionAlwaysOnFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次没能留下来，再开一次试试'**
-  String get companionAlwaysOnFailed;
-
-  /// No description provided for @companionSignalsHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'这些只在小屋里说给你听，不会发给模型。说多说少跟着「她多主动」，和邀请共用次数，深夜不说；选「安静」她也不说。'**
-  String get companionSignalsHint;
-
-  /// No description provided for @companionSignalState.
-  ///
-  /// In zh, this message translates to:
-  /// **'留意别的对话'**
-  String get companionSignalState;
-
-  /// No description provided for @companionSignalStateHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'这台主机上别的对话跑完或出错时，她心里有数'**
-  String get companionSignalStateHint;
-
-  /// No description provided for @companionSignalSpeech.
-  ///
-  /// In zh, this message translates to:
-  /// **'提一句'**
-  String get companionSignalSpeech;
-
-  /// No description provided for @companionSignalSpeechHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'挑你安静的时候说一句'**
-  String get companionSignalSpeechHint;
-
-  /// No description provided for @companionSignalVoice.
-  ///
-  /// In zh, this message translates to:
-  /// **'用声音说出来'**
-  String get companionSignalVoice;
-
-  /// No description provided for @companionSignalVoiceHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'她的声音开着时，把这句读出来'**
-  String get companionSignalVoiceHint;
-
-  /// No description provided for @companionSignalNight.
-  ///
-  /// In zh, this message translates to:
-  /// **'深夜提醒你休息'**
-  String get companionSignalNight;
-
-  /// No description provided for @companionSignalNightHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'深夜在小屋里待了一阵，她轻轻提醒一次'**
-  String get companionSignalNightHint;
-
-  /// No description provided for @companionSignalLateUse.
-  ///
-  /// In zh, this message translates to:
-  /// **'这么晚了还陪着我……要不要早点歇一会儿？'**
-  String get companionSignalLateUse;
-
-  /// No description provided for @companionRecallTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'完整模式里自动想起记忆'**
-  String get companionRecallTitle;
-
-  /// No description provided for @companionRecallHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'打开时换一段新对话；改动她记得的事会自动关掉'**
-  String get companionRecallHint;
-
-  /// No description provided for @companionRecallConfirm.
-  ///
-  /// In zh, this message translates to:
-  /// **'打开后，她确认过的记忆（最多 12 条）会跟着完整模式里她的每次回复一起发给模型。会开始一段新对话，现在这段留在主对话列表里。改动记忆后会自动关掉，到时可以再打开。'**
-  String get companionRecallConfirm;
-
-  /// No description provided for @companionRecallTurnOn.
-  ///
-  /// In zh, this message translates to:
-  /// **'打开'**
-  String get companionRecallTurnOn;
-
-  /// No description provided for @companionRecallOn.
-  ///
-  /// In zh, this message translates to:
-  /// **'好，从这段新对话起，我会想着你让我记住的事。'**
-  String get companionRecallOn;
-
-  /// No description provided for @companionRecallBusy.
-  ///
-  /// In zh, this message translates to:
-  /// **'另一个对话正在用自动想起记忆，先在那边关掉再来'**
-  String get companionRecallBusy;
-
-  /// No description provided for @companionRecallUnsupported.
-  ///
-  /// In zh, this message translates to:
-  /// **'这台主机现在开不了自动想起记忆'**
-  String get companionRecallUnsupported;
-
-  /// No description provided for @companionRecallFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'自动想起记忆没打开，再试一次吧'**
-  String get companionRecallFailed;
-
-  /// No description provided for @companionRecallOff.
-  ///
-  /// In zh, this message translates to:
-  /// **'自动想起记忆关了，下一句会开始一段新对话'**
-  String get companionRecallOff;
-
-  /// No description provided for @companionRecallOffFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'自动想起记忆没关掉，再试一次吧'**
-  String get companionRecallOffFailed;
-
-  /// No description provided for @companionRecallStopped.
-  ///
-  /// In zh, this message translates to:
-  /// **'自动想起记忆停了（她记得的事有改动），换成了一段新对话。想要的话可以在菜单里再打开。'**
-  String get companionRecallStopped;
-
-  /// No description provided for @companionMenuVoice.
-  ///
-  /// In zh, this message translates to:
-  /// **'她的声音'**
-  String get companionMenuVoice;
-
-  /// No description provided for @companionMenuVoiceHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'用手机自带的语音读出她说的话'**
-  String get companionMenuVoiceHint;
-
-  /// No description provided for @companionVoiceHello.
-  ///
-  /// In zh, this message translates to:
-  /// **'你好呀，这是我的声音。喜欢的话就留着吧。'**
-  String get companionVoiceHello;
-
-  /// No description provided for @companionVoiceUnavailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'这台手机没有能用的中文语音。可以在系统设置的「文字转语音」里装一个。'**
-  String get companionVoiceUnavailable;
-
-  /// No description provided for @companionWidgetWaiting.
-  ///
-  /// In zh, this message translates to:
-  /// **'在小屋里等你'**
-  String get companionWidgetWaiting;
-
-  /// No description provided for @companionVoiceOn.
-  ///
-  /// In zh, this message translates to:
-  /// **'让她出声'**
-  String get companionVoiceOn;
-
-  /// No description provided for @companionVoiceOffHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'打开时她会先用选好的声音打个招呼。'**
-  String get companionVoiceOffHint;
-
-  /// No description provided for @companionVoiceOff.
-  ///
-  /// In zh, this message translates to:
-  /// **'关'**
-  String get companionVoiceOff;
-
-  /// No description provided for @companionVoiceSource.
-  ///
-  /// In zh, this message translates to:
-  /// **'声音来源'**
-  String get companionVoiceSource;
-
-  /// No description provided for @companionVoiceSystem.
-  ///
-  /// In zh, this message translates to:
-  /// **'手机自带'**
-  String get companionVoiceSystem;
-
-  /// No description provided for @companionVoiceSystemHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'系统的文字转语音，不联网也能用'**
-  String get companionVoiceSystemHint;
-
-  /// No description provided for @companionVoiceOpenai.
-  ///
-  /// In zh, this message translates to:
-  /// **'OpenAI 兼容接口'**
-  String get companionVoiceOpenai;
-
-  /// No description provided for @companionVoiceOpenaiHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'OpenAI、硅基流动，以及大多数自建的 GPT-SoVITS、CosyVoice、edge-tts 服务'**
-  String get companionVoiceOpenaiHint;
-
-  /// No description provided for @companionVoiceCustom.
-  ///
-  /// In zh, this message translates to:
-  /// **'自定义 HTTP'**
-  String get companionVoiceCustom;
-
-  /// No description provided for @companionVoiceCustomHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'别的接口：自己填请求和返回的格式'**
-  String get companionVoiceCustomHint;
-
-  /// No description provided for @companionVoiceApi.
-  ///
-  /// In zh, this message translates to:
-  /// **'接口'**
-  String get companionVoiceApi;
-
-  /// No description provided for @companionVoiceBase.
-  ///
-  /// In zh, this message translates to:
-  /// **'地址'**
-  String get companionVoiceBase;
-
-  /// No description provided for @companionVoiceBaseHelper.
-  ///
-  /// In zh, this message translates to:
-  /// **'填到 /v1 为止，App 会接上 /audio/speech'**
-  String get companionVoiceBaseHelper;
-
-  /// No description provided for @companionVoiceKeyHelper.
-  ///
-  /// In zh, this message translates to:
-  /// **'存在这台手机的安全存储里'**
-  String get companionVoiceKeyHelper;
-
-  /// No description provided for @companionVoiceModel.
-  ///
-  /// In zh, this message translates to:
-  /// **'模型'**
-  String get companionVoiceModel;
-
-  /// No description provided for @companionVoiceVoice.
-  ///
-  /// In zh, this message translates to:
-  /// **'音色'**
-  String get companionVoiceVoice;
-
-  /// No description provided for @companionVoiceVoiceHelper.
-  ///
-  /// In zh, this message translates to:
-  /// **'服务给的音色名，比如 alloy，或你自建服务里的角色名'**
-  String get companionVoiceVoiceHelper;
-
-  /// No description provided for @companionVoiceRequest.
-  ///
-  /// In zh, this message translates to:
-  /// **'请求'**
-  String get companionVoiceRequest;
-
-  /// No description provided for @companionVoiceUrl.
-  ///
-  /// In zh, this message translates to:
-  /// **'请求地址'**
-  String get companionVoiceUrl;
-
-  /// No description provided for @companionVoiceUrlHelper.
-  ///
-  /// In zh, this message translates to:
-  /// **'地址里也可以用 {text}'**
-  String get companionVoiceUrlHelper;
-
-  /// No description provided for @companionVoiceMethod.
-  ///
-  /// In zh, this message translates to:
-  /// **'方法'**
-  String get companionVoiceMethod;
-
-  /// No description provided for @companionVoiceHeaders.
-  ///
-  /// In zh, this message translates to:
-  /// **'请求头'**
-  String get companionVoiceHeaders;
-
-  /// No description provided for @companionVoiceHeadersHelper.
-  ///
-  /// In zh, this message translates to:
-  /// **'每行一个；会存进安全存储'**
-  String get companionVoiceHeadersHelper;
-
-  /// No description provided for @companionVoiceBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'请求体'**
-  String get companionVoiceBody;
-
-  /// No description provided for @companionVoiceBodyHelper.
-  ///
-  /// In zh, this message translates to:
-  /// **'{text} 会换成她要说的话'**
-  String get companionVoiceBodyHelper;
-
-  /// No description provided for @companionVoiceField.
-  ///
-  /// In zh, this message translates to:
-  /// **'音频字段'**
-  String get companionVoiceField;
-
-  /// No description provided for @companionVoiceFieldHelper.
-  ///
-  /// In zh, this message translates to:
-  /// **'返回 JSON 时，音频在哪个字段（base64 或链接），比如 data.audio；直接返回音频就留空'**
-  String get companionVoiceFieldHelper;
-
-  /// No description provided for @companionVoicePrivacy.
-  ///
-  /// In zh, this message translates to:
-  /// **'她要说的话会发给你填的这个服务。'**
-  String get companionVoicePrivacy;
-
-  /// No description provided for @companionVoicePreview.
-  ///
-  /// In zh, this message translates to:
-  /// **'试听'**
-  String get companionVoicePreview;
-
-  /// No description provided for @companionVoicePreviewing.
-  ///
-  /// In zh, this message translates to:
-  /// **'正在请求…'**
-  String get companionVoicePreviewing;
-
-  /// No description provided for @companionVoicePreviewOk.
-  ///
-  /// In zh, this message translates to:
-  /// **'能用，听到了吗？'**
-  String get companionVoicePreviewOk;
-
-  /// No description provided for @companionVoicePreviewFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'没成功：{reason}'**
-  String companionVoicePreviewFailed(String reason);
-
-  /// No description provided for @companionVoiceNotSetUp.
-  ///
-  /// In zh, this message translates to:
-  /// **'先把上面的地址填好。'**
-  String get companionVoiceNotSetUp;
-
-  /// No description provided for @companionVoiceFallback.
-  ///
-  /// In zh, this message translates to:
-  /// **'外接的声音这次没连上，先用了手机自带的声音'**
-  String get companionVoiceFallback;
-
-  /// No description provided for @companionGreetFirstNameless.
-  ///
-  /// In zh, this message translates to:
-  /// **'你好呀，以后我就住在这里了，请多指教。'**
-  String get companionGreetFirstNameless;
-
-  /// No description provided for @companionRenamed.
-  ///
-  /// In zh, this message translates to:
-  /// **'「{name}」……好，以后我就叫这个名字啦。'**
-  String companionRenamed(String name);
-
-  /// No description provided for @companionVoicePreset.
-  ///
-  /// In zh, this message translates to:
-  /// **'常用服务'**
-  String get companionVoicePreset;
-
-  /// No description provided for @companionVoicePresetHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'小米 MiMo、OpenAI、硅基流动、阿里云百炼：填个 Key 就能用'**
-  String get companionVoicePresetHint;
-
-  /// No description provided for @companionVoiceService.
-  ///
-  /// In zh, this message translates to:
-  /// **'服务'**
-  String get companionVoiceService;
-
-  /// No description provided for @companionVoiceKeyWhere.
-  ///
-  /// In zh, this message translates to:
-  /// **'在 {site} 申请；存在这台手机的安全存储里'**
-  String companionVoiceKeyWhere(String site);
-
-  /// No description provided for @companionVoiceVoiceCustomHelper.
-  ///
-  /// In zh, this message translates to:
-  /// **'点一个，或者直接填服务给的音色 ID'**
-  String get companionVoiceVoiceCustomHelper;
-
-  /// No description provided for @companionVoiceStyle.
-  ///
-  /// In zh, this message translates to:
-  /// **'说话风格'**
-  String get companionVoiceStyle;
-
-  /// No description provided for @companionVoiceStyleHelper.
-  ///
-  /// In zh, this message translates to:
-  /// **'描述她说话的语气，服务会照着读；留空用默认的温柔少女音'**
-  String get companionVoiceStyleHelper;
-
-  /// No description provided for @companionVoiceFemale.
-  ///
-  /// In zh, this message translates to:
-  /// **'女声'**
-  String get companionVoiceFemale;
-
-  /// No description provided for @companionVoiceMale.
-  ///
-  /// In zh, this message translates to:
-  /// **'男声'**
-  String get companionVoiceMale;
-
-  /// No description provided for @companionClonePreset.
-  ///
-  /// In zh, this message translates to:
-  /// **'预置音色'**
-  String get companionClonePreset;
-
-  /// No description provided for @companionCloneMine.
-  ///
-  /// In zh, this message translates to:
-  /// **'克隆声音'**
-  String get companionCloneMine;
-
-  /// No description provided for @companionVoicePresetVoice.
-  ///
-  /// In zh, this message translates to:
-  /// **'预置音色'**
-  String get companionVoicePresetVoice;
-
-  /// No description provided for @companionCloneRecording.
-  ///
-  /// In zh, this message translates to:
-  /// **'录音'**
-  String get companionCloneRecording;
-
-  /// No description provided for @companionCloneHelper.
-  ///
-  /// In zh, this message translates to:
-  /// **'5–30 秒、只有一个人在说话、没有背景音的 mp3 或 wav，最大 7 MB。请只用你自己的声音，或本人同意过的声音。她说的每句话都会带上这段录音发给小米。'**
-  String get companionCloneHelper;
-
-  /// No description provided for @companionCloneNone.
-  ///
-  /// In zh, this message translates to:
-  /// **'还没有录音'**
-  String get companionCloneNone;
-
-  /// No description provided for @companionCloneReady.
-  ///
-  /// In zh, this message translates to:
-  /// **'已上传 · {detail}'**
-  String companionCloneReady(String detail);
-
-  /// No description provided for @companionCloneSeconds.
-  ///
-  /// In zh, this message translates to:
-  /// **'{n} 秒'**
-  String companionCloneSeconds(int n);
-
-  /// No description provided for @companionClonePick.
-  ///
-  /// In zh, this message translates to:
-  /// **'选一段录音'**
-  String get companionClonePick;
-
-  /// No description provided for @companionCloneReplace.
-  ///
-  /// In zh, this message translates to:
-  /// **'换一段'**
-  String get companionCloneReplace;
-
-  /// No description provided for @companionCloneTooLarge.
-  ///
-  /// In zh, this message translates to:
-  /// **'录音太大了，最大 7 MB。剪短一点再试。'**
-  String get companionCloneTooLarge;
-
-  /// No description provided for @companionCloneNotAudio.
-  ///
-  /// In zh, this message translates to:
-  /// **'只支持 mp3 或 wav 格式的录音。'**
-  String get companionCloneNotAudio;
-
-  /// No description provided for @companionCloneFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'没能读取这段录音。'**
-  String get companionCloneFailed;
-
-  /// No description provided for @companionMenuPersona.
-  ///
-  /// In zh, this message translates to:
-  /// **'她的设定'**
-  String get companionMenuPersona;
-
-  /// No description provided for @companionPersonaName.
-  ///
-  /// In zh, this message translates to:
-  /// **'名字'**
-  String get companionPersonaName;
-
-  /// No description provided for @companionPersonaNameHelper.
-  ///
-  /// In zh, this message translates to:
-  /// **'留空用素材包里的名字'**
-  String get companionPersonaNameHelper;
-
-  /// No description provided for @companionPersonaCallMe.
-  ///
-  /// In zh, this message translates to:
-  /// **'她怎么叫你'**
-  String get companionPersonaCallMe;
-
-  /// No description provided for @companionPersonaCallMeHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'比如 小周'**
-  String get companionPersonaCallMeHint;
-
-  /// No description provided for @companionPersonaCallMeHelper.
-  ///
-  /// In zh, this message translates to:
-  /// **'留空就不特别称呼'**
-  String get companionPersonaCallMeHelper;
-
-  /// No description provided for @companionPersonaText.
-  ///
-  /// In zh, this message translates to:
-  /// **'人设'**
-  String get companionPersonaText;
-
-  /// No description provided for @companionPersonaTextLabel.
-  ///
-  /// In zh, this message translates to:
-  /// **'她是谁、怎么说话'**
-  String get companionPersonaTextLabel;
-
-  /// No description provided for @companionPersonaTextHelper.
-  ///
-  /// In zh, this message translates to:
-  /// **'性格、身份、说话方式、哪些话不说，都写在这里，删改随你。只有表情动作的标记格式由 App 自动加上。'**
-  String get companionPersonaTextHelper;
-
-  /// No description provided for @companionPersonaReset.
-  ///
-  /// In zh, this message translates to:
-  /// **'恢复默认'**
-  String get companionPersonaReset;
-
-  /// No description provided for @companionPersonaFooter.
-  ///
-  /// In zh, this message translates to:
-  /// **'轻量模式下一句就生效；完整模式会在你下一条消息里把新设定告诉她。'**
-  String get companionPersonaFooter;
-
-  /// No description provided for @companionMenuMoves.
-  ///
-  /// In zh, this message translates to:
-  /// **'动作和表情'**
-  String get companionMenuMoves;
-
-  /// No description provided for @companionMovesHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'这些是模型自带的。开着的会交给 AI（表情、动作各最多 24 个，按列表顺序），她回复时会自己用；点名字改个好懂的叫法，点 ▶ 先在她身上试试。'**
-  String get companionMovesHint;
-
-  /// No description provided for @companionMovesNone.
-  ///
-  /// In zh, this message translates to:
-  /// **'这个模型没有自带的表情和动作，她用的是内置的那些。'**
-  String get companionMovesNone;
-
-  /// No description provided for @companionMovesRename.
-  ///
-  /// In zh, this message translates to:
-  /// **'改个叫法'**
-  String get companionMovesRename;
-
-  /// No description provided for @companionMovesTry.
-  ///
-  /// In zh, this message translates to:
-  /// **'试一下'**
-  String get companionMovesTry;
-
-  /// No description provided for @companionPackLegacyModel.
-  ///
-  /// In zh, this message translates to:
-  /// **'这是 Cubism 2 的旧模型（.moc 和 model.json），手机上的运行库只认 Cubism 3 以后的 .moc3。用 Cubism Editor 打开后导出成 moc3 再导入就行。'**
-  String get companionPackLegacyModel;
-
-  /// No description provided for @companionFailedMocVersion.
-  ///
-  /// In zh, this message translates to:
-  /// **'这个模型是用更新版本的 Cubism 导出的（moc 版本 {version}），手机上的运行库最高只认到 {latest}。在 Cubism Editor 里导出成旧一点的版本再导入就行。'**
-  String companionFailedMocVersion(String version, String latest);
-
-  /// No description provided for @companionMenuAdapt.
-  ///
-  /// In zh, this message translates to:
-  /// **'适配这个模型'**
-  String get companionMenuAdapt;
-
-  /// No description provided for @companionAdaptHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'用你配好的模型（你的 Key，按次计费）看一遍这个角色，把转头、眨眼、表情和摸哪里对上。会发出去的：模型名、参数名单、表情动作和部件的名字、你下面写的话和现在的适配表；模型文件和贴图不发。'**
-  String get companionAdaptHint;
-
-  /// No description provided for @companionAdaptOffer.
-  ///
-  /// In zh, this message translates to:
-  /// **'这个模型要适配一下：用你配好的模型看一遍它的参数名单和表情动作的名字（不发模型文件），会用你的 Key 调用一次。以后的新模型就自动来，菜单里能关。'**
-  String get companionAdaptOffer;
-
-  /// No description provided for @companionAdaptOfferYes.
-  ///
-  /// In zh, this message translates to:
-  /// **'适配'**
-  String get companionAdaptOfferYes;
-
-  /// No description provided for @companionAdaptOfferNo.
-  ///
-  /// In zh, this message translates to:
-  /// **'不用了'**
-  String get companionAdaptOfferNo;
-
-  /// No description provided for @companionAdaptNote.
-  ///
-  /// In zh, this message translates to:
-  /// **'哪里不对？（可以不填）'**
-  String get companionAdaptNote;
-
-  /// No description provided for @companionAdaptNoteHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'比如：摸头没反应，开心的时候脸是黑的'**
-  String get companionAdaptNoteHint;
-
-  /// No description provided for @companionAdaptRun.
-  ///
-  /// In zh, this message translates to:
-  /// **'让 AI 适配'**
-  String get companionAdaptRun;
-
-  /// No description provided for @companionAdaptUndo.
-  ///
-  /// In zh, this message translates to:
-  /// **'撤销适配'**
-  String get companionAdaptUndo;
-
-  /// No description provided for @companionAdaptAuto.
-  ///
-  /// In zh, this message translates to:
-  /// **'导入新模型时自动适配'**
-  String get companionAdaptAuto;
-
-  /// No description provided for @companionAdaptStart.
-  ///
-  /// In zh, this message translates to:
-  /// **'让我适应一下这个新身体……'**
-  String get companionAdaptStart;
-
-  /// No description provided for @companionAdaptDone.
-  ///
-  /// In zh, this message translates to:
-  /// **'好啦，这个身体我会用了。'**
-  String get companionAdaptDone;
-
-  /// No description provided for @companionAdaptDoneNote.
-  ///
-  /// In zh, this message translates to:
-  /// **'好啦，这个身体我会用了。{note}'**
-  String companionAdaptDoneNote(String note);
-
-  /// No description provided for @companionAdaptUndone.
-  ///
-  /// In zh, this message translates to:
-  /// **'好，换回原来的样子了。'**
-  String get companionAdaptUndone;
-
-  /// No description provided for @companionAdaptNoKey.
-  ///
-  /// In zh, this message translates to:
-  /// **'要用你的模型帮我适配，先在设置里填上 API Key。'**
-  String get companionAdaptNoKey;
-
-  /// No description provided for @companionAdaptFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次没适应好（{reason}），可以在菜单的「适配这个模型」里再试一次。'**
-  String companionAdaptFailed(String reason);
-
-  /// No description provided for @companionAdaptUnreadable.
-  ///
-  /// In zh, this message translates to:
-  /// **'模型的回答看不懂'**
-  String get companionAdaptUnreadable;
-
-  /// No description provided for @companionAdaptEmpty.
-  ///
-  /// In zh, this message translates to:
-  /// **'模型没找到能用的对应'**
-  String get companionAdaptEmpty;
-
-  /// No description provided for @companionAdaptNetwork.
-  ///
-  /// In zh, this message translates to:
-  /// **'网络不通'**
-  String get companionAdaptNetwork;
-
-  /// No description provided for @companionMemoryMigrationPending.
-  ///
-  /// In zh, this message translates to:
-  /// **'旧记忆还没搬完，原来的资料已保留。稍后可以再试。'**
-  String get companionMemoryMigrationPending;
-
-  /// No description provided for @companionMemoryWaiting.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次还没整理好，原话已保存在手机上。'**
-  String get companionMemoryWaiting;
-
-  /// No description provided for @companionMemoryWidgetPending.
-  ///
-  /// In zh, this message translates to:
-  /// **'小组件上那句旧话稍后会清掉。'**
-  String get companionMemoryWidgetPending;
-
-  /// No description provided for @companionMemoryConfiguration.
-  ///
-  /// In zh, this message translates to:
-  /// **'当前通道还不能自动记下新内容。原话已留好，也可以直接改手记。'**
-  String get companionMemoryConfiguration;
-
-  /// No description provided for @companionMemoryWording.
-  ///
-  /// In zh, this message translates to:
-  /// **'只改文字'**
-  String get companionMemoryWording;
-
-  /// No description provided for @companionMemoryPin.
-  ///
-  /// In zh, this message translates to:
-  /// **'置顶'**
-  String get companionMemoryPin;
-
-  /// No description provided for @companionMemoryUnpin.
-  ///
-  /// In zh, this message translates to:
-  /// **'取消置顶'**
-  String get companionMemoryUnpin;
-
-  /// No description provided for @companionMemoryConfirmReality.
-  ///
-  /// In zh, this message translates to:
-  /// **'这是我的现实情况'**
-  String get companionMemoryConfirmReality;
-
-  /// No description provided for @companionMemorySources.
-  ///
-  /// In zh, this message translates to:
-  /// **'我的原话'**
-  String get companionMemorySources;
-
-  /// No description provided for @companionMemoryEditSource.
-  ///
-  /// In zh, this message translates to:
-  /// **'修改这句原话'**
-  String get companionMemoryEditSource;
-
-  /// No description provided for @companionMemoryDeleteSource.
-  ///
-  /// In zh, this message translates to:
-  /// **'删除手机原话'**
-  String get companionMemoryDeleteSource;
-
-  /// No description provided for @companionMemoryDeleteSourceHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'删除手机保存的这句原话及只靠它的记忆。主机旧对话和你另存的副本不会随之删除。'**
-  String get companionMemoryDeleteSourceHint;
-
-  /// No description provided for @companionMemoryNoSource.
-  ///
-  /// In zh, this message translates to:
-  /// **'这条是手写的，或原来的出处已经找不到了。'**
-  String get companionMemoryNoSource;
-
-  /// No description provided for @companionMemoryCleanupUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'还不能确认所有该删的原话，这次没有删除。'**
-  String get companionMemoryCleanupUnknown;
-
-  /// No description provided for @companionMemoryTooLong.
-  ///
-  /// In zh, this message translates to:
-  /// **'原话太长，这一版未自动提取'**
-  String get companionMemoryTooLong;
-
-  /// No description provided for @companionMemoryNotExtracted.
-  ///
-  /// In zh, this message translates to:
-  /// **'这一批没有自动记下来'**
-  String get companionMemoryNotExtracted;
-
-  /// No description provided for @companionMemoryPending.
-  ///
-  /// In zh, this message translates to:
-  /// **'还没自动整理'**
-  String get companionMemoryPending;
-
-  /// No description provided for @companionMemorySourceKept.
-  ///
-  /// In zh, this message translates to:
-  /// **'原话保留'**
-  String get companionMemorySourceKept;
-
-  /// No description provided for @companionMemoryDisplayOnly.
-  ///
-  /// In zh, this message translates to:
-  /// **'旧记录，仅保留原文'**
-  String get companionMemoryDisplayOnly;
-
-  /// No description provided for @companionMemoryCancelled.
-  ///
-  /// In zh, this message translates to:
-  /// **'计划已取消'**
-  String get companionMemoryCancelled;
-
-  /// No description provided for @companionMemoryLess.
-  ///
-  /// In zh, this message translates to:
-  /// **'少主动提'**
-  String get companionMemoryLess;
-
-  /// No description provided for @companionMemoryNever.
-  ///
-  /// In zh, this message translates to:
-  /// **'别主动提'**
-  String get companionMemoryNever;
-
-  /// No description provided for @companionMemoryNormal.
-  ///
-  /// In zh, this message translates to:
-  /// **'以后可以聊'**
-  String get companionMemoryNormal;
-
-  /// No description provided for @companionMemoryCancelPlan.
-  ///
-  /// In zh, this message translates to:
-  /// **'取消这项计划'**
-  String get companionMemoryCancelPlan;
-
-  /// No description provided for @companionMemoryActions.
-  ///
-  /// In zh, this message translates to:
-  /// **'这件事的选项'**
-  String get companionMemoryActions;
-
-  /// No description provided for @companionMemoryWhich.
-  ///
-  /// In zh, this message translates to:
-  /// **'你说的是哪件事呀？'**
-  String get companionMemoryWhich;
-
-  /// No description provided for @companionMemoryForgotten.
-  ///
-  /// In zh, this message translates to:
-  /// **'好，忘掉了。'**
-  String get companionMemoryForgotten;
-
-  /// No description provided for @companionMemoryNeverDone.
-  ///
-  /// In zh, this message translates to:
-  /// **'嗯，不提了。'**
-  String get companionMemoryNeverDone;
-
-  /// No description provided for @companionMemoryLessDone.
-  ///
-  /// In zh, this message translates to:
-  /// **'好，我少说一点。'**
-  String get companionMemoryLessDone;
-
-  /// No description provided for @companionMemoryNormalDone.
-  ///
-  /// In zh, this message translates to:
-  /// **'好呀，想聊的时候随时聊。'**
-  String get companionMemoryNormalDone;
-
-  /// No description provided for @companionMemoryCancelledDone.
-  ///
-  /// In zh, this message translates to:
-  /// **'好，那就不等着问你了。'**
-  String get companionMemoryCancelledDone;
-
-  /// No description provided for @companionMemoryCorrected.
-  ///
-  /// In zh, this message translates to:
-  /// **'啊，是我记岔了。'**
-  String get companionMemoryCorrected;
-
-  /// No description provided for @companionMemoryHostSourceRemaining.
-  ///
-  /// In zh, this message translates to:
-  /// **'手机原话已删除。主机的旧对话仍保留；需要时可在对话列表删除那段对话。'**
-  String get companionMemoryHostSourceRemaining;
-
-  /// No description provided for @companionMemoryHostRestarted.
-  ///
-  /// In zh, this message translates to:
-  /// **'主机刚重启过。这句话已留好，再点一次发送就能接着聊。'**
-  String get companionMemoryHostRestarted;
-
-  /// No description provided for @companionMemoryUsage.
-  ///
-  /// In zh, this message translates to:
-  /// **'模型用量'**
-  String get companionMemoryUsage;
-
-  /// No description provided for @companionMemoryUsageHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'最近的请求记录。未知不表示免费；费用按已核费率估算，不是供应商账单。主机记录只覆盖已捕获的伙伴聊天。'**
-  String get companionMemoryUsageHint;
-
-  /// No description provided for @companionMemoryUsageUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'未知'**
-  String get companionMemoryUsageUnknown;
-
-  /// No description provided for @companionMemoryUsageExtract.
-  ///
-  /// In zh, this message translates to:
-  /// **'记下内容'**
-  String get companionMemoryUsageExtract;
-
-  /// No description provided for @companionMemoryUsageOrganize.
-  ///
-  /// In zh, this message translates to:
-  /// **'整理记忆'**
-  String get companionMemoryUsageOrganize;
-
-  /// No description provided for @companionMemoryUsageChat.
-  ///
-  /// In zh, this message translates to:
-  /// **'聊天'**
-  String get companionMemoryUsageChat;
-
-  /// No description provided for @companionMemoryUsageWaiting.
-  ///
-  /// In zh, this message translates to:
-  /// **'等待本次的用量记录'**
-  String get companionMemoryUsageWaiting;
-
-  /// No description provided for @companionMemoryUsageIncomplete.
-  ///
-  /// In zh, this message translates to:
-  /// **'本次用量范围仍不完整，已知记录已保留'**
-  String get companionMemoryUsageIncomplete;
-
-  /// No description provided for @companionMemoryUsageInput.
-  ///
-  /// In zh, this message translates to:
-  /// **'未缓存输入'**
-  String get companionMemoryUsageInput;
-
-  /// No description provided for @companionMemoryUsageCacheRead.
-  ///
-  /// In zh, this message translates to:
-  /// **'缓存读取'**
-  String get companionMemoryUsageCacheRead;
-
-  /// No description provided for @companionMemoryUsageCacheWrite.
-  ///
-  /// In zh, this message translates to:
-  /// **'缓存写入'**
-  String get companionMemoryUsageCacheWrite;
-
-  /// No description provided for @companionMemoryUsageOutput.
-  ///
-  /// In zh, this message translates to:
-  /// **'输出'**
-  String get companionMemoryUsageOutput;
-
-  /// No description provided for @companionMemoryUsageCost.
-  ///
-  /// In zh, this message translates to:
-  /// **'估算费用'**
-  String get companionMemoryUsageCost;
-
-  /// No description provided for @companionMemoryUsageNotSent.
-  ///
-  /// In zh, this message translates to:
-  /// **'本地未发出'**
-  String get companionMemoryUsageNotSent;
-
-  /// No description provided for @companionMemoryUsageEmpty.
-  ///
-  /// In zh, this message translates to:
-  /// **'还没有记录到用量'**
-  String get companionMemoryUsageEmpty;
-
-  /// No description provided for @companionMemoryHostUnsupported.
-  ///
-  /// In zh, this message translates to:
-  /// **'这台主机的版本有点旧，在这里她暂时想不起你们聊过的事。升级主机就好。'**
-  String get companionMemoryHostUnsupported;
-
-  /// No description provided for @companionMemoryPostponedDone.
-  ///
-  /// In zh, this message translates to:
-  /// **'好，那等你定了新时间再说。'**
-  String get companionMemoryPostponedDone;
-
-  /// No description provided for @companionTasksTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'交代的事'**
-  String get companionTasksTitle;
-
-  /// No description provided for @companionTasksEmpty.
-  ///
-  /// In zh, this message translates to:
-  /// **'你还没交代我什么事呢。'**
-  String get companionTasksEmpty;
-
-  /// No description provided for @companionTasksEarlier.
-  ///
-  /// In zh, this message translates to:
-  /// **'更早的事'**
-  String get companionTasksEarlier;
-
-  /// No description provided for @companionTaskMissing.
-  ///
-  /// In zh, this message translates to:
-  /// **'这件事我这儿找不到了。'**
-  String get companionTaskMissing;
-
-  /// No description provided for @companionTaskChanged.
-  ///
-  /// In zh, this message translates to:
-  /// **'这件事后来又改过了，我按最新的来。'**
-  String get companionTaskChanged;
-
-  /// No description provided for @companionReminderEdit.
-  ///
-  /// In zh, this message translates to:
-  /// **'改提醒'**
-  String get companionReminderEdit;
-
-  /// No description provided for @companionReminderCancel.
-  ///
-  /// In zh, this message translates to:
-  /// **'不用提醒了'**
-  String get companionReminderCancel;
-
-  /// No description provided for @companionReminderText.
-  ///
-  /// In zh, this message translates to:
-  /// **'提醒你什么'**
-  String get companionReminderText;
-
-  /// No description provided for @companionReminderWhen.
-  ///
-  /// In zh, this message translates to:
-  /// **'哪天几点'**
-  String get companionReminderWhen;
-
-  /// No description provided for @companionReminderWhenHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'比如 2026-11-21 08:00'**
-  String get companionReminderWhenHint;
-
-  /// No description provided for @companionReminderZone.
-  ///
-  /// In zh, this message translates to:
-  /// **'时区'**
-  String get companionReminderZone;
-
-  /// No description provided for @companionReminderZoneHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'比如 Asia/Shanghai 或 +08:00'**
-  String get companionReminderZoneHint;
-
-  /// No description provided for @companionReminderQueued.
-  ///
-  /// In zh, this message translates to:
-  /// **'好，提醒记下了，还没确认设好。'**
-  String get companionReminderQueued;
-
-  /// No description provided for @companionReminderDone.
-  ///
-  /// In zh, this message translates to:
-  /// **'设好了，到点我叫你。'**
-  String get companionReminderDone;
-
-  /// No description provided for @companionReminderUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'这条提醒我不太确定设上没，你看一眼系统闹钟？'**
-  String get companionReminderUnknown;
-
-  /// No description provided for @companionReminderFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'这条提醒没设上，抱歉。'**
-  String get companionReminderFailed;
-
-  /// No description provided for @companionReminderCancelled.
-  ///
-  /// In zh, this message translates to:
-  /// **'好，这条不提醒了。'**
-  String get companionReminderCancelled;
-
-  /// No description provided for @companionReminderTextMissing.
-  ///
-  /// In zh, this message translates to:
-  /// **'要提醒你什么呀？'**
-  String get companionReminderTextMissing;
-
-  /// No description provided for @companionReminderDateMissing.
-  ///
-  /// In zh, this message translates to:
-  /// **'哪天提醒你？'**
-  String get companionReminderDateMissing;
-
-  /// No description provided for @companionReminderTimeMissing.
-  ///
-  /// In zh, this message translates to:
-  /// **'那天几点提醒你？'**
-  String get companionReminderTimeMissing;
-
-  /// No description provided for @companionReminderZoneMissing.
-  ///
-  /// In zh, this message translates to:
-  /// **'按哪个时区算？'**
-  String get companionReminderZoneMissing;
-
-  /// No description provided for @companionReminderGap.
-  ///
-  /// In zh, this message translates to:
-  /// **'那天这个钟点会被跳过去（夏令时），换个时间吧。'**
-  String get companionReminderGap;
-
-  /// No description provided for @companionReminderOverlap.
-  ///
-  /// In zh, this message translates to:
-  /// **'那天这个钟点有两次，要哪一次？'**
-  String get companionReminderOverlap;
-
-  /// No description provided for @companionReminderFirst.
-  ///
-  /// In zh, this message translates to:
-  /// **'第一次'**
-  String get companionReminderFirst;
-
-  /// No description provided for @companionReminderSecond.
-  ///
-  /// In zh, this message translates to:
-  /// **'第二次'**
-  String get companionReminderSecond;
-
-  /// No description provided for @companionReminderNotificationsMissing.
-  ///
-  /// In zh, this message translates to:
-  /// **'设好了，可通知还关着，到点我叫不到你。去系统设置里打开通知就好。'**
-  String get companionReminderNotificationsMissing;
-
-  /// No description provided for @companionReminderChannelMissing.
-  ///
-  /// In zh, this message translates to:
-  /// **'设好了，可「提醒」这类通知被关掉了，到点我叫不到你。去系统设置里打开就好。'**
-  String get companionReminderChannelMissing;
-
-  /// No description provided for @companionReminderGroupMissing.
-  ///
-  /// In zh, this message translates to:
-  /// **'设好了，可提醒所在的那组通知被关掉了，到点我叫不到你。去系统设置里打开就好。'**
-  String get companionReminderGroupMissing;
-
-  /// No description provided for @companionReminderTimePassed.
-  ///
-  /// In zh, this message translates to:
-  /// **'约好的时间已经过了，我就没再补响。'**
-  String get companionReminderTimePassed;
-
-  /// No description provided for @companionReminderInvalidTime.
-  ///
-  /// In zh, this message translates to:
-  /// **'这个时间我没弄明白，再告诉我一次哪天、几点、哪个时区？'**
-  String get companionReminderInvalidTime;
-
-  /// No description provided for @companionReminderCancelUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'取消的要求已记下，还没确认这条提醒已撤下。'**
-  String get companionReminderCancelUnknown;
-
-  /// No description provided for @companionReminderWhich.
-  ///
-  /// In zh, this message translates to:
-  /// **'你说的是哪一条？去「交代的事」里点给我看看。'**
-  String get companionReminderWhich;
-
-  /// No description provided for @companionReminderSyntax.
-  ///
-  /// In zh, this message translates to:
-  /// **'告诉我哪天几点吧，比如“明早八点提醒我带证件”。'**
-  String get companionReminderSyntax;
-
-  /// No description provided for @companionReminderSaveFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'刚才没记下来，你写的还在，再试一次？'**
-  String get companionReminderSaveFailed;
-
-  /// No description provided for @companionReminderSettings.
-  ///
-  /// In zh, this message translates to:
-  /// **'去系统设置'**
-  String get companionReminderSettings;
-
-  /// No description provided for @companionReminderCheck.
-  ///
-  /// In zh, this message translates to:
-  /// **'刷新'**
-  String get companionReminderCheck;
-
-  /// No description provided for @companionReminderUnknownNotification.
-  ///
-  /// In zh, this message translates to:
-  /// **'这条提醒可能已经响过了，我不太确定。'**
-  String get companionReminderUnknownNotification;
-
-  /// No description provided for @companionReminderUnhandled.
-  ///
-  /// In zh, this message translates to:
-  /// **'这句我还没法帮你办：{text}'**
-  String companionReminderUnhandled(String text);
-
-  /// No description provided for @companionReminderCancelSource.
-  ///
-  /// In zh, this message translates to:
-  /// **'取消{text}的提醒'**
-  String companionReminderCancelSource(String text);
-
-  /// No description provided for @companionReminderNotHere.
-  ///
-  /// In zh, this message translates to:
-  /// **'这条不是在这台手机上设的，我在这儿改不了也撤不了。'**
-  String get companionReminderNotHere;
-
-  /// No description provided for @companionReminderPlatformUnavailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'现在看不到手机上的提醒，等会儿再看看？'**
-  String get companionReminderPlatformUnavailable;
-
-  /// No description provided for @companionReminderPastRegistration.
-  ///
-  /// In zh, this message translates to:
-  /// **'之前是设好过的。'**
-  String get companionReminderPastRegistration;
-
-  /// No description provided for @companionLookupAccepted.
-  ///
-  /// In zh, this message translates to:
-  /// **'好，我去查一下，查完放在「交代的事」里。'**
-  String get companionLookupAccepted;
-
-  /// No description provided for @companionLookupSyntax.
-  ///
-  /// In zh, this message translates to:
-  /// **'想查哪家馆、哪一天？告诉我全名和日期吧。'**
-  String get companionLookupSyntax;
-
-  /// No description provided for @companionLookupDateMissing.
-  ///
-  /// In zh, this message translates to:
-  /// **'想查哪一天的？给我个具体日期。'**
-  String get companionLookupDateMissing;
-
-  /// No description provided for @companionLookupZoneMissing.
-  ///
-  /// In zh, this message translates to:
-  /// **'那边是哪个时区？日期和时区一起告诉我吧。'**
-  String get companionLookupZoneMissing;
-
-  /// No description provided for @companionLookupWhich.
-  ///
-  /// In zh, this message translates to:
-  /// **'你想撤哪个查询？去「交代的事」里点一下。'**
-  String get companionLookupWhich;
-
-  /// No description provided for @companionLookupQueued.
-  ///
-  /// In zh, this message translates to:
-  /// **'我在查了，稍等。'**
-  String get companionLookupQueued;
-
-  /// No description provided for @companionLookupDone.
-  ///
-  /// In zh, this message translates to:
-  /// **'查到了，出处放在下面。'**
-  String get companionLookupDone;
-
-  /// No description provided for @companionLookupPartial.
-  ///
-  /// In zh, this message translates to:
-  /// **'查到一些，但那天到底怎样还说不准。'**
-  String get companionLookupPartial;
-
-  /// No description provided for @companionLookupFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次没找到靠得住的说法，没法确定。'**
-  String get companionLookupFailed;
-
-  /// No description provided for @companionLookupUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次没得到明确结果，我先不重复去查。'**
-  String get companionLookupUnknown;
-
-  /// No description provided for @companionLookupCancelled.
-  ///
-  /// In zh, this message translates to:
-  /// **'好，不查了。'**
-  String get companionLookupCancelled;
-
-  /// No description provided for @companionLookupCancelUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'已记下不再查，还没确认原来的查询已停。'**
-  String get companionLookupCancelUnknown;
-
-  /// No description provided for @companionLookupUnavailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'现在连不上能查的地方，还没查到结果。'**
-  String get companionLookupUnavailable;
-
-  /// No description provided for @companionLookupDeadline.
-  ///
-  /// In zh, this message translates to:
-  /// **'约好的时间过了，就查到这儿，不再接着查了。'**
-  String get companionLookupDeadline;
-
-  /// No description provided for @companionLookupInputLimit.
-  ///
-  /// In zh, this message translates to:
-  /// **'资料太多，我一次读不完，先把出处给你。'**
-  String get companionLookupInputLimit;
-
-  /// No description provided for @companionLookupQueryLong.
-  ///
-  /// In zh, this message translates to:
-  /// **'名字有点长，换个简短点、不会认错的叫法？'**
-  String get companionLookupQueryLong;
-
-  /// No description provided for @companionLookupAnswerIncomplete.
-  ///
-  /// In zh, this message translates to:
-  /// **'资料找到了，但我还没理清楚，先把出处给你。'**
-  String get companionLookupAnswerIncomplete;
-
-  /// No description provided for @companionLookupNotHere.
-  ///
-  /// In zh, this message translates to:
-  /// **'这个不是在这台手机上查的，在这儿我只能给你看看结果。'**
-  String get companionLookupNotHere;
-
-  /// No description provided for @companionLookupSources.
-  ///
-  /// In zh, this message translates to:
-  /// **'我看过的地方'**
-  String get companionLookupSources;
-
-  /// No description provided for @companionLookupSearchOnly.
-  ///
-  /// In zh, this message translates to:
-  /// **'只看了搜索摘要，没点进去细看'**
-  String get companionLookupSearchOnly;
-
-  /// No description provided for @companionLookupNoTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'没有标题'**
-  String get companionLookupNoTitle;
-
-  /// No description provided for @companionLookupCancel.
-  ///
-  /// In zh, this message translates to:
-  /// **'不用查了'**
-  String get companionLookupCancel;
-
-  /// No description provided for @companionLookupSaveFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'刚才没办成，等会儿再试试？'**
-  String get companionLookupSaveFailed;
-
-  /// No description provided for @companionLookupCancelSource.
-  ///
-  /// In zh, this message translates to:
-  /// **'取消{name}的查询'**
-  String companionLookupCancelSource(String name);
-
-  /// No description provided for @companionLookupObservedAt.
-  ///
-  /// In zh, this message translates to:
-  /// **'{time} 看的'**
-  String companionLookupObservedAt(String time);
-
-  /// No description provided for @companionLookupViewSources.
-  ///
-  /// In zh, this message translates to:
-  /// **'看看出处 · {name}'**
-  String companionLookupViewSources(String name);
-
-  /// No description provided for @companionNotesTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'把笔记整理成待办'**
-  String get companionNotesTitle;
-
-  /// No description provided for @companionNotesView.
-  ///
-  /// In zh, this message translates to:
-  /// **'看看这件事'**
-  String get companionNotesView;
-
-  /// No description provided for @companionNotesSyntax.
-  ///
-  /// In zh, this message translates to:
-  /// **'要整理哪天的笔记？你离开以后要不要接着做？说好了我再请你选文件夹。'**
-  String get companionNotesSyntax;
-
-  /// No description provided for @companionNotesDateMissing.
-  ///
-  /// In zh, this message translates to:
-  /// **'日期、时区或者截止时间还没说清楚，再告诉我一下？'**
-  String get companionNotesDateMissing;
-
-  /// No description provided for @companionNotesConnect.
-  ///
-  /// In zh, this message translates to:
-  /// **'先连上放笔记的那台电脑，再选文件夹。'**
-  String get companionNotesConnect;
-
-  /// No description provided for @companionNotesOriginalHost.
-  ///
-  /// In zh, this message translates to:
-  /// **'这件事在原来那台电脑上，连上它我才能接着看。'**
-  String get companionNotesOriginalHost;
-
-  /// No description provided for @companionNotesUnavailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'这台电脑现在还接不了这件事。'**
-  String get companionNotesUnavailable;
-
-  /// No description provided for @companionNotesNoDirectory.
-  ///
-  /// In zh, this message translates to:
-  /// **'还没选文件夹，所以还没开始。'**
-  String get companionNotesNoDirectory;
-
-  /// No description provided for @companionNotesChooseDirectory.
-  ///
-  /// In zh, this message translates to:
-  /// **'选笔记文件夹'**
-  String get companionNotesChooseDirectory;
-
-  /// No description provided for @companionNotesChooseOutput.
-  ///
-  /// In zh, this message translates to:
-  /// **'选存放的文件夹'**
-  String get companionNotesChooseOutput;
-
-  /// No description provided for @companionNotesKeepDirectory.
-  ///
-  /// In zh, this message translates to:
-  /// **'笔记文件夹不变'**
-  String get companionNotesKeepDirectory;
-
-  /// No description provided for @companionNotesKeepOutput.
-  ///
-  /// In zh, this message translates to:
-  /// **'存放的文件夹不变'**
-  String get companionNotesKeepOutput;
-
-  /// No description provided for @companionNotesWhich.
-  ///
-  /// In zh, this message translates to:
-  /// **'想撤哪一件整理？去「交代的事」里点一下。'**
-  String get companionNotesWhich;
-
-  /// No description provided for @companionNotesQueued.
-  ///
-  /// In zh, this message translates to:
-  /// **'记下了，等电脑接手。'**
-  String get companionNotesQueued;
-
-  /// No description provided for @companionNotesRunning.
-  ///
-  /// In zh, this message translates to:
-  /// **'电脑接下这件事了，结果还没出来。'**
-  String get companionNotesRunning;
-
-  /// No description provided for @companionNotesDone.
-  ///
-  /// In zh, this message translates to:
-  /// **'整理好了，待办存成了新文件，点开就能看。'**
-  String get companionNotesDone;
-
-  /// No description provided for @companionNotesPartial.
-  ///
-  /// In zh, this message translates to:
-  /// **'只整理了一部分就停了，已有的可以先看看。'**
-  String get companionNotesPartial;
-
-  /// No description provided for @companionNotesFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次没整理成。'**
-  String get companionNotesFailed;
-
-  /// No description provided for @companionNotesWaiting.
-  ///
-  /// In zh, this message translates to:
-  /// **'这件事暂时还做不了，先留在这里。'**
-  String get companionNotesWaiting;
-
-  /// No description provided for @companionNotesUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'电脑那边现在什么情况，我还不太清楚。'**
-  String get companionNotesUnknown;
-
-  /// No description provided for @companionNotesCancelUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'已记下不再整理，还没确认电脑是否停下。已经写好的文件会保留。'**
-  String get companionNotesCancelUnknown;
-
-  /// No description provided for @companionNotesCancelled.
-  ///
-  /// In zh, this message translates to:
-  /// **'好，不整理了，已经写好的文件还在。'**
-  String get companionNotesCancelled;
-
-  /// No description provided for @companionNotesPauseUnavailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'你说过离开就先停，可我现在没法确定你离没离开，所以还没开始。要不改成离开也接着做？'**
-  String get companionNotesPauseUnavailable;
-
-  /// No description provided for @companionNotesOpportunityLost.
-  ///
-  /// In zh, this message translates to:
-  /// **'刚才没赶上交给电脑，你又说过别等它上线。要继续的话再跟我说一声。'**
-  String get companionNotesOpportunityLost;
-
-  /// No description provided for @companionNotesDeadline.
-  ///
-  /// In zh, this message translates to:
-  /// **'约好的截止时间过了，就不再接着做了。'**
-  String get companionNotesDeadline;
-
-  /// No description provided for @companionNotesOriginalPending.
-  ///
-  /// In zh, this message translates to:
-  /// **'电脑收到你的修改了，稍等它理一理。'**
-  String get companionNotesOriginalPending;
-
-  /// No description provided for @companionNotesSaveFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'刚才没办成，这件事还在，等会儿再试试？'**
-  String get companionNotesSaveFailed;
-
-  /// No description provided for @companionNotesModifiedDay.
-  ///
-  /// In zh, this message translates to:
-  /// **'我会把这个文件夹里那天改过的笔记（Markdown 和纯文本）整理成一页待办，原文件不动。'**
-  String get companionNotesModifiedDay;
-
-  /// No description provided for @companionNotesNoInputs.
-  ///
-  /// In zh, this message translates to:
-  /// **'那天这个文件夹里没有改过的笔记，所以没写待办。'**
-  String get companionNotesNoInputs;
-
-  /// No description provided for @companionNotesOutputExists.
-  ///
-  /// In zh, this message translates to:
-  /// **'已经有同名文件了，我没覆盖它。改个新文件名就好。'**
-  String get companionNotesOutputExists;
-
-  /// No description provided for @companionNotesFileCountLimit.
-  ///
-  /// In zh, this message translates to:
-  /// **'符合的笔记超过 20 份，有点多。换个小点的文件夹，或者分几次来？'**
-  String get companionNotesFileCountLimit;
-
-  /// No description provided for @companionNotesFileSizeLimit.
-  ///
-  /// In zh, this message translates to:
-  /// **'有一份笔记超过 64 KiB，太长了。缩小点范围吧，我不想只读一半。'**
-  String get companionNotesFileSizeLimit;
-
-  /// No description provided for @companionNotesTotalSizeLimit.
-  ///
-  /// In zh, this message translates to:
-  /// **'这些笔记加起来超过 256 KiB，有点多。缩小范围，或者分几次来？'**
-  String get companionNotesTotalSizeLimit;
-
-  /// No description provided for @companionNotesModelLimit.
-  ///
-  /// In zh, this message translates to:
-  /// **'笔记太多，我一次读不下。缩小点范围吧，我不想只读一半。'**
-  String get companionNotesModelLimit;
-
-  /// No description provided for @companionNotesPause.
-  ///
-  /// In zh, this message translates to:
-  /// **'离开就先停'**
-  String get companionNotesPause;
-
-  /// No description provided for @companionNotesForegroundStart.
-  ///
-  /// In zh, this message translates to:
-  /// **'在这里继续'**
-  String get companionNotesForegroundStart;
-
-  /// No description provided for @companionNotesForegroundReady.
-  ///
-  /// In zh, this message translates to:
-  /// **'留在这里时，我请电脑继续做。离开后会请它先停，回来再核对进度。'**
-  String get companionNotesForegroundReady;
-
-  /// No description provided for @companionNotesForegroundUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'还没确认电脑现在的进度，先刷新看看。'**
-  String get companionNotesForegroundUnknown;
-
-  /// No description provided for @companionNotesContinue.
-  ///
-  /// In zh, this message translates to:
-  /// **'离开也接着做'**
-  String get companionNotesContinue;
-
-  /// No description provided for @companionNotesAllowQueue.
-  ///
-  /// In zh, this message translates to:
-  /// **'电脑不在线就等它上线再做'**
-  String get companionNotesAllowQueue;
-
-  /// No description provided for @companionNotesNoQueue.
-  ///
-  /// In zh, this message translates to:
-  /// **'电脑不在线就别等了'**
-  String get companionNotesNoQueue;
-
-  /// No description provided for @companionNotesApproval.
-  ///
-  /// In zh, this message translates to:
-  /// **'电脑那边要你点个头，才能接着做。'**
-  String get companionNotesApproval;
-
-  /// No description provided for @companionNotesOpenFile.
-  ///
-  /// In zh, this message translates to:
-  /// **'看看这页待办'**
-  String get companionNotesOpenFile;
-
-  /// No description provided for @companionNotesFileMissing.
-  ///
-  /// In zh, this message translates to:
-  /// **'这个文件找不到了，我没重新生成。'**
-  String get companionNotesFileMissing;
-
-  /// No description provided for @companionNotesFileChanged.
-  ///
-  /// In zh, this message translates to:
-  /// **'这个文件后来被改过，已经不是我当时写的样子了。'**
-  String get companionNotesFileChanged;
-
-  /// No description provided for @companionNotesFileUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'这个文件现在打不开。'**
-  String get companionNotesFileUnknown;
-
-  /// No description provided for @companionNotesCancel.
-  ///
-  /// In zh, this message translates to:
-  /// **'不用整理了'**
-  String get companionNotesCancel;
-
-  /// No description provided for @companionNotesEdit.
-  ///
-  /// In zh, this message translates to:
-  /// **'改一下'**
-  String get companionNotesEdit;
-
-  /// No description provided for @companionNotesDate.
-  ///
-  /// In zh, this message translates to:
-  /// **'哪天的笔记'**
-  String get companionNotesDate;
-
-  /// No description provided for @companionNotesFilename.
-  ///
-  /// In zh, this message translates to:
-  /// **'新文件名（.md 或 .txt）'**
-  String get companionNotesFilename;
-
-  /// No description provided for @companionNotesDeadlineField.
-  ///
-  /// In zh, this message translates to:
-  /// **'新的截止时间（不填就不变）'**
-  String get companionNotesDeadlineField;
-
-  /// No description provided for @companionNotesClearDeadline.
-  ///
-  /// In zh, this message translates to:
-  /// **'不设截止时间'**
-  String get companionNotesClearDeadline;
-
-  /// No description provided for @companionNotesKeepDeadline.
-  ///
-  /// In zh, this message translates to:
-  /// **'截止时间不变'**
-  String get companionNotesKeepDeadline;
-
-  /// No description provided for @companionNotesSourceDirectory.
-  ///
-  /// In zh, this message translates to:
-  /// **'笔记在：{path}'**
-  String companionNotesSourceDirectory(String path);
-
-  /// No description provided for @companionNotesOutputDirectory.
-  ///
-  /// In zh, this message translates to:
-  /// **'存到：{path}'**
-  String companionNotesOutputDirectory(String path);
-
-  /// No description provided for @companionNotesDue.
-  ///
-  /// In zh, this message translates to:
-  /// **'{time} 前做完'**
-  String companionNotesDue(String time);
-
-  /// No description provided for @companionNotesCancelSource.
-  ///
-  /// In zh, this message translates to:
-  /// **'取消《{name}》的笔记整理'**
-  String companionNotesCancelSource(String name);
-
-  /// No description provided for @companionNotesAmendSource.
-  ///
-  /// In zh, this message translates to:
-  /// **'把笔记整理改成：{date}的笔记，存成《{name}》，截止时间：{deadline}；{afterExit}；{queue}；{source}；{output}。'**
-  String companionNotesAmendSource(
-    String date,
-    String name,
-    String deadline,
-    String afterExit,
-    String queue,
-    String source,
-    String output,
-  );
-
-  /// No description provided for @companionNotesRetry.
-  ///
-  /// In zh, this message translates to:
-  /// **'让电脑接着做'**
-  String get companionNotesRetry;
-
-  /// No description provided for @companionNotesSubmitSaved.
-  ///
-  /// In zh, this message translates to:
-  /// **'现在交给电脑'**
-  String get companionNotesSubmitSaved;
-
-  /// No description provided for @companionNotesResendOriginal.
-  ///
-  /// In zh, this message translates to:
-  /// **'再交给电脑一次'**
-  String get companionNotesResendOriginal;
-
-  /// No description provided for @companionNotesResendCancel.
-  ///
-  /// In zh, this message translates to:
-  /// **'再跟电脑说一次不做了'**
-  String get companionNotesResendCancel;
-
-  /// No description provided for @companionNotesResendAmend.
-  ///
-  /// In zh, this message translates to:
-  /// **'再把改动发给电脑'**
-  String get companionNotesResendAmend;
-
-  /// No description provided for @companionMapChoose.
-  ///
-  /// In zh, this message translates to:
-  /// **'用哪个地图打开？'**
-  String get companionMapChoose;
-
-  /// No description provided for @companionMapSystemChoice.
-  ///
-  /// In zh, this message translates to:
-  /// **'让我在系统里选择'**
-  String get companionMapSystemChoice;
-
-  /// No description provided for @companionMapDone.
-  ///
-  /// In zh, this message translates to:
-  /// **'地址已交给地图打开。'**
-  String get companionMapDone;
-
-  /// No description provided for @companionMapUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'还不能确定地图有没有打开，不会自动再打开。'**
-  String get companionMapUnknown;
-
-  /// No description provided for @companionMapCancelled.
-  ///
-  /// In zh, this message translates to:
-  /// **'已取消这次打开。如果地图已经打开，不会替你关闭。'**
-  String get companionMapCancelled;
-
-  /// No description provided for @companionMapUnavailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'现在用不了地图，地址还在，可以复制。'**
-  String get companionMapUnavailable;
-
-  /// No description provided for @companionMapNotHere.
-  ///
-  /// In zh, this message translates to:
-  /// **'这是之前留下的记录。需要的话，可以复制地址或再打开一次。'**
-  String get companionMapNotHere;
-
-  /// No description provided for @companionMapFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'地图没打开，地址在这里，可以复制。'**
-  String get companionMapFailed;
-
-  /// No description provided for @companionMapChoiceWaiting.
-  ///
-  /// In zh, this message translates to:
-  /// **'刚才打开的是选择页面，还不能确定地址交给了哪个地图。'**
-  String get companionMapChoiceWaiting;
-
-  /// No description provided for @companionMapWaiting.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次还没打开地图，地址已保留。'**
-  String get companionMapWaiting;
-
-  /// No description provided for @companionMapQueued.
-  ///
-  /// In zh, this message translates to:
-  /// **'地址记下了，还没打开地图。'**
-  String get companionMapQueued;
-
-  /// No description provided for @companionMapSyntax.
-  ///
-  /// In zh, this message translates to:
-  /// **'请给一个明确的完整地址，例如：在地图打开“文华路 18 号东门”。有多个地址时，请先选一个。'**
-  String get companionMapSyntax;
-
-  /// No description provided for @companionMapWhich.
-  ///
-  /// In zh, this message translates to:
-  /// **'想改哪个地址，或重新打开哪一个？可以在交代的事里选。'**
-  String get companionMapWhich;
-
-  /// No description provided for @companionMapNoTarget.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次没选地图，还没有打开。'**
-  String get companionMapNoTarget;
-
-  /// No description provided for @companionMapSaveFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次没能确认地图是否打开；不会自动再试。'**
-  String get companionMapSaveFailed;
-
-  /// No description provided for @companionMapTarget.
-  ///
-  /// In zh, this message translates to:
-  /// **'所选地图：{label}'**
-  String companionMapTarget(String label);
-
-  /// No description provided for @companionMapCopy.
-  ///
-  /// In zh, this message translates to:
-  /// **'复制原地址'**
-  String get companionMapCopy;
-
-  /// No description provided for @companionMapView.
-  ///
-  /// In zh, this message translates to:
-  /// **'查看地址'**
-  String get companionMapView;
-
-  /// No description provided for @companionMapReopen.
-  ///
-  /// In zh, this message translates to:
-  /// **'再打开一次'**
-  String get companionMapReopen;
-
-  /// No description provided for @companionMapCancel.
-  ///
-  /// In zh, this message translates to:
-  /// **'取消这次打开'**
-  String get companionMapCancel;
-
-  /// No description provided for @companionMapReopenSource.
-  ///
-  /// In zh, this message translates to:
-  /// **'用地图再次打开这个地址'**
-  String get companionMapReopenSource;
-
-  /// No description provided for @companionMapCancelSource.
-  ///
-  /// In zh, this message translates to:
-  /// **'取消这个地址的地图打开'**
-  String get companionMapCancelSource;
-
-  /// No description provided for @companionFindTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'找稿件'**
-  String get companionFindTitle;
-
-  /// No description provided for @companionFindSyntax.
-  ///
-  /// In zh, this message translates to:
-  /// **'请说明在哪个文件夹这一层找、找哪天改过的稿件，以及你离开后还要不要继续。有截止时间的话，也一起告诉我。'**
-  String get companionFindSyntax;
-
-  /// No description provided for @companionFindWhich.
-  ///
-  /// In zh, this message translates to:
-  /// **'要停下哪次找稿？可以在交代的事里选。'**
-  String get companionFindWhich;
-
-  /// No description provided for @companionFindConnect.
-  ///
-  /// In zh, this message translates to:
-  /// **'还没选过这台电脑上的文件夹。请先连上电脑选一下。'**
-  String get companionFindConnect;
-
-  /// No description provided for @companionFindSavedDirectory.
-  ///
-  /// In zh, this message translates to:
-  /// **'选一个之前用过的文件夹'**
-  String get companionFindSavedDirectory;
-
-  /// No description provided for @companionFindSeven.
-  ///
-  /// In zh, this message translates to:
-  /// **'你说的七点是上午还是晚上？'**
-  String get companionFindSeven;
-
-  /// No description provided for @companionFindMorningSeven.
-  ///
-  /// In zh, this message translates to:
-  /// **'上午 07:00'**
-  String get companionFindMorningSeven;
-
-  /// No description provided for @companionFindEveningSeven.
-  ///
-  /// In zh, this message translates to:
-  /// **'晚上 19:00'**
-  String get companionFindEveningSeven;
-
-  /// No description provided for @companionFindDeadlineMissing.
-  ///
-  /// In zh, this message translates to:
-  /// **'还没定好截止时间，这次先不开始。'**
-  String get companionFindDeadlineMissing;
-
-  /// No description provided for @companionFindChooseDirectory.
-  ///
-  /// In zh, this message translates to:
-  /// **'选择“{name}”文件夹'**
-  String companionFindChooseDirectory(String name);
-
-  /// No description provided for @companionFindChooseAgain.
-  ///
-  /// In zh, this message translates to:
-  /// **'重新选择文件夹'**
-  String get companionFindChooseAgain;
-
-  /// No description provided for @companionFindKeepDirectory.
-  ///
-  /// In zh, this message translates to:
-  /// **'还找原来的文件夹'**
-  String get companionFindKeepDirectory;
-
-  /// No description provided for @companionFindUnavailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'这台电脑现在还不能帮你找稿并打开原稿。'**
-  String get companionFindUnavailable;
-
-  /// No description provided for @companionFindNoDirectory.
-  ///
-  /// In zh, this message translates to:
-  /// **'还没选文件夹，这次先不开始。'**
-  String get companionFindNoDirectory;
-
-  /// No description provided for @companionFindDone.
-  ///
-  /// In zh, this message translates to:
-  /// **'找完了，结果在下面。'**
-  String get companionFindDone;
-
-  /// No description provided for @companionFindPartial.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次没能全找完，已找到的稿件和没查完的地方在下面。'**
-  String get companionFindPartial;
-
-  /// No description provided for @companionFindFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次没能找完，原来的记录还在。'**
-  String get companionFindFailed;
-
-  /// No description provided for @companionFindWaiting.
-  ///
-  /// In zh, this message translates to:
-  /// **'暂时还没能继续找，稍后可以再查看。'**
-  String get companionFindWaiting;
-
-  /// No description provided for @companionFindCancelled.
-  ///
-  /// In zh, this message translates to:
-  /// **'已停止继续找，之前找到的清单还在。'**
-  String get companionFindCancelled;
-
-  /// No description provided for @companionFindCancelUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'已记下不再找，但还没确认电脑是否停下。已有清单还在。'**
-  String get companionFindCancelUnknown;
-
-  /// No description provided for @companionFindCancel.
-  ///
-  /// In zh, this message translates to:
-  /// **'停止找稿'**
-  String get companionFindCancel;
-
-  /// No description provided for @companionFindCancelSource.
-  ///
-  /// In zh, this message translates to:
-  /// **'取消这次找稿'**
-  String get companionFindCancelSource;
-
-  /// No description provided for @companionFindAmendSource.
-  ///
-  /// In zh, this message translates to:
-  /// **'修改找稿：只找这一层在 {date} 改过的 {formats} 文件。截止：{deadline}；{afterExit}；{queue}；{source}。'**
-  String companionFindAmendSource(
-    String date,
-    String formats,
-    String deadline,
-    String afterExit,
-    String queue,
-    String source,
-  );
-
-  /// No description provided for @companionFindDate.
-  ///
-  /// In zh, this message translates to:
-  /// **'稿件修改日期'**
-  String get companionFindDate;
-
-  /// No description provided for @companionFindScope.
-  ///
-  /// In zh, this message translates to:
-  /// **'只找这一层在这一天修改的 {formats} 文件，不改原稿。'**
-  String companionFindScope(String formats);
-
-  /// No description provided for @companionFindSourceDirectory.
-  ///
-  /// In zh, this message translates to:
-  /// **'查找目录：{path}'**
-  String companionFindSourceDirectory(String path);
-
-  /// No description provided for @companionFindReport.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次找到的稿件'**
-  String get companionFindReport;
-
-  /// No description provided for @companionFindPreviousReport.
-  ///
-  /// In zh, this message translates to:
-  /// **'之前找到的稿件'**
-  String get companionFindPreviousReport;
-
-  /// No description provided for @companionFindCoverage.
-  ///
-  /// In zh, this message translates to:
-  /// **'查看了 {entries} 项，其中 {supported} 份是所选格式，找到 {matches} 份符合日期的稿件。'**
-  String companionFindCoverage(String entries, String supported, String matches);
-
-  /// No description provided for @companionFindEnumerationComplete.
-  ///
-  /// In zh, this message translates to:
-  /// **'这一层的文件名已检查完，能否打开见下面的结果。查找时后来加入的文件可能不在结果里。'**
-  String get companionFindEnumerationComplete;
-
-  /// No description provided for @companionFindEnumerationPartial.
-  ///
-  /// In zh, this message translates to:
-  /// **'还有一些地方没查完。'**
-  String get companionFindEnumerationPartial;
-
-  /// No description provided for @companionFindEntryLimit.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次最多检查 200 项，剩下的还没查。'**
-  String get companionFindEntryLimit;
-
-  /// No description provided for @companionFindCandidateLimit.
-  ///
-  /// In zh, this message translates to:
-  /// **'符合日期的稿件超过 20 份，这次先列出其中 20 份。'**
-  String get companionFindCandidateLimit;
-
-  /// No description provided for @companionFindEmpty.
-  ///
-  /// In zh, this message translates to:
-  /// **'查过的范围里，没有这一天改过的所选格式稿件。'**
-  String get companionFindEmpty;
-
-  /// No description provided for @companionFindGap.
-  ///
-  /// In zh, this message translates to:
-  /// **'这项还没查清楚：{name}'**
-  String companionFindGap(String name);
-
-  /// No description provided for @companionFindModified.
-  ///
-  /// In zh, this message translates to:
-  /// **'修改时间：{time}'**
-  String companionFindModified(String time);
-
-  /// No description provided for @companionFindWasOpenable.
-  ///
-  /// In zh, this message translates to:
-  /// **'当时能打开；现在点开时会确认它有没有变化。'**
-  String get companionFindWasOpenable;
-
-  /// No description provided for @companionFindWasUnreadable.
-  ///
-  /// In zh, this message translates to:
-  /// **'当时没能读到这份稿件。'**
-  String get companionFindWasUnreadable;
-
-  /// No description provided for @companionFindOpenSource.
-  ///
-  /// In zh, this message translates to:
-  /// **'打开这份原稿'**
-  String get companionFindOpenSource;
-
-  /// No description provided for @companionFindSourceOffline.
-  ///
-  /// In zh, this message translates to:
-  /// **'清单还在。连上原来的电脑后才能打开稿件。'**
-  String get companionFindSourceOffline;
-
-  /// No description provided for @companionFindSourceMissing.
-  ///
-  /// In zh, this message translates to:
-  /// **'这份稿件现在找不到了，当时的清单还在。'**
-  String get companionFindSourceMissing;
-
-  /// No description provided for @companionFindSourceChanged.
-  ///
-  /// In zh, this message translates to:
-  /// **'这份稿件已被替换或修改，不能确认还是当时那一份。'**
-  String get companionFindSourceChanged;
-
-  /// No description provided for @companionFindSourceUnreadable.
-  ///
-  /// In zh, this message translates to:
-  /// **'这份稿件现在没能完整打开；没有换成别的文件。'**
-  String get companionFindSourceUnreadable;
-
-  /// No description provided for @companionFindSourceUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'现在还打不开这份稿件，请连上原来的电脑再试。'**
-  String get companionFindSourceUnknown;
-
-  /// No description provided for @companionFindDeadline.
-  ///
-  /// In zh, this message translates to:
-  /// **'已经过了约好的时间，不会再开始新的查找。已有结果会留在这里。'**
-  String get companionFindDeadline;
-
-  /// No description provided for @companionFindOriginalPending.
-  ///
-  /// In zh, this message translates to:
-  /// **'电脑已收到修改，还需要确认原先那次找稿。'**
-  String get companionFindOriginalPending;
-
-  /// No description provided for @companionFindUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'还没确认电脑有没有收到，或找到了哪一步。'**
-  String get companionFindUnknown;
-
-  /// No description provided for @companionCompareTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'对比两版稿件'**
-  String get companionCompareTitle;
-
-  /// No description provided for @companionCompareA.
-  ///
-  /// In zh, this message translates to:
-  /// **'A · 旧稿'**
-  String get companionCompareA;
-
-  /// No description provided for @companionCompareB.
-  ///
-  /// In zh, this message translates to:
-  /// **'B · 新稿'**
-  String get companionCompareB;
-
-  /// No description provided for @companionCompareSyntax.
-  ///
-  /// In zh, this message translates to:
-  /// **'请按 A 旧稿、B 新稿选这两份，说明是否等电脑上线、离开后是否继续；如果有截止时间，也请说清楚。'**
-  String get companionCompareSyntax;
-
-  /// No description provided for @companionCompareWhich.
-  ///
-  /// In zh, this message translates to:
-  /// **'要停止哪次对稿？请打开那件事再点停止。'**
-  String get companionCompareWhich;
-
-  /// No description provided for @companionCompareDeadlineMissing.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次还没确定截止时刻，请把日期、时间和时区说清楚。'**
-  String get companionCompareDeadlineMissing;
-
-  /// No description provided for @companionCompareUnavailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'这台电脑目前还不能对比两份稿件。'**
-  String get companionCompareUnavailable;
-
-  /// No description provided for @companionCompareConnect.
-  ///
-  /// In zh, this message translates to:
-  /// **'先连上原来的电脑，选好 A 旧稿和 B 新稿；还没有可供离线选择的两份原稿。'**
-  String get companionCompareConnect;
-
-  /// No description provided for @companionCompareAmbiguousFile.
-  ///
-  /// In zh, this message translates to:
-  /// **'这个名字对应不止一份已选稿件。请连上原来的电脑重新选。'**
-  String get companionCompareAmbiguousFile;
-
-  /// No description provided for @companionCompareNoInputs.
-  ///
-  /// In zh, this message translates to:
-  /// **'还没选齐两份原稿，这次没有开始对比。'**
-  String get companionCompareNoInputs;
-
-  /// No description provided for @companionCompareOriginalHost.
-  ///
-  /// In zh, this message translates to:
-  /// **'约定和已有结果会保留。连上原来的电脑后再查看。'**
-  String get companionCompareOriginalHost;
-
-  /// No description provided for @companionCompareSaveFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次对稿还没核清，请稍后再查看这件事。'**
-  String get companionCompareSaveFailed;
-
-  /// No description provided for @companionCompareSaved.
-  ///
-  /// In zh, this message translates to:
-  /// **'选择之前选过的 {side}'**
-  String companionCompareSaved(String side);
-
-  /// No description provided for @companionCompareChooseDirectory.
-  ///
-  /// In zh, this message translates to:
-  /// **'选择 {side} 所在的文件夹'**
-  String companionCompareChooseDirectory(String side);
-
-  /// No description provided for @companionCompareFilename.
-  ///
-  /// In zh, this message translates to:
-  /// **'输入 {side} 的文件名'**
-  String companionCompareFilename(String side);
-
-  /// No description provided for @companionCompareFileLimit.
-  ///
-  /// In zh, this message translates to:
-  /// **'输入所选文件夹内的确切文件名。只支持 Markdown 或 txt，每份最多 64 KiB；不会改动原文件。'**
-  String get companionCompareFileLimit;
-
-  /// No description provided for @companionCompareFilenameMissing.
-  ///
-  /// In zh, this message translates to:
-  /// **'请填写文件名。'**
-  String get companionCompareFilenameMissing;
-
-  /// No description provided for @companionCompareQueued.
-  ///
-  /// In zh, this message translates to:
-  /// **'两份稿件记下了，等电脑接手。'**
-  String get companionCompareQueued;
-
-  /// No description provided for @companionCompareRunning.
-  ///
-  /// In zh, this message translates to:
-  /// **'两份稿件已经交给电脑了，对照还没出来。'**
-  String get companionCompareRunning;
-
-  /// No description provided for @companionCompareDone.
-  ///
-  /// In zh, this message translates to:
-  /// **'两份稿件的对照已经准备好。'**
-  String get companionCompareDone;
-
-  /// No description provided for @companionComparePartial.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次只完成了一部分，已核的变化和还没核清的地方在下面。'**
-  String get companionComparePartial;
-
-  /// No description provided for @companionCompareCancelled.
-  ///
-  /// In zh, this message translates to:
-  /// **'已停止继续对稿，之前留下的对照还在。'**
-  String get companionCompareCancelled;
-
-  /// No description provided for @companionCompareCancelUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'已记下停止对稿，还没确认电脑是否停下。已有结果会保留。'**
-  String get companionCompareCancelUnknown;
-
-  /// No description provided for @companionCompareWaiting.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次还不能继续对稿，原来的两份选择和约定会保留。'**
-  String get companionCompareWaiting;
-
-  /// No description provided for @companionCompareUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'还没核清电脑做到哪里，不会自动重新比较。'**
-  String get companionCompareUnknown;
-
-  /// No description provided for @companionCompareFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次没能完成两稿对比，原文件没有因此被改写。'**
-  String get companionCompareFailed;
-
-  /// No description provided for @companionCompareDeadline.
-  ///
-  /// In zh, this message translates to:
-  /// **'原定时间已经到了，不会把这次对稿顺延到别的时间。'**
-  String get companionCompareDeadline;
-
-  /// No description provided for @companionCompareOriginalPending.
-  ///
-  /// In zh, this message translates to:
-  /// **'修改已经记下，原来的两稿约定还没补齐。'**
-  String get companionCompareOriginalPending;
-
-  /// No description provided for @companionCompareReport.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次的文字对照'**
-  String get companionCompareReport;
-
-  /// No description provided for @companionCompareUnfinishedReport.
-  ///
-  /// In zh, this message translates to:
-  /// **'未完成的对照'**
-  String get companionCompareUnfinishedReport;
-
-  /// No description provided for @companionComparePreviousReport.
-  ///
-  /// In zh, this message translates to:
-  /// **'之前留下的文字对照'**
-  String get companionComparePreviousReport;
-
-  /// No description provided for @companionCompareUnread.
-  ///
-  /// In zh, this message translates to:
-  /// **'这份稿件还没有完整读到。'**
-  String get companionCompareUnread;
-
-  /// No description provided for @companionCompareChanged.
-  ///
-  /// In zh, this message translates to:
-  /// **'读到过这份稿件，但交还结果时没能确认还是原来那一份。'**
-  String get companionCompareChanged;
-
-  /// No description provided for @companionCompareIncomplete.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次还有没完成的部分，已确认的文字变化会保留。'**
-  String get companionCompareIncomplete;
-
-  /// No description provided for @companionCompareIdentical.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次读到的两份稿件没有文字改动。'**
-  String get companionCompareIdentical;
-
-  /// No description provided for @companionCompareCoverage.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次核到 {total} 组文字变化，列出其中 {shown} 组。'**
-  String companionCompareCoverage(String total, String shown);
-
-  /// No description provided for @companionCompareSourceOrder.
-  ///
-  /// In zh, this message translates to:
-  /// **'下面按原文顺序列出已核的改动，还没排出重练重点。'**
-  String get companionCompareSourceOrder;
-
-  /// No description provided for @companionCompareDifference.
-  ///
-  /// In zh, this message translates to:
-  /// **'文字变化 {number}'**
-  String companionCompareDifference(String number);
-
-  /// No description provided for @companionCompareNoExcerpt.
-  ///
-  /// In zh, this message translates to:
-  /// **'这一侧没有可展示的原文短句。'**
-  String get companionCompareNoExcerpt;
-
-  /// No description provided for @companionCompareSuggestions.
-  ///
-  /// In zh, this message translates to:
-  /// **'排练建议'**
-  String get companionCompareSuggestions;
-
-  /// No description provided for @companionComparePractice.
-  ///
-  /// In zh, this message translates to:
-  /// **'变化 {number}：{practice}'**
-  String companionComparePractice(String number, String practice);
-
-  /// No description provided for @companionCompareSuggestionsUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'排练建议还没核清，已核的文字变化会保留。'**
-  String get companionCompareSuggestionsUnknown;
-
-  /// No description provided for @companionCompareSuggestionsMissing.
-  ///
-  /// In zh, this message translates to:
-  /// **'还没准备好排练建议，下面保留已核的文字变化。'**
-  String get companionCompareSuggestionsMissing;
-
-  /// No description provided for @companionCompareParagraph.
-  ///
-  /// In zh, this message translates to:
-  /// **'第 {range} 段'**
-  String companionCompareParagraph(String range);
-
-  /// No description provided for @companionCompareBetween.
-  ///
-  /// In zh, this message translates to:
-  /// **'第 {before} 段与第 {after} 段之间'**
-  String companionCompareBetween(String before, String after);
-
-  /// No description provided for @companionCompareAfter.
-  ///
-  /// In zh, this message translates to:
-  /// **'第 {number} 段后'**
-  String companionCompareAfter(String number);
-
-  /// No description provided for @companionCompareBefore.
-  ///
-  /// In zh, this message translates to:
-  /// **'第 {number} 段前'**
-  String companionCompareBefore(String number);
-
-  /// No description provided for @companionCompareLines.
-  ///
-  /// In zh, this message translates to:
-  /// **'第 {range} 行附近'**
-  String companionCompareLines(String range);
-
-  /// No description provided for @companionCompareCancel.
-  ///
-  /// In zh, this message translates to:
-  /// **'停止对稿'**
-  String get companionCompareCancel;
-
-  /// No description provided for @companionCompareCancelSource.
-  ///
-  /// In zh, this message translates to:
-  /// **'取消这次对稿，保留已经交还的对照。'**
-  String get companionCompareCancelSource;
-
-  /// No description provided for @companionCompareAmendSource.
-  ///
-  /// In zh, this message translates to:
-  /// **'修改这次对稿：{deadline}；{exit}；{queue}；{inputs}。两个原文件都别动。'**
-  String companionCompareAmendSource(String deadline, String exit, String queue, String inputs);
-
-  /// No description provided for @companionCompareChooseAgain.
-  ///
-  /// In zh, this message translates to:
-  /// **'重新选择 A 旧稿和 B 新稿'**
-  String get companionCompareChooseAgain;
-
-  /// No description provided for @companionCompareKeepInputs.
-  ///
-  /// In zh, this message translates to:
-  /// **'保留原来选定的 A 旧稿和 B 新稿'**
-  String get companionCompareKeepInputs;
-
-  /// No description provided for @companionCompareNewDeadline.
-  ///
-  /// In zh, this message translates to:
-  /// **'填写时按这次修改所用的当地时区解释；留空则保留原定截止。'**
-  String get companionCompareNewDeadline;
-
-  /// No description provided for @companionReceiptTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'票据整理'**
-  String get companionReceiptTitle;
-
-  /// No description provided for @companionReceiptSyntax.
-  ///
-  /// In zh, this message translates to:
-  /// **'请说清是哪四张票、新表的名字，以及离开后是否继续。我只会新建，不覆盖旧表。'**
-  String get companionReceiptSyntax;
-
-  /// No description provided for @companionReceiptUnavailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'这台电脑目前不能整理这些票据。'**
-  String get companionReceiptUnavailable;
-
-  /// No description provided for @companionReceiptConnect.
-  ///
-  /// In zh, this message translates to:
-  /// **'先连回原电脑，选好四张票和放新表的文件夹；没有选过的原件，我不能替你猜。'**
-  String get companionReceiptConnect;
-
-  /// No description provided for @companionReceiptWhich.
-  ///
-  /// In zh, this message translates to:
-  /// **'想停哪一张表？请到那件事里点取消。'**
-  String get companionReceiptWhich;
-
-  /// No description provided for @companionReceiptSaveFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次还没交妥，原话留着。稍后可再试。'**
-  String get companionReceiptSaveFailed;
-
-  /// No description provided for @companionReceiptOriginalHost.
-  ///
-  /// In zh, this message translates to:
-  /// **'要连回原来的电脑才能继续交代或查看结果。'**
-  String get companionReceiptOriginalHost;
-
-  /// No description provided for @companionReceiptNoInputs.
-  ///
-  /// In zh, this message translates to:
-  /// **'四张票和放表的文件夹还没选齐，这次先不交给电脑。'**
-  String get companionReceiptNoInputs;
-
-  /// No description provided for @companionReceiptInput.
-  ///
-  /// In zh, this message translates to:
-  /// **'第 {index} 份'**
-  String companionReceiptInput(String index);
-
-  /// No description provided for @companionReceiptSavedInput.
-  ///
-  /// In zh, this message translates to:
-  /// **'选之前选过的第 {index} 份票据'**
-  String companionReceiptSavedInput(String index);
-
-  /// No description provided for @companionReceiptChooseDirectory.
-  ///
-  /// In zh, this message translates to:
-  /// **'第 {index} 份票据在哪个文件夹？'**
-  String companionReceiptChooseDirectory(String index);
-
-  /// No description provided for @companionReceiptFilename.
-  ///
-  /// In zh, this message translates to:
-  /// **'第 {index} 份票据的文件名'**
-  String companionReceiptFilename(String index);
-
-  /// No description provided for @companionReceiptFormats.
-  ///
-  /// In zh, this message translates to:
-  /// **'这台电脑可读 {formats}，每份最多 4 MiB。请填所选文件夹中的文件名。'**
-  String companionReceiptFormats(String formats);
-
-  /// No description provided for @companionReceiptSavedOutput.
-  ///
-  /// In zh, this message translates to:
-  /// **'把新表放到之前选过的哪个文件夹？'**
-  String get companionReceiptSavedOutput;
-
-  /// No description provided for @companionReceiptQueued.
-  ///
-  /// In zh, this message translates to:
-  /// **'手机记下了，还没交给电脑。'**
-  String get companionReceiptQueued;
-
-  /// No description provided for @companionReceiptRunning.
-  ///
-  /// In zh, this message translates to:
-  /// **'电脑已经接了，还没有可交的表。'**
-  String get companionReceiptRunning;
-
-  /// No description provided for @companionReceiptDone.
-  ///
-  /// In zh, this message translates to:
-  /// **'新表已经写好，约定的字段都核实了。'**
-  String get companionReceiptDone;
-
-  /// No description provided for @companionReceiptPartial.
-  ///
-  /// In zh, this message translates to:
-  /// **'新表已经写好，还有几项没核实，表里已说明。'**
-  String get companionReceiptPartial;
-
-  /// No description provided for @companionReceiptCancelled.
-  ///
-  /// In zh, this message translates to:
-  /// **'后面不再做了。此前已写好的表仍留着。'**
-  String get companionReceiptCancelled;
-
-  /// No description provided for @companionReceiptFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次没做成可交的新表，下面保留已查到的情况。'**
-  String get companionReceiptFailed;
-
-  /// No description provided for @companionReceiptWaiting.
-  ///
-  /// In zh, this message translates to:
-  /// **'这件事还在等条件，尚未写好表。'**
-  String get companionReceiptWaiting;
-
-  /// No description provided for @companionReceiptUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'还没核清表有没有写好，先查原来那件事，不另做一张。'**
-  String get companionReceiptUnknown;
-
-  /// No description provided for @companionReceiptCancelUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'已记下先停后面的事；刚才的表有没有写好，还要向原电脑核实。'**
-  String get companionReceiptCancelUnknown;
-
-  /// No description provided for @companionReceiptNoFields.
-  ///
-  /// In zh, this message translates to:
-  /// **'这四张目前没有可用于成表的已核实字段，没有创建空表。'**
-  String get companionReceiptNoFields;
-
-  /// No description provided for @companionReceiptOutputExists.
-  ///
-  /// In zh, this message translates to:
-  /// **'那里已有同名文件，我没有覆盖。可以改一个新文件名再交代。'**
-  String get companionReceiptOutputExists;
-
-  /// No description provided for @companionReceiptDeadline.
-  ///
-  /// In zh, this message translates to:
-  /// **'已经过了约定时间，不再开始新的整理；此前的结果仍可核对。'**
-  String get companionReceiptDeadline;
-
-  /// No description provided for @companionReceiptOriginalPending.
-  ///
-  /// In zh, this message translates to:
-  /// **'电脑还没收齐原来的交代，暂时不会开始做表。'**
-  String get companionReceiptOriginalPending;
-
-  /// No description provided for @companionReceiptReport.
-  ///
-  /// In zh, this message translates to:
-  /// **'已查到的票据字段'**
-  String get companionReceiptReport;
-
-  /// No description provided for @companionReceiptPreviousReport.
-  ///
-  /// In zh, this message translates to:
-  /// **'此前查到的票据字段'**
-  String get companionReceiptPreviousReport;
-
-  /// No description provided for @companionReceiptCoverage.
-  ///
-  /// In zh, this message translates to:
-  /// **'四份里，{count} 份有已核实的字段。'**
-  String companionReceiptCoverage(String count);
-
-  /// No description provided for @companionReceiptImageScope.
-  ///
-  /// In zh, this message translates to:
-  /// **'这里只读取了 PDF 的文字层，图片里的日期或其他字段没有核实。'**
-  String get companionReceiptImageScope;
-
-  /// No description provided for @companionReceiptUnread.
-  ///
-  /// In zh, this message translates to:
-  /// **'这份原件还没完整读到。'**
-  String get companionReceiptUnread;
-
-  /// No description provided for @companionReceiptParseFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'这份原件的文字还没完整提取出来。'**
-  String get companionReceiptParseFailed;
-
-  /// No description provided for @companionReceiptChanged.
-  ///
-  /// In zh, this message translates to:
-  /// **'发布前没能核准还是原来的那份，这行不能当作已核实。'**
-  String get companionReceiptChanged;
-
-  /// No description provided for @companionReceiptDate.
-  ///
-  /// In zh, this message translates to:
-  /// **'日期'**
-  String get companionReceiptDate;
-
-  /// No description provided for @companionReceiptItem.
-  ///
-  /// In zh, this message translates to:
-  /// **'项目'**
-  String get companionReceiptItem;
-
-  /// No description provided for @companionReceiptAmount.
-  ///
-  /// In zh, this message translates to:
-  /// **'金额'**
-  String get companionReceiptAmount;
-
-  /// No description provided for @companionReceiptUnverified.
-  ///
-  /// In zh, this message translates to:
-  /// **'未核：{reason}'**
-  String companionReceiptUnverified(String reason);
-
-  /// No description provided for @companionReceiptFieldUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'原文还不足以确认'**
-  String get companionReceiptFieldUnknown;
-
-  /// No description provided for @companionReceiptSourcePosition.
-  ///
-  /// In zh, this message translates to:
-  /// **'第 {from}–{to} 行'**
-  String companionReceiptSourcePosition(String from, String to);
-
-  /// No description provided for @companionReceiptPdfPosition.
-  ///
-  /// In zh, this message translates to:
-  /// **'第 {page} 页，文字提取第 {from}–{to} 行'**
-  String companionReceiptPdfPosition(String page, String from, String to);
-
-  /// No description provided for @companionReceiptOpenWorkbook.
-  ///
-  /// In zh, this message translates to:
-  /// **'打开 {name}'**
-  String companionReceiptOpenWorkbook(String name);
-
-  /// No description provided for @companionReceiptOpenFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'现在没能打开当时那份表。原来的完成记录仍保留，不会自动重做。'**
-  String get companionReceiptOpenFailed;
-
-  /// No description provided for @companionReceiptChooseAgain.
-  ///
-  /// In zh, this message translates to:
-  /// **'重新选择四张票'**
-  String get companionReceiptChooseAgain;
-
-  /// No description provided for @companionReceiptKeepInputs.
-  ///
-  /// In zh, this message translates to:
-  /// **'四张票仍用原来的'**
-  String get companionReceiptKeepInputs;
-
-  /// No description provided for @companionReceiptOutputName.
-  ///
-  /// In zh, this message translates to:
-  /// **'新表文件名（.xlsx）'**
-  String get companionReceiptOutputName;
-
-  /// No description provided for @companionReceiptCancelSource.
-  ///
-  /// In zh, this message translates to:
-  /// **'取消这次整理票据，后面没做的先停，已写好的表保留。'**
-  String get companionReceiptCancelSource;
-
-  /// No description provided for @companionReceiptAmendSource.
-  ///
-  /// In zh, this message translates to:
-  /// **'把这次票据整理改为新建《{name}》；截止：{deadline}；离开以后：{afterExit}；等待电脑：{queue}；原件：{inputs}；目标文件夹：{output}。'**
-  String companionReceiptAmendSource(
-    String name,
-    String deadline,
-    String afterExit,
-    String queue,
-    String inputs,
-    String output,
-  );
-
-  /// No description provided for @companionReceiptNoText.
-  ///
-  /// In zh, this message translates to:
-  /// **'没有读到可用文字层，图片里的字段还没核实。'**
-  String get companionReceiptNoText;
-
-  /// No description provided for @companionReceiptPassword.
-  ///
-  /// In zh, this message translates to:
-  /// **'原件需要密码，这次未能读取。'**
-  String get companionReceiptPassword;
-
-  /// No description provided for @companionReceiptPdfUnavailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'这台电脑还不能提取 PDF 文字。'**
-  String get companionReceiptPdfUnavailable;
-
-  /// No description provided for @companionReceiptLimit.
-  ///
-  /// In zh, this message translates to:
-  /// **'超过这次可读取的大小、页数或文字范围。'**
-  String get companionReceiptLimit;
-
-  /// No description provided for @companionReceiptDateUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'没有可核实的完整日期，或日期有歧义。'**
-  String get companionReceiptDateUnknown;
-
-  /// No description provided for @companionReceiptItemUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'没有可核实的明确项目。'**
-  String get companionReceiptItemUnknown;
-
-  /// No description provided for @companionReceiptAmountUnknown.
-  ///
-  /// In zh, this message translates to:
-  /// **'金额或币种还不能确认。'**
-  String get companionReceiptAmountUnknown;
-
-  /// No description provided for @companionReceiptKeepOutput.
-  ///
-  /// In zh, this message translates to:
-  /// **'仍放原来的文件夹'**
-  String get companionReceiptKeepOutput;
-
-  /// No description provided for @companionReceiptPriorResult.
-  ///
-  /// In zh, this message translates to:
-  /// **'此前约定写出的表已找到；新的约定尚未完成。'**
-  String get companionReceiptPriorResult;
-
-  /// No description provided for @companionLegacyConversation.
-  ///
-  /// In zh, this message translates to:
-  /// **'旧对话（角色未记录）'**
-  String get companionLegacyConversation;
-
-  /// No description provided for @companionScreen.
-  ///
-  /// In zh, this message translates to:
-  /// **'陪你看屏幕'**
-  String get companionScreen;
-
-  /// No description provided for @companionScreenHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'陪你一起看屏幕，看到有意思的就说出来；屏幕内容不会存下来，她只记得自己刚说过的几句'**
-  String get companionScreenHint;
-
-  /// No description provided for @companionScreenNeedsAccess.
-  ///
-  /// In zh, this message translates to:
-  /// **'要先打开手机操控的无障碍，或者允许她录屏'**
-  String get companionScreenNeedsAccess;
-
-  /// No description provided for @companionScreenAllowProjection.
-  ///
-  /// In zh, this message translates to:
-  /// **'允许录屏'**
-  String get companionScreenAllowProjection;
-
-  /// No description provided for @companionScreenVision.
-  ///
-  /// In zh, this message translates to:
-  /// **'允许发送屏幕图片'**
-  String get companionScreenVision;
-
-  /// No description provided for @companionScreenVisionHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'发图前要先用本机文字识别（OCR）查一遍隐私，所以得开着它。图片最长边 512 像素，不会保存'**
-  String get companionScreenVisionHint;
-
-  /// No description provided for @companionScreenVisionTextOnly.
-  ///
-  /// In zh, this message translates to:
-  /// **'现在的截图方式只能读到文字；要发图片，得用无障碍截图并开着本机文字识别'**
-  String get companionScreenVisionTextOnly;
-
-  /// No description provided for @companionScreenVisionModel.
-  ///
-  /// In zh, this message translates to:
-  /// **'看图使用的模型'**
-  String get companionScreenVisionModel;
-
-  /// No description provided for @companionScreenVisionChoose.
-  ///
-  /// In zh, this message translates to:
-  /// **'选择支持图片的模型'**
-  String get companionScreenVisionChoose;
-
-  /// No description provided for @companionScreenVisionAvailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'所选模型能看图；开着本机文字识别时才会发图，图片不会保存'**
-  String get companionScreenVisionAvailable;
-
-  /// No description provided for @companionScreenVisionChecking.
-  ///
-  /// In zh, this message translates to:
-  /// **'正在检查所选模型，先只用文字'**
-  String get companionScreenVisionChecking;
-
-  /// No description provided for @companionScreenVisionUnavailable.
-  ///
-  /// In zh, this message translates to:
-  /// **'当前连接或模型不能看图，看屏时只用文字'**
-  String get companionScreenVisionUnavailable;
-
-  /// No description provided for @companionScreenFrequency.
-  ///
-  /// In zh, this message translates to:
-  /// **'多久开口'**
-  String get companionScreenFrequency;
-
-  /// No description provided for @companionScreenQuiet.
-  ///
-  /// In zh, this message translates to:
-  /// **'安静'**
-  String get companionScreenQuiet;
-
-  /// No description provided for @companionScreenQuietHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'很少开口，只说要紧的'**
-  String get companionScreenQuietHint;
-
-  /// No description provided for @companionScreenNormal.
-  ///
-  /// In zh, this message translates to:
-  /// **'正常'**
-  String get companionScreenNormal;
-
-  /// No description provided for @companionScreenNormalHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'看到有意思的会说一句'**
-  String get companionScreenNormalHint;
-
-  /// No description provided for @companionScreenChatty.
-  ///
-  /// In zh, this message translates to:
-  /// **'话多'**
-  String get companionScreenChatty;
-
-  /// No description provided for @companionScreenChattyHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'多陪你聊几句'**
-  String get companionScreenChattyHint;
-
-  /// No description provided for @companionScreenLive.
-  ///
-  /// In zh, this message translates to:
-  /// **'实时'**
-  String get companionScreenLive;
-
-  /// No description provided for @companionScreenLiveHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'一直跟着看，一分钟里能说上好几句'**
-  String get companionScreenLiveHint;
-
-  /// No description provided for @companionScreenPerHour.
-  ///
-  /// In zh, this message translates to:
-  /// **'每小时最多搭话'**
-  String get companionScreenPerHour;
-
-  /// No description provided for @companionScreenPerHourNone.
-  ///
-  /// In zh, this message translates to:
-  /// **'不限'**
-  String get companionScreenPerHourNone;
-
-  /// No description provided for @companionScreenUsageAccess.
-  ///
-  /// In zh, this message translates to:
-  /// **'让她知道你在用哪个 App'**
-  String get companionScreenUsageAccess;
-
-  /// No description provided for @companionScreenCost.
-  ///
-  /// In zh, this message translates to:
-  /// **'今天大概花了 ¥{amount}'**
-  String companionScreenCost(String amount);
-
-  /// No description provided for @companionNotices.
-  ///
-  /// In zh, this message translates to:
-  /// **'她会留意你的通知'**
-  String get companionNotices;
-
-  /// No description provided for @companionNoticesHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'你选的 App 来了通知，她看一眼，值得说的才开口'**
-  String get companionNoticesHint;
-
-  /// No description provided for @companionNoticesNeedsAccess.
-  ///
-  /// In zh, this message translates to:
-  /// **'还差一步：允许 DSH Go 读取通知'**
-  String get companionNoticesNeedsAccess;
-
-  /// No description provided for @companionNoticesAllow.
-  ///
-  /// In zh, this message translates to:
-  /// **'去授权'**
-  String get companionNoticesAllow;
-
-  /// No description provided for @companionNoticesApps.
-  ///
-  /// In zh, this message translates to:
-  /// **'她看哪些 App'**
-  String get companionNoticesApps;
-
-  /// No description provided for @companionNoticesAppsEmpty.
-  ///
-  /// In zh, this message translates to:
-  /// **'开启后收到过通知的 App 会出现在这里'**
-  String get companionNoticesAppsEmpty;
-
-  /// No description provided for @companionNoticesAppCount.
-  ///
-  /// In zh, this message translates to:
-  /// **'7 天内 {count} 条'**
-  String companionNoticesAppCount(int count);
-
-  /// No description provided for @companionNoticesQuiet.
-  ///
-  /// In zh, this message translates to:
-  /// **'最近没来过通知'**
-  String get companionNoticesQuiet;
-
-  /// No description provided for @companionNoticesToday.
-  ///
-  /// In zh, this message translates to:
-  /// **'今天收到 {received} 条 · 她说了 {said} 次'**
-  String companionNoticesToday(int received, int said);
-
-  /// No description provided for @companionNoticesFooter.
-  ///
-  /// In zh, this message translates to:
-  /// **'通知会发给你给她配置的模型（现在是 DeepSeek），只发你选的 App 的。原文不存，只存她记下的那几句近况，在记忆页能看到、能删；本机另外只留条数、用量和防重复用的标记。锁屏时她不看。'**
-  String get companionNoticesFooter;
-
-  /// No description provided for @companionNoticesFailed.
-  ///
-  /// In zh, this message translates to:
-  /// **'没改成，再试一次'**
-  String get companionNoticesFailed;
-
-  /// No description provided for @companionNoticeLevelOff.
-  ///
-  /// In zh, this message translates to:
-  /// **'不看'**
-  String get companionNoticeLevelOff;
-
-  /// No description provided for @companionNoticeLevelOffHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'这个 App 的通知她不读'**
-  String get companionNoticeLevelOffHint;
-
-  /// No description provided for @companionNoticeLevelGlance.
-  ///
-  /// In zh, this message translates to:
-  /// **'看一眼'**
-  String get companionNoticeLevelGlance;
-
-  /// No description provided for @companionNoticeLevelGlanceHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'只用来决定要不要告诉你，看完就忘'**
-  String get companionNoticeLevelGlanceHint;
-
-  /// No description provided for @companionNoticeLevelRemember.
-  ///
-  /// In zh, this message translates to:
-  /// **'会记住'**
-  String get companionNoticeLevelRemember;
-
-  /// No description provided for @companionNoticeLevelRememberHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'值得记的近况，她会记下来'**
-  String get companionNoticeLevelRememberHint;
-
-  /// No description provided for @companionMemoryAll.
-  ///
-  /// In zh, this message translates to:
-  /// **'全部'**
-  String get companionMemoryAll;
-
-  /// No description provided for @companionMemoryFromNotices.
-  ///
-  /// In zh, this message translates to:
-  /// **'从通知看到的'**
-  String get companionMemoryFromNotices;
-
-  /// No description provided for @companionMemoryNoticesClear.
-  ///
-  /// In zh, this message translates to:
-  /// **'全部清掉'**
-  String get companionMemoryNoticesClear;
-
-  /// No description provided for @companionMemoryNoticesClearTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'让她忘掉通知里看到的事？'**
-  String get companionMemoryNoticesClearTitle;
-
-  /// No description provided for @companionMemoryNoticesClearBody.
-  ///
-  /// In zh, this message translates to:
-  /// **'她从通知里记下的近况都会删掉，同样的事以后也不再记。'**
-  String get companionMemoryNoticesClearBody;
-
-  /// No description provided for @companionPanelCompany.
-  ///
-  /// In zh, this message translates to:
-  /// **'陪伴'**
-  String get companionPanelCompany;
-
-  /// No description provided for @companionPanelHer.
-  ///
-  /// In zh, this message translates to:
-  /// **'她'**
-  String get companionPanelHer;
-
-  /// No description provided for @companionPanelTalk.
-  ///
-  /// In zh, this message translates to:
-  /// **'对话'**
-  String get companionPanelTalk;
-
-  /// No description provided for @companionPanelMore.
-  ///
-  /// In zh, this message translates to:
-  /// **'更多'**
-  String get companionPanelMore;
-
-  /// No description provided for @companionDrawerHere.
-  ///
-  /// In zh, this message translates to:
-  /// **'她一直在'**
-  String get companionDrawerHere;
-
-  /// No description provided for @companionDrawerRoom.
-  ///
-  /// In zh, this message translates to:
-  /// **'伙伴小屋'**
-  String get companionDrawerRoom;
-
-  /// No description provided for @companionTabRoom.
-  ///
-  /// In zh, this message translates to:
-  /// **'小屋'**
-  String get companionTabRoom;
-
-  /// No description provided for @companionTabMemory.
-  ///
-  /// In zh, this message translates to:
-  /// **'记忆'**
-  String get companionTabMemory;
-
-  /// No description provided for @companionTabTasks.
-  ///
-  /// In zh, this message translates to:
-  /// **'交代'**
-  String get companionTabTasks;
-
-  /// No description provided for @companionTabHer.
-  ///
-  /// In zh, this message translates to:
-  /// **'她'**
-  String get companionTabHer;
-
-  /// No description provided for @companionDrawerReminderToday.
-  ///
-  /// In zh, this message translates to:
-  /// **'{time} 提醒你'**
-  String companionDrawerReminderToday(String time);
-
-  /// No description provided for @companionDrawerReminderTomorrow.
-  ///
-  /// In zh, this message translates to:
-  /// **'明天 {time}'**
-  String companionDrawerReminderTomorrow(String time);
-
-  /// No description provided for @companionDrawerReminderLater.
-  ///
-  /// In zh, this message translates to:
-  /// **'{date} 提醒你'**
-  String companionDrawerReminderLater(String date);
-
-  /// No description provided for @companionRawEraseAsk.
-  ///
-  /// In zh, this message translates to:
-  /// **'「{quote}」这句原话也一起删掉吗？删了就找不回来了。'**
-  String companionRawEraseAsk(String quote);
-
-  /// No description provided for @companionRawEraseAskMany.
-  ///
-  /// In zh, this message translates to:
-  /// **'「{quote}」等 {count} 句原话也一起删掉吗？删了就找不回来了。'**
-  String companionRawEraseAskMany(String quote, int count);
-
-  /// No description provided for @companionRawEraseYes.
-  ///
-  /// In zh, this message translates to:
-  /// **'删掉'**
-  String get companionRawEraseYes;
-
-  /// No description provided for @companionRawEraseNo.
-  ///
-  /// In zh, this message translates to:
-  /// **'留着'**
-  String get companionRawEraseNo;
-
-  /// No description provided for @companionRawErased.
-  ///
-  /// In zh, this message translates to:
-  /// **'好，原话也删掉了。'**
-  String get companionRawErased;
-
-  /// No description provided for @companionRawKept.
-  ///
-  /// In zh, this message translates to:
-  /// **'好，原话留着。'**
-  String get companionRawKept;
-
-  /// No description provided for @companionRawEraseGone.
-  ///
-  /// In zh, this message translates to:
-  /// **'这次来不及了，原话还留着。'**
-  String get companionRawEraseGone;
-
-  /// No description provided for @companionSetupWorkshop.
-  ///
-  /// In zh, this message translates to:
-  /// **'去创意工坊找一位'**
-  String get companionSetupWorkshop;
-
-  /// No description provided for @companionRosterTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'伙伴'**
-  String get companionRosterTitle;
-
-  /// No description provided for @companionRosterHere.
-  ///
-  /// In zh, this message translates to:
-  /// **'正在小屋里'**
-  String get companionRosterHere;
-
-  /// No description provided for @companionRosterAdd.
-  ///
-  /// In zh, this message translates to:
-  /// **'添加伙伴'**
-  String get companionRosterAdd;
-
-  /// No description provided for @companionRosterBring.
-  ///
-  /// In zh, this message translates to:
-  /// **'请她进小屋'**
-  String get companionRosterBring;
-
-  /// No description provided for @companionRosterRemove.
-  ///
-  /// In zh, this message translates to:
-  /// **'从手机上移除'**
-  String get companionRosterRemove;
-
-  /// No description provided for @companionRosterRemoveConfirm.
-  ///
-  /// In zh, this message translates to:
-  /// **'把「{name}」从这台手机上移除？她的文件会删掉，记忆和提醒还在。'**
-  String companionRosterRemoveConfirm(String name);
-
   /// No description provided for @automaticDiagnosticsRecover.
   ///
   /// In zh, this message translates to:
@@ -14457,7 +9779,7 @@ abstract class L10n {
   /// No description provided for @engineAccountReturnToDsh.
   ///
   /// In zh, this message translates to:
-  /// **'登录完成后回到 DSH Go'**
+  /// **'登录完成后回到 DSH App'**
   String get engineAccountReturnToDsh;
 
   /// No description provided for @engineAccountFinishingSignIn.
@@ -18933,7 +14255,7 @@ abstract class L10n {
   /// No description provided for @harmonyNotificationSettingsFailed.
   ///
   /// In zh, this message translates to:
-  /// **'没能打开系统设置。到「设置 → 通知和状态栏 → DSH Go」里开启'**
+  /// **'没能打开系统设置。到「设置 → 通知和状态栏 → DSH App」里开启'**
   String get harmonyNotificationSettingsFailed;
 
   /// No description provided for @harmonySearchUnavailable.
@@ -18993,7 +14315,7 @@ abstract class L10n {
   /// No description provided for @harmonyIconChangeFailed.
   ///
   /// In zh, this message translates to:
-  /// **'没能更换。使用自定义主题或应用分身时不能换桌面图标'**
+  /// **'没能更换。鸿蒙版不支持更换桌面图标'**
   String get harmonyIconChangeFailed;
 
   /// No description provided for @harmonyEngineUnclean.
@@ -19197,7 +14519,7 @@ abstract class L10n {
   /// No description provided for @harmonyLiveBlockedText.
   ///
   /// In zh, this message translates to:
-  /// **'在系统设置里为 DSH Go 打开通知'**
+  /// **'在系统设置里为 DSH App 打开通知'**
   String get harmonyLiveBlockedText;
 
   /// No description provided for @harmonyAlertsOffTitle.
@@ -19335,7 +14657,7 @@ abstract class L10n {
   /// No description provided for @harmonyKwPets.
   ///
   /// In zh, this message translates to:
-  /// **'宠物,小鲸,桌宠,鲸鱼'**
+  /// **'宠物,桌宠'**
   String get harmonyKwPets;
 
   /// No description provided for @harmonyKwVoice.
@@ -19725,7 +15047,7 @@ abstract class L10n {
   /// No description provided for @hubSettingsStorageDenied.
   ///
   /// In zh, this message translates to:
-  /// **'没有拿到存储权限。到系统设置里给 DSH Go 开启「所有文件访问」后再试'**
+  /// **'没有拿到存储权限。到系统设置里给 DSH App 开启「所有文件访问」后再试'**
   String get hubSettingsStorageDenied;
 
   /// No description provided for @hubSettingsRestartRequired.
@@ -20523,7 +15845,7 @@ abstract class L10n {
   /// No description provided for @iosFilesFolderHint.
   ///
   /// In zh, this message translates to:
-  /// **'文件 App 的 DSH Go 文件夹'**
+  /// **'文件 App 的 DSH App 文件夹'**
   String get iosFilesFolderHint;
 
   /// No description provided for @iosSavingToFiles.
@@ -20547,7 +15869,7 @@ abstract class L10n {
   /// No description provided for @iosNotificationSettingsFailed.
   ///
   /// In zh, this message translates to:
-  /// **'没能打开系统设置。到「设置 → DSH Go → 通知」里开启'**
+  /// **'没能打开系统设置。到「设置 → DSH App → 通知」里开启'**
   String get iosNotificationSettingsFailed;
 
   /// No description provided for @iosVoiceSystemHint.
@@ -21273,7 +16595,7 @@ abstract class L10n {
   /// No description provided for @iconShortcutNote.
   ///
   /// In zh, this message translates to:
-  /// **'系统不允许把桌面图标换成任意图片，这里会另放一个打开 DSH Go 的快捷方式；部分桌面会在它的角上加一个小标'**
+  /// **'系统不允许把桌面图标换成任意图片，这里会另放一个打开 DSH App 的快捷方式；部分桌面会在它的角上加一个小标'**
   String get iconShortcutNote;
 
   /// No description provided for @iconShortcutAdded.
@@ -21291,7 +16613,7 @@ abstract class L10n {
   /// No description provided for @iconShortcutNoDialog.
   ///
   /// In zh, this message translates to:
-  /// **'没有弹窗？在系统设置里允许 DSH Go 创建桌面快捷方式'**
+  /// **'没有弹窗？在系统设置里允许 DSH App 创建桌面快捷方式'**
   String get iconShortcutNoDialog;
 
   /// No description provided for @iconShortcutSettings.
@@ -21729,7 +17051,7 @@ abstract class L10n {
   /// No description provided for @liveBlockedText.
   ///
   /// In zh, this message translates to:
-  /// **'在系统设置里为 DSH Go 打开「实时活动」（有的手机叫「在流体云中显示」）'**
+  /// **'在系统设置里为 DSH App 打开「实时活动」（有的手机叫「在流体云中显示」）'**
   String get liveBlockedText;
 
   /// No description provided for @liveStop.
@@ -21765,7 +17087,7 @@ abstract class L10n {
   /// No description provided for @liveIosBlockedText.
   ///
   /// In zh, this message translates to:
-  /// **'在「设置」→「DSH Go」里打开「实时活动」'**
+  /// **'在「设置」→「DSH App」里打开「实时活动」'**
   String get liveIosBlockedText;
 
   /// No description provided for @localeTitle.
@@ -22023,7 +17345,7 @@ abstract class L10n {
   /// No description provided for @marketDisclaimerBody.
   ///
   /// In zh, this message translates to:
-  /// **'第三方插件由各自的开发者提交和维护。收录、上架或通过自动检查不代表 DSH Go 官方推荐，也不保证插件的安全性、隐私保护或兼容性。插件内的外部链接、推广及付费服务不是 DSH Go 官方服务。\n\n插件可能联网、加载远程内容，或在其运行权限范围内读取、修改或传输数据。安装或更新前，请核对开发者、插件来源、所需权限和隐私说明。不要向不可信的插件提供密码、API 密钥或其他敏感信息，也不要通过不明链接登录或付款。\n\n第三方开发者依法对其插件及服务承担相应责任。本声明不限制用户依法享有的权利，也不免除 DSH Go 依法应承担的责任。发现异常时，请停用插件并通过项目反馈渠道提交插件名称、版本和问题描述。请勿附带密钥或未脱敏的日志。'**
+  /// **'第三方插件由各自的开发者提交和维护。收录、上架或通过自动检查不代表 DSH App 官方推荐，也不保证插件的安全性、隐私保护或兼容性。插件内的外部链接、推广及付费服务不是 DSH App 官方服务。\n\n插件可能联网、加载远程内容，或在其运行权限范围内读取、修改或传输数据。安装或更新前，请核对开发者、插件来源、所需权限和隐私说明。不要向不可信的插件提供密码、API 密钥或其他敏感信息，也不要通过不明链接登录或付款。\n\n第三方开发者依法对其插件及服务承担相应责任。本声明不限制用户依法享有的权利，也不免除 DSH App 依法应承担的责任。发现异常时，请停用插件并通过项目反馈渠道提交插件名称、版本和问题描述。请勿附带密钥或未脱敏的日志。'**
   String get marketDisclaimerBody;
 
   /// No description provided for @marketDisclaimerLeave.
@@ -22047,7 +17369,7 @@ abstract class L10n {
   /// No description provided for @marketSectionAdapted.
   ///
   /// In zh, this message translates to:
-  /// **'适配 DSH Go'**
+  /// **'适配 DSH App'**
   String get marketSectionAdapted;
 
   /// No description provided for @marketSectionAll.
@@ -22083,7 +17405,7 @@ abstract class L10n {
   /// No description provided for @marketTierAdapted.
   ///
   /// In zh, this message translates to:
-  /// **'适配 DSH Go'**
+  /// **'适配 DSH App'**
   String get marketTierAdapted;
 
   /// No description provided for @marketRiskMedium.
@@ -22173,13 +17495,13 @@ abstract class L10n {
   /// No description provided for @marketFlagNotAdapted.
   ///
   /// In zh, this message translates to:
-  /// **'未适配 DSH Go'**
+  /// **'未适配 DSH App'**
   String get marketFlagNotAdapted;
 
   /// No description provided for @marketFlagNotAdaptedBody.
   ///
   /// In zh, this message translates to:
-  /// **'没有声明 DSH Go 原生协议，在 App 里没有原生界面'**
+  /// **'没有声明 DSH App 原生协议，在 App 里没有原生界面'**
   String get marketFlagNotAdaptedBody;
 
   /// No description provided for @marketFlagOtherBody.
@@ -22239,13 +17561,13 @@ abstract class L10n {
   /// No description provided for @marketRequiresApp.
   ///
   /// In zh, this message translates to:
-  /// **'需要 DSH Go'**
+  /// **'需要 DSH App'**
   String get marketRequiresApp;
 
   /// No description provided for @marketNeedsApp.
   ///
   /// In zh, this message translates to:
-  /// **'需要 DSH Go {version} 或更高版本'**
+  /// **'需要 DSH App {version} 或更高版本'**
   String marketNeedsApp(String version);
 
   /// No description provided for @marketUpdateAvailable.
@@ -23370,42 +18692,6 @@ abstract class L10n {
   /// **'已保存 {count} 个文件到相册'**
   String mediaSavedFilesCount(int count);
 
-  /// No description provided for @modeSheetTitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'模式'**
-  String get modeSheetTitle;
-
-  /// No description provided for @modeKeyTooltip.
-  ///
-  /// In zh, this message translates to:
-  /// **'切换模式'**
-  String get modeKeyTooltip;
-
-  /// No description provided for @modeWork.
-  ///
-  /// In zh, this message translates to:
-  /// **'工作'**
-  String get modeWork;
-
-  /// No description provided for @modeWorkSubtitle.
-  ///
-  /// In zh, this message translates to:
-  /// **'和 DSH 一起干活'**
-  String get modeWorkSubtitle;
-
-  /// No description provided for @modeCompanionShort.
-  ///
-  /// In zh, this message translates to:
-  /// **'伙伴'**
-  String get modeCompanionShort;
-
-  /// No description provided for @modeStartup.
-  ///
-  /// In zh, this message translates to:
-  /// **'启动时进入'**
-  String get modeStartup;
-
   /// No description provided for @nearbyThisChat.
   ///
   /// In zh, this message translates to:
@@ -24405,7 +19691,7 @@ abstract class L10n {
   /// No description provided for @phoneDndShizukuPermissionFailed.
   ///
   /// In zh, this message translates to:
-  /// **'没有拿到授权。可以在 Shizuku 的「应用管理」里给 DSH Go 授权'**
+  /// **'没有拿到授权。可以在 Shizuku 的「应用管理」里给 DSH App 授权'**
   String get phoneDndShizukuPermissionFailed;
 
   /// No description provided for @phoneDndPairedConnect.
@@ -24609,13 +19895,13 @@ abstract class L10n {
   /// No description provided for @phoneDndRootConnected.
   ///
   /// In zh, this message translates to:
-  /// **'root 已连接。断开后要回到这里再选一次；打开「更多设置」中的「保持 root 通道」，DSH Go 才会自己再去申请。'**
+  /// **'root 已连接。断开后要回到这里再选一次；打开「更多设置」中的「保持 root 通道」，DSH App 才会自己再去申请。'**
   String get phoneDndRootConnected;
 
   /// No description provided for @phoneDndRootConnectedKept.
   ///
   /// In zh, this message translates to:
-  /// **'root 已连接。断开后 DSH Go 会自己向 root 管理器再次申请。'**
+  /// **'root 已连接。断开后 DSH App 会自己向 root 管理器再次申请。'**
   String get phoneDndRootConnectedKept;
 
   /// No description provided for @phoneDndRootRetry.
@@ -24645,13 +19931,13 @@ abstract class L10n {
   /// No description provided for @phoneDndGrantShizukuHint.
   ///
   /// In zh, this message translates to:
-  /// **'Shizuku 已在运行，还要给 DSH Go 授权。'**
+  /// **'Shizuku 已在运行，还要给 DSH App 授权。'**
   String get phoneDndGrantShizukuHint;
 
   /// No description provided for @phoneDndGrantShizuku.
   ///
   /// In zh, this message translates to:
-  /// **'授权给 DSH Go'**
+  /// **'授权给 DSH App'**
   String get phoneDndGrantShizuku;
 
   /// No description provided for @phoneDndShizukuAllSet.
@@ -24675,7 +19961,7 @@ abstract class L10n {
   /// No description provided for @phoneDndShizukuGranted.
   ///
   /// In zh, this message translates to:
-  /// **'已授权给 DSH Go'**
+  /// **'已授权给 DSH App'**
   String get phoneDndShizukuGranted;
 
   /// No description provided for @phoneDndShizukuCompatibility.
@@ -24891,7 +20177,7 @@ abstract class L10n {
   /// No description provided for @phoneOpenAppInfoFailed.
   ///
   /// In zh, this message translates to:
-  /// **'打不开应用信息，请到「设置 → 应用」里找到 DSH Go'**
+  /// **'打不开应用信息，请到「设置 → 应用」里找到 DSH App'**
   String get phoneOpenAppInfoFailed;
 
   /// No description provided for @phoneStopFailed.
@@ -25389,19 +20675,19 @@ abstract class L10n {
   /// No description provided for @phoneRestrictedTryOverlay.
   ///
   /// In zh, this message translates to:
-  /// **'先去「悬浮窗」设置里点一次 DSH Go 的开关，看到「受限制的设置」提示后点「确定」。做过这一步，下面的选项才会出现。'**
+  /// **'先去「悬浮窗」设置里点一次 DSH App 的开关，看到「受限制的设置」提示后点「确定」。做过这一步，下面的选项才会出现。'**
   String get phoneRestrictedTryOverlay;
 
   /// No description provided for @phoneRestrictedBackOverlay.
   ///
   /// In zh, this message translates to:
-  /// **'回到「悬浮窗」设置，打开 DSH Go。'**
+  /// **'回到「悬浮窗」设置，打开 DSH App。'**
   String get phoneRestrictedBackOverlay;
 
   /// No description provided for @phoneRestrictedHuaweiOverlay.
   ///
   /// In zh, this message translates to:
-  /// **'华为 HarmonyOS 4 及更早的系统大多没有这一步，直接去「悬浮窗」设置打开 DSH Go。'**
+  /// **'华为 HarmonyOS 4 及更早的系统大多没有这一步，直接去「悬浮窗」设置打开 DSH App。'**
   String get phoneRestrictedHuaweiOverlay;
 
   /// No description provided for @phoneRestrictedHuaweiAccessibility.
@@ -26229,7 +21515,7 @@ abstract class L10n {
   /// No description provided for @phoneReturnAfterDone.
   ///
   /// In zh, this message translates to:
-  /// **'完成后返回 DSH Go'**
+  /// **'完成后返回 DSH App'**
   String get phoneReturnAfterDone;
 
   /// No description provided for @phoneReturnAfterDoneHint.
@@ -27051,19 +22337,19 @@ abstract class L10n {
   /// No description provided for @phoneBackgroundGuideBody.
   ///
   /// In zh, this message translates to:
-  /// **'需要你确认时，会显示 DSH Go 卡片。卡片不可用时会尝试通知或回到 App。请在系统设置中允许手机操控通知和弹出提醒。'**
+  /// **'需要你确认时，会显示 DSH App 卡片。卡片不可用时会尝试通知或回到 App。请在系统设置中允许手机操控通知和弹出提醒。'**
   String get phoneBackgroundGuideBody;
 
   /// No description provided for @phoneBackgroundOemHint.
   ///
   /// In zh, this message translates to:
-  /// **'在 DSH Go 的系统权限页检查「后台弹出界面」（若提供）。允许后可改善自动返回；菜单名称随系统版本变化。'**
+  /// **'在 DSH App 的系统权限页检查「后台弹出界面」（若提供）。允许后可改善自动返回；菜单名称随系统版本变化。'**
   String get phoneBackgroundOemHint;
 
   /// No description provided for @phoneBackgroundReturnHint.
   ///
   /// In zh, this message translates to:
-  /// **'如果任务完成后没有自动返回，可点通知「任务完成 · 查看结果」。系统关闭通知或限制后台弹出时，可能需要手动打开 DSH Go。'**
+  /// **'如果任务完成后没有自动返回，可点通知「任务完成 · 查看结果」。系统关闭通知或限制后台弹出时，可能需要手动打开 DSH App。'**
   String get phoneBackgroundReturnHint;
 
   /// No description provided for @phoneBackgroundGotIt.
@@ -27087,7 +22373,7 @@ abstract class L10n {
   /// No description provided for @phonePrivilegedUpgrade.
   ///
   /// In zh, this message translates to:
-  /// **'此版本尚不支持该特权通道，请更新 DSH Go 后使用。'**
+  /// **'此版本尚不支持该特权通道，请更新 DSH App 后使用。'**
   String get phonePrivilegedUpgrade;
 
   /// No description provided for @phonePrivilegedSui.
@@ -27153,13 +22439,13 @@ abstract class L10n {
   /// No description provided for @phonePrivilegedRootRiskTitle.
   ///
   /// In zh, this message translates to:
-  /// **'给 DSH Go root 权限？'**
+  /// **'给 DSH App root 权限？'**
   String get phonePrivilegedRootRiskTitle;
 
   /// No description provided for @phonePrivilegedRootRiskBody.
   ///
   /// In zh, this message translates to:
-  /// **'root 管理器（Magisk、KernelSU 或 APatch）会弹窗问你。允许后，DSH Go 以 root 运行自己的后台服务；只有打开「保持 root 通道」，断开或重启后才会自己再去申请。'**
+  /// **'root 管理器（Magisk、KernelSU 或 APatch）会弹窗问你。允许后，DSH App 以 root 运行自己的后台服务；只有打开「保持 root 通道」，断开或重启后才会自己再去申请。'**
   String get phonePrivilegedRootRiskBody;
 
   /// No description provided for @phoneKeepTitle.
@@ -27171,19 +22457,19 @@ abstract class L10n {
   /// No description provided for @phoneKeepRootDescription.
   ///
   /// In zh, this message translates to:
-  /// **'断开、重开 App 或重启手机后，DSH Go 会自己再向 root 管理器申请；给不给仍由管理器决定。'**
+  /// **'断开、重开 App 或重启手机后，DSH App 会自己再向 root 管理器申请；给不给仍由管理器决定。'**
   String get phoneKeepRootDescription;
 
   /// No description provided for @phoneKeepSharedDescription.
   ///
   /// In zh, this message translates to:
-  /// **'断开、重开 App 或重启手机后，DSH Go 用已有的授权自己连回去，不会替你申请授权。'**
+  /// **'断开、重开 App 或重启手机后，DSH App 用已有的授权自己连回去，不会替你申请授权。'**
   String get phoneKeepSharedDescription;
 
   /// No description provided for @phoneKeepAdbDescription.
   ///
   /// In zh, this message translates to:
-  /// **'断开、重开 App 或重启手机后，DSH Go 用已有的配对在 Wi‑Fi 下自己连回去；有「自动恢复无障碍」的权限时，还会试着打开一次无线调试。'**
+  /// **'断开、重开 App 或重启手机后，DSH App 用已有的配对在 Wi‑Fi 下自己连回去；有「自动恢复无障碍」的权限时，还会试着打开一次无线调试。'**
   String get phoneKeepAdbDescription;
 
   /// No description provided for @phoneKeepRestoring.
@@ -27645,7 +22931,7 @@ abstract class L10n {
   /// No description provided for @phoneModeAutoNote.
   ///
   /// In zh, this message translates to:
-  /// **'系统设置和权限页面、密码和验证码、DSH Go 自身仍由你来操作；银行、支付类 App 默认不碰，可在设置里调整。'**
+  /// **'系统设置和权限页面、密码和验证码、DSH App 自身仍由你来操作；银行、支付类 App 默认不碰，可在设置里调整。'**
   String get phoneModeAutoNote;
 
   /// No description provided for @phoneModeAutoUnlockNote.
@@ -27681,7 +22967,7 @@ abstract class L10n {
   /// No description provided for @phoneYoursOwnApp.
   ///
   /// In zh, this message translates to:
-  /// **'DSH Go 自身'**
+  /// **'DSH App 自身'**
   String get phoneYoursOwnApp;
 
   /// No description provided for @phoneYoursDenyList.
@@ -27729,13 +23015,13 @@ abstract class L10n {
   /// No description provided for @phoneUnlockOwnApp.
   ///
   /// In zh, this message translates to:
-  /// **'DSH Go 自身'**
+  /// **'DSH App 自身'**
   String get phoneUnlockOwnApp;
 
   /// No description provided for @phoneUnlockOwnAppHint.
   ///
   /// In zh, this message translates to:
-  /// **'在 DSH Go 里点按和输入'**
+  /// **'在 DSH App 里点按和输入'**
   String get phoneUnlockOwnAppHint;
 
   /// No description provided for @phoneUnlockBusy.
@@ -27795,7 +23081,7 @@ abstract class L10n {
   /// No description provided for @phoneUnlockConfirmOwnAppTitle.
   ///
   /// In zh, this message translates to:
-  /// **'允许 AI 操作 DSH Go 自身？'**
+  /// **'允许 AI 操作 DSH App 自身？'**
   String get phoneUnlockConfirmOwnAppTitle;
 
   /// No description provided for @phoneUnlockCanTitle.
@@ -27879,13 +23165,13 @@ abstract class L10n {
   /// No description provided for @phoneUnlockOwnAppCan1.
   ///
   /// In zh, this message translates to:
-  /// **'在 DSH Go 里点按和输入，包括修改设置'**
+  /// **'在 DSH App 里点按和输入，包括修改设置'**
   String get phoneUnlockOwnAppCan1;
 
   /// No description provided for @phoneUnlockOwnAppCan2.
   ///
   /// In zh, this message translates to:
-  /// **'读取 DSH Go 界面上的对话和设置'**
+  /// **'读取 DSH App 界面上的对话和设置'**
   String get phoneUnlockOwnAppCan2;
 
   /// No description provided for @phoneUnlockOwnAppRisk1.
@@ -27915,7 +23201,7 @@ abstract class L10n {
   /// No description provided for @phoneUnlockDisclaimer3.
   ///
   /// In zh, this message translates to:
-  /// **'由此造成的账号、资金、数据或设备损失由你自行承担，DSH Go 及其开发者不承担责任。'**
+  /// **'由此造成的账号、资金、数据或设备损失由你自行承担，DSH App 及其开发者不承担责任。'**
   String get phoneUnlockDisclaimer3;
 
   /// No description provided for @phoneUnlockDisclaimer4.
@@ -28887,7 +24173,7 @@ abstract class L10n {
   /// No description provided for @pluginsProfileTitle.
   ///
   /// In zh, this message translates to:
-  /// **'DSH Go 配置'**
+  /// **'DSH App 配置'**
   String get pluginsProfileTitle;
 
   /// No description provided for @pluginsGistTokenInvalid.
@@ -29907,7 +25193,7 @@ abstract class L10n {
   /// No description provided for @pluginsNotificationSettingsFailed.
   ///
   /// In zh, this message translates to:
-  /// **'没能打开系统设置。到「设置 → 应用 → DSH Go → 通知」里开启'**
+  /// **'没能打开系统设置。到「设置 → 应用 → DSH App → 通知」里开启'**
   String get pluginsNotificationSettingsFailed;
 
   /// No description provided for @pluginsSystemNotificationsOff.
@@ -30375,7 +25661,7 @@ abstract class L10n {
   /// No description provided for @pluginsPluginShareTitle.
   ///
   /// In zh, this message translates to:
-  /// **'DSH Go 插件'**
+  /// **'DSH App 插件'**
   String get pluginsPluginShareTitle;
 
   /// No description provided for @pluginsShareSheetOpenFailed.
@@ -30795,7 +26081,7 @@ abstract class L10n {
   /// No description provided for @plugslotsIssueNeedsApp.
   ///
   /// In zh, this message translates to:
-  /// **'需要 DSH Go {version} 或更新版本'**
+  /// **'需要 DSH App {version} 或更新版本'**
   String plugslotsIssueNeedsApp(String version);
 
   /// No description provided for @plugslotsIssueNewerProtocol.
@@ -31941,7 +27227,7 @@ abstract class L10n {
   /// No description provided for @remoteErrUpdateNeeded.
   ///
   /// In zh, this message translates to:
-  /// **'版本不匹配，请更新 DSH Go 和主机上的远程插件'**
+  /// **'版本不匹配，请更新 DSH App 和主机上的远程插件'**
   String get remoteErrUpdateNeeded;
 
   /// No description provided for @remoteErrVersionIncompatible.
@@ -34491,7 +29777,7 @@ abstract class L10n {
   /// No description provided for @remotePairNeedsDeepSeekBody.
   ///
   /// In zh, this message translates to:
-  /// **'扫码配对要先在 DSH Go 里登录 DeepSeek 账号。配对时只附带账号 ID 用来标记这台手机，不传密码、Cookie 或 Token。'**
+  /// **'扫码配对要先在 DSH App 里登录 DeepSeek 账号。配对时只附带账号 ID 用来标记这台手机，不传密码、Cookie 或 Token。'**
   String get remotePairNeedsDeepSeekBody;
 
   /// No description provided for @remotePairScanHint.
@@ -34665,7 +29951,7 @@ abstract class L10n {
   /// No description provided for @remotePairOtherServerBody.
   ///
   /// In zh, this message translates to:
-  /// **'这个二维码来自 {server}，和 DSH Go 现在用的 Remote 服务器不同。切换过去继续吗？两个服务器的登录各自保留。'**
+  /// **'这个二维码来自 {server}，和 DSH App 现在用的 Remote 服务器不同。切换过去继续吗？两个服务器的登录各自保留。'**
   String remotePairOtherServerBody(String server);
 
   /// No description provided for @remotePairSwitchServer.
@@ -34683,7 +29969,7 @@ abstract class L10n {
   /// No description provided for @remotePairErrInvalidCode.
   ///
   /// In zh, this message translates to:
-  /// **'这不是 DSH Go 的配对二维码'**
+  /// **'这不是 DSH App 的配对二维码'**
   String get remotePairErrInvalidCode;
 
   /// No description provided for @remotePairErrOtherServer.
@@ -34953,7 +30239,7 @@ abstract class L10n {
   /// No description provided for @riskPetOverlayBody.
   ///
   /// In zh, this message translates to:
-  /// **'要在系统设置里为 DSH Go 打开「显示在其他应用上层」，宠物才能出现在别的 App 上。'**
+  /// **'要在系统设置里为 DSH App 打开「显示在其他应用上层」，宠物才能出现在别的 App 上。'**
   String get riskPetOverlayBody;
 
   /// No description provided for @riskPetOverlayAction.
@@ -34983,25 +30269,25 @@ abstract class L10n {
   /// No description provided for @askAiAboutApp.
   ///
   /// In zh, this message translates to:
-  /// **'关于 DSH Go App：{question}'**
+  /// **'关于 DSH App：{question}'**
   String askAiAboutApp(String question);
 
   /// No description provided for @askAiWithGuide.
   ///
   /// In zh, this message translates to:
-  /// **'关于 DSH Go App：{question}\n请按附件里的使用说明回答。'**
+  /// **'关于 DSH App：{question}\n请按附件里的使用说明回答。'**
   String askAiWithGuide(String question);
 
   /// No description provided for @askAiNoGuide.
   ///
   /// In zh, this message translates to:
-  /// **'这台主机没有 DSH Go 使用说明，回答可能不准确'**
+  /// **'这台主机没有 DSH App 使用说明，回答可能不准确'**
   String get askAiNoGuide;
 
   /// No description provided for @askAiQuestionOverview.
   ///
   /// In zh, this message translates to:
-  /// **'DSH Go 能做什么？我该从哪里开始？'**
+  /// **'DSH App 能做什么？我该从哪里开始？'**
   String get askAiQuestionOverview;
 
   /// No description provided for @askAiQuestionPhoneControl.
@@ -35169,7 +30455,7 @@ abstract class L10n {
   /// No description provided for @searchKwPets.
   ///
   /// In zh, this message translates to:
-  /// **'宠物,小鲸,桌宠,悬浮,鲸鱼'**
+  /// **'宠物,桌宠,悬浮'**
   String get searchKwPets;
 
   /// No description provided for @searchKwPerformance.
@@ -35499,7 +30785,7 @@ abstract class L10n {
   /// No description provided for @searchKwWorkshop.
   ///
   /// In zh, this message translates to:
-  /// **'工坊,下载宠物,下载伙伴,分享宠物,投稿'**
+  /// **'工坊,下载宠物,分享宠物,投稿'**
   String get searchKwWorkshop;
 
   /// No description provided for @searchKwBlur.
@@ -36603,7 +31889,7 @@ abstract class L10n {
   /// No description provided for @shellUsageTermsBody.
   ///
   /// In zh, this message translates to:
-  /// **'DSH Go 是基于 DeepSeek Harness 的非官方应用，项目源码按 AGPL-3.0 许可发布。你选择的模型、远程主机及插件适用各自的条款。'**
+  /// **'DSH App 是基于 DeepSeek Harness 的非官方应用，项目源码按 AGPL-3.0 许可发布。你选择的模型、远程主机及插件适用各自的条款。'**
   String get shellUsageTermsBody;
 
   /// No description provided for @shellUsageDisclaimerTitle.
@@ -36633,13 +31919,13 @@ abstract class L10n {
   /// No description provided for @shellUsagePrivacyStats.
   ///
   /// In zh, this message translates to:
-  /// **'DSH Go 的匿名使用统计默认开启，不包含对话、文件或账号信息。你可以在「设置 › 隐私与分享」调整统计开关。'**
+  /// **'DSH App 的匿名使用统计默认开启，不包含对话、文件或账号信息。你可以在「设置 › 隐私与分享」调整统计开关。'**
   String get shellUsagePrivacyStats;
 
   /// No description provided for @shellUsagePrivacyAndroid.
   ///
   /// In zh, this message translates to:
-  /// **'关闭匿名使用统计后，Android 仍会上报基础日活。文字识别与扫码配对使用 Google ML Kit，SDK 可独立向 Google 发送使用统计，不受 DSH Go 的匿名统计开关控制。'**
+  /// **'关闭匿名使用统计后，Android 仍会上报基础日活。文字识别与扫码配对使用 Google ML Kit，SDK 可独立向 Google 发送使用统计，不受 DSH App 的匿名统计开关控制。'**
   String get shellUsagePrivacyAndroid;
 
   /// No description provided for @shellSearchChats.
@@ -37245,7 +32531,7 @@ abstract class L10n {
   /// No description provided for @shellHideWhaleTail.
   ///
   /// In zh, this message translates to:
-  /// **'鲸尾'**
+  /// **'品牌标记'**
   String get shellHideWhaleTail;
 
   /// No description provided for @shellHideTodoPill.
@@ -37809,7 +33095,7 @@ abstract class L10n {
   /// No description provided for @shellSkillInstallPrompt.
   ///
   /// In zh, this message translates to:
-  /// **'请在这台主机上安装 DSH Go 的界面技能 {skill}：'**
+  /// **'请在这台主机上安装 DSH App 的界面技能 {skill}：'**
   String shellSkillInstallPrompt(String skill);
 
   /// No description provided for @shellSkillInstallDirectory.
@@ -38049,7 +33335,7 @@ abstract class L10n {
   /// No description provided for @speechReadFooter.
   ///
   /// In zh, this message translates to:
-  /// **'回复下方的朗读键、伙伴小屋和语音通话都用这个声音。'**
+  /// **'回复下方的朗读键和语音通话都用这个声音。'**
   String get speechReadFooter;
 
   /// No description provided for @speechVoiceTitle.
@@ -38111,12 +33397,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'跟朗读一样'**
   String get speechVoiceFollow;
-
-  /// No description provided for @speechVoiceFollowHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'用设置 › 语音里朗读的声音'**
-  String get speechVoiceFollowHint;
 
   /// No description provided for @speechNotSetUp.
   ///
@@ -38571,7 +33851,7 @@ abstract class L10n {
   /// No description provided for @speechCallPauseHint.
   ///
   /// In zh, this message translates to:
-  /// **'说话爱停顿、常被她抢话，就选「耐心」；嫌她接得慢，选「快」。'**
+  /// **'说话爱停顿、常被抢话，就选「耐心」；嫌接得慢，选「快」。'**
   String get speechCallPauseHint;
 
   /// No description provided for @speechCallSpeechSection.
@@ -38583,7 +33863,7 @@ abstract class L10n {
   /// No description provided for @speechCallVoice.
   ///
   /// In zh, this message translates to:
-  /// **'她的声音'**
+  /// **'朗读的声音'**
   String get speechCallVoice;
 
   /// No description provided for @speechCallSpeechHint.
@@ -38609,30 +33889,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'选一张图'**
   String get speechBackdropImagePick;
-
-  /// No description provided for @speechBackdropCompanion.
-  ///
-  /// In zh, this message translates to:
-  /// **'伙伴'**
-  String get speechBackdropCompanion;
-
-  /// No description provided for @speechBackdropHint.
-  ///
-  /// In zh, this message translates to:
-  /// **'图片会虚化、压暗，字幕看得清。选伙伴时，她会跟着声音说话。'**
-  String get speechBackdropHint;
-
-  /// No description provided for @speechBackdropHintChange.
-  ///
-  /// In zh, this message translates to:
-  /// **'再点一次「我的图片」可以换一张。选伙伴时，她会跟着声音说话。'**
-  String get speechBackdropHintChange;
-
-  /// No description provided for @speechBackdropNoCompanion.
-  ///
-  /// In zh, this message translates to:
-  /// **'先在伙伴小屋里请她住进来，才能把她放进通话里。'**
-  String get speechBackdropNoCompanion;
 
   /// No description provided for @speechBackdropReplace.
   ///
@@ -38676,16 +33932,280 @@ abstract class L10n {
   /// **'这个云端服务的地址不是 https，Key 不能这样发出去'**
   String get speechInsecure;
 
+  /// No description provided for @companionVoiceUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'这台手机没有能用的中文语音。可以在系统设置的「文字转语音」里装一个。'**
+  String get companionVoiceUnavailable;
+
+  /// No description provided for @companionVoiceOn.
+  ///
+  /// In zh, this message translates to:
+  /// **'开启朗读'**
+  String get companionVoiceOn;
+
+  /// No description provided for @companionVoiceSource.
+  ///
+  /// In zh, this message translates to:
+  /// **'声音来源'**
+  String get companionVoiceSource;
+
+  /// No description provided for @companionVoiceSystem.
+  ///
+  /// In zh, this message translates to:
+  /// **'手机自带'**
+  String get companionVoiceSystem;
+
+  /// No description provided for @companionVoiceSystemHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'系统的文字转语音，不联网也能用'**
+  String get companionVoiceSystemHint;
+
+  /// No description provided for @companionVoiceOpenai.
+  ///
+  /// In zh, this message translates to:
+  /// **'OpenAI 兼容接口'**
+  String get companionVoiceOpenai;
+
+  /// No description provided for @companionVoiceOpenaiHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'OpenAI、硅基流动，以及大多数自建的 GPT-SoVITS、CosyVoice、edge-tts 服务'**
+  String get companionVoiceOpenaiHint;
+
+  /// No description provided for @companionVoiceCustom.
+  ///
+  /// In zh, this message translates to:
+  /// **'自定义 HTTP'**
+  String get companionVoiceCustom;
+
+  /// No description provided for @companionVoiceCustomHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'别的接口：自己填请求和返回的格式'**
+  String get companionVoiceCustomHint;
+
+  /// No description provided for @companionVoiceApi.
+  ///
+  /// In zh, this message translates to:
+  /// **'接口'**
+  String get companionVoiceApi;
+
+  /// No description provided for @companionVoiceBase.
+  ///
+  /// In zh, this message translates to:
+  /// **'地址'**
+  String get companionVoiceBase;
+
+  /// No description provided for @companionVoiceBaseHelper.
+  ///
+  /// In zh, this message translates to:
+  /// **'填到 /v1 为止，App 会接上 /audio/speech'**
+  String get companionVoiceBaseHelper;
+
+  /// No description provided for @companionVoiceKeyHelper.
+  ///
+  /// In zh, this message translates to:
+  /// **'存在这台手机的安全存储里'**
+  String get companionVoiceKeyHelper;
+
+  /// No description provided for @companionVoiceModel.
+  ///
+  /// In zh, this message translates to:
+  /// **'模型'**
+  String get companionVoiceModel;
+
+  /// No description provided for @companionVoiceVoice.
+  ///
+  /// In zh, this message translates to:
+  /// **'音色'**
+  String get companionVoiceVoice;
+
+  /// No description provided for @companionVoiceVoiceHelper.
+  ///
+  /// In zh, this message translates to:
+  /// **'服务给的音色名，比如 alloy，或你自建服务里的角色名'**
+  String get companionVoiceVoiceHelper;
+
+  /// No description provided for @companionVoiceRequest.
+  ///
+  /// In zh, this message translates to:
+  /// **'请求'**
+  String get companionVoiceRequest;
+
+  /// No description provided for @companionVoiceUrl.
+  ///
+  /// In zh, this message translates to:
+  /// **'请求地址'**
+  String get companionVoiceUrl;
+
+  /// No description provided for @companionVoiceUrlHelper.
+  ///
+  /// In zh, this message translates to:
+  /// **'地址里也可以用 {text}'**
+  String get companionVoiceUrlHelper;
+
+  /// No description provided for @companionVoiceMethod.
+  ///
+  /// In zh, this message translates to:
+  /// **'方法'**
+  String get companionVoiceMethod;
+
+  /// No description provided for @companionVoiceHeaders.
+  ///
+  /// In zh, this message translates to:
+  /// **'请求头'**
+  String get companionVoiceHeaders;
+
+  /// No description provided for @companionVoiceHeadersHelper.
+  ///
+  /// In zh, this message translates to:
+  /// **'每行一个；会存进安全存储'**
+  String get companionVoiceHeadersHelper;
+
+  /// No description provided for @companionVoiceBody.
+  ///
+  /// In zh, this message translates to:
+  /// **'请求体'**
+  String get companionVoiceBody;
+
+  /// No description provided for @companionVoiceBodyHelper.
+  ///
+  /// In zh, this message translates to:
+  /// **'{text} 会换成朗读的内容'**
+  String get companionVoiceBodyHelper;
+
+  /// No description provided for @companionVoiceField.
+  ///
+  /// In zh, this message translates to:
+  /// **'音频字段'**
+  String get companionVoiceField;
+
+  /// No description provided for @companionVoiceFieldHelper.
+  ///
+  /// In zh, this message translates to:
+  /// **'返回 JSON 时，音频在哪个字段（base64 或链接），比如 data.audio；直接返回音频就留空'**
+  String get companionVoiceFieldHelper;
+
+  /// No description provided for @companionVoicePrivacy.
+  ///
+  /// In zh, this message translates to:
+  /// **'朗读的内容会发给你填的这个服务。'**
+  String get companionVoicePrivacy;
+
+  /// No description provided for @companionVoicePreview.
+  ///
+  /// In zh, this message translates to:
+  /// **'试听'**
+  String get companionVoicePreview;
+
+  /// No description provided for @companionVoicePreviewing.
+  ///
+  /// In zh, this message translates to:
+  /// **'正在请求…'**
+  String get companionVoicePreviewing;
+
+  /// No description provided for @companionVoicePreviewOk.
+  ///
+  /// In zh, this message translates to:
+  /// **'能用，听到了吗？'**
+  String get companionVoicePreviewOk;
+
+  /// No description provided for @companionVoicePreviewFailed.
+  ///
+  /// In zh, this message translates to:
+  /// **'没成功：{reason}'**
+  String companionVoicePreviewFailed(String reason);
+
+  /// No description provided for @companionVoiceNotSetUp.
+  ///
+  /// In zh, this message translates to:
+  /// **'先把上面的地址填好。'**
+  String get companionVoiceNotSetUp;
+
+  /// No description provided for @companionVoicePreset.
+  ///
+  /// In zh, this message translates to:
+  /// **'常用服务'**
+  String get companionVoicePreset;
+
+  /// No description provided for @companionVoicePresetHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'小米 MiMo、OpenAI、硅基流动、阿里云百炼：填个 Key 就能用'**
+  String get companionVoicePresetHint;
+
+  /// No description provided for @companionVoiceService.
+  ///
+  /// In zh, this message translates to:
+  /// **'服务'**
+  String get companionVoiceService;
+
+  /// No description provided for @companionVoiceKeyWhere.
+  ///
+  /// In zh, this message translates to:
+  /// **'在 {site} 申请；存在这台手机的安全存储里'**
+  String companionVoiceKeyWhere(String site);
+
+  /// No description provided for @companionVoiceVoiceCustomHelper.
+  ///
+  /// In zh, this message translates to:
+  /// **'点一个，或者直接填服务给的音色 ID'**
+  String get companionVoiceVoiceCustomHelper;
+
+  /// No description provided for @companionVoiceStyle.
+  ///
+  /// In zh, this message translates to:
+  /// **'说话风格'**
+  String get companionVoiceStyle;
+
+  /// No description provided for @companionVoiceStyleHelper.
+  ///
+  /// In zh, this message translates to:
+  /// **'描述朗读的语气，服务会照着读；留空用默认的温柔少女音'**
+  String get companionVoiceStyleHelper;
+
+  /// No description provided for @companionVoiceFemale.
+  ///
+  /// In zh, this message translates to:
+  /// **'女声'**
+  String get companionVoiceFemale;
+
+  /// No description provided for @companionVoiceMale.
+  ///
+  /// In zh, this message translates to:
+  /// **'男声'**
+  String get companionVoiceMale;
+
+  /// No description provided for @companionCloneMine.
+  ///
+  /// In zh, this message translates to:
+  /// **'克隆声音'**
+  String get companionCloneMine;
+
+  /// No description provided for @companionVoicePresetVoice.
+  ///
+  /// In zh, this message translates to:
+  /// **'预置音色'**
+  String get companionVoicePresetVoice;
+
+  /// No description provided for @companionCloneRecording.
+  ///
+  /// In zh, this message translates to:
+  /// **'录音'**
+  String get companionCloneRecording;
+
   /// The star prompt's first line. hours is the whole hours of use so far, rounded down; 0 is half an hour (the first ask comes after 30 minutes). The word joiner keeps the ~ on the line of the word before it.
   ///
   /// In zh, this message translates to:
-  /// **'{hours, plural, =0{本鱼已经在 DSH Go 里陪你半个小时啦⁠~} =1{本鱼已经在 DSH Go 里陪你一个小时啦⁠~} other{本鱼已经在 DSH Go 里陪你 {hours} 个小时啦⁠~}}'**
+  /// **'{hours, plural, =0{我已经在 DSH App 里陪你半个小时啦⁠~} =1{我已经在 DSH App 里陪你一个小时啦⁠~} other{我已经在 DSH App 里陪你 {hours} 个小时啦⁠~}}'**
   String starPromptTitle(int hours);
 
   /// No description provided for @starPromptBody.
   ///
   /// In zh, this message translates to:
-  /// **'这是一个免费开源的项目，如果它让你的移动端体验更好了一点，拜托点个 Star 支持一下，这对本鱼是很大的鼓励！'**
+  /// **'这是一个免费开源的项目，如果它让你的移动端体验更好了一点，拜托点个 Star 支持一下，这对我是很大的鼓励！'**
   String get starPromptBody;
 
   /// No description provided for @starPromptPlea.
@@ -38697,7 +34217,7 @@ abstract class L10n {
   /// The star prompt's second ask (2 hours of use, after 下次再说), in place of starPromptBody.
   ///
   /// In zh, this message translates to:
-  /// **'看来你挺喜欢这里嘛！点个 Star 只要几秒钟，却能让更多人发现 DSH Go，本鱼也会更有干劲！'**
+  /// **'看来你挺喜欢这里嘛！点个 Star 只要几秒钟，却能让更多人发现 DSH App，我也会更有干劲！'**
   String get starPromptBody2;
 
   /// No description provided for @starPromptPlea2.
@@ -38709,19 +34229,19 @@ abstract class L10n {
   /// The third ask (5 hours).
   ///
   /// In zh, this message translates to:
-  /// **'DSH Go 不收费、没有广告，全靠大家的 Star 让更多人看到。如果它帮到了你，就送本鱼一颗星星吧！'**
+  /// **'DSH App 不收费、没有广告，全靠大家的 Star 让更多人看到。如果它帮到了你，就送我一颗星星吧！'**
   String get starPromptBody3;
 
   /// No description provided for @starPromptPlea3.
   ///
   /// In zh, this message translates to:
-  /// **'本鱼眼巴巴地等着呢~'**
+  /// **'我眼巴巴地等着呢~'**
   String get starPromptPlea3;
 
   /// The fourth ask (10 hours).
   ///
   /// In zh, this message translates to:
-  /// **'这么久了，本鱼一直都在。如果 DSH Go 已经成了你每天都会打开的 App，点个 Star 就是给作者最好的回礼。'**
+  /// **'这么久了，我一直都在。如果 DSH App 已经成了你每天都会打开的 App，点个 Star 就是给作者最好的回礼。'**
   String get starPromptBody4;
 
   /// No description provided for @starPromptPlea4.
@@ -38733,7 +34253,7 @@ abstract class L10n {
   /// The fifth and last ask (20 hours): it says so.
   ///
   /// In zh, this message translates to:
-  /// **'这是本鱼最后一次问你啦。不管点不点，本鱼都会一直陪着你。要是愿意的话，点个 Star 让本鱼开心一下吧！'**
+  /// **'这是我最后一次问你啦。不管点不点，我都会一直陪着你。要是愿意的话，点个 Star 让我开心一下吧！'**
   String get starPromptBody5;
 
   /// No description provided for @starPromptPlea5.
@@ -38763,19 +34283,19 @@ abstract class L10n {
   /// No description provided for @starSettingsTitle.
   ///
   /// In zh, this message translates to:
-  /// **'给 DSH Go 点个 star'**
+  /// **'给 DSH App 点个 star'**
   String get starSettingsTitle;
 
   /// The one-month anniversary ask's title (shown once to everyone, the public beta's first month). The word joiner keeps the ~ with the word before it.
   ///
   /// In zh, this message translates to:
-  /// **'DSH Go 满月啦⁠~'**
+  /// **'DSH App 满月啦⁠~'**
   String get starMonthTitle;
 
   /// No description provided for @starMonthBody.
   ///
   /// In zh, this message translates to:
-  /// **'公测一个月，DSH Go 发了 20 多个版本、加了超多新功能，而且一直免费开源。Star 越多，就有越多人能发现它——满月这天，能不能点一颗支持一下？'**
+  /// **'公测一个月，DSH App 发了 20 多个版本、加了超多新功能，而且一直免费开源。Star 越多，就有越多人能发现它——满月这天，能不能点一颗支持一下？'**
   String get starMonthBody;
 
   /// No description provided for @starMonthPlea.
@@ -38835,7 +34355,7 @@ abstract class L10n {
   /// No description provided for @stateDiagnosticsSubject.
   ///
   /// In zh, this message translates to:
-  /// **'DSH Go 诊断包'**
+  /// **'DSH App 诊断包'**
   String get stateDiagnosticsSubject;
 
   /// No description provided for @stateStoragePermission.
@@ -41145,7 +36665,7 @@ abstract class L10n {
   /// No description provided for @systemActionsOffScreen.
   ///
   /// In zh, this message translates to:
-  /// **'已开启，回到 DSH Go 才能用'**
+  /// **'已开启，回到 DSH App 才能用'**
   String get systemActionsOffScreen;
 
   /// No description provided for @systemActionsConnecting.
@@ -41187,13 +36707,13 @@ abstract class L10n {
   /// No description provided for @systemActionsOnScreenTitle.
   ///
   /// In zh, this message translates to:
-  /// **'只在 DSH Go 在屏幕上时有效'**
+  /// **'只在 DSH App 在屏幕上时有效'**
   String get systemActionsOnScreenTitle;
 
   /// No description provided for @systemActionsOnScreenBody.
   ///
   /// In zh, this message translates to:
-  /// **'系统不让后台应用做这些。AI 打开别的应用后，要等你回到 DSH Go 才能接着做。'**
+  /// **'系统不让后台应用做这些。AI 打开别的应用后，要等你回到 DSH App 才能接着做。'**
   String get systemActionsOnScreenBody;
 
   /// No description provided for @systemActionsCanTitle.
@@ -41397,7 +36917,7 @@ abstract class L10n {
   /// No description provided for @systemActionsDisclosureWhenBody.
   ///
   /// In zh, this message translates to:
-  /// **'只在对话用到、DSH Go 在屏幕上时。默认每次先问你，选了完全权限的对话不问。'**
+  /// **'只在对话用到、DSH App 在屏幕上时。默认每次先问你，选了完全权限的对话不问。'**
   String get systemActionsDisclosureWhenBody;
 
   /// No description provided for @systemActionsDisclosureWhoTitle.
@@ -41445,7 +36965,7 @@ abstract class L10n {
   /// No description provided for @systemActionsHandoffNote.
   ///
   /// In zh, this message translates to:
-  /// **'做完回到 DSH Go 点继续。继续只表示你确认了，AI 看不到其他应用里发生了什么。'**
+  /// **'做完回到 DSH App 点继续。继续只表示你确认了，AI 看不到其他应用里发生了什么。'**
   String get systemActionsHandoffNote;
 
   /// No description provided for @systemActionsHandoffFailed.
@@ -41499,7 +37019,7 @@ abstract class L10n {
   /// No description provided for @systemActionsResultOffScreen.
   ///
   /// In zh, this message translates to:
-  /// **'DSH Go 不在屏幕上，没有执行。'**
+  /// **'DSH App 不在屏幕上，没有执行。'**
   String get systemActionsResultOffScreen;
 
   /// No description provided for @systemActionsResultUnavailable.
@@ -41709,7 +37229,7 @@ abstract class L10n {
   /// No description provided for @updateSettingsOpenFailedMessage.
   ///
   /// In zh, this message translates to:
-  /// **'到「设置 → 应用 → DSH Go」里允许「安装未知应用」，再回来安装。'**
+  /// **'到「设置 → 应用 → DSH App」里允许「安装未知应用」，再回来安装。'**
   String get updateSettingsOpenFailedMessage;
 
   /// No description provided for @updateInstallCancelled.
@@ -41745,7 +37265,7 @@ abstract class L10n {
   /// No description provided for @updateSignatureMismatchMessage.
   ///
   /// In zh, this message translates to:
-  /// **'手机上的 DSH Go 签名不同（多半是测试包），需要先卸载旧版再装新版。卸载会清空对话、Linux 环境和设置。'**
+  /// **'手机上的 DSH App 签名不同（多半是测试包），需要先卸载旧版再装新版。卸载会清空对话、Linux 环境和设置。'**
   String get updateSignatureMismatchMessage;
 
   /// No description provided for @updateWrongPackage.
@@ -41859,7 +37379,7 @@ abstract class L10n {
   /// No description provided for @updateInstallKeepsData.
   ///
   /// In zh, this message translates to:
-  /// **'安装时 DSH Go 会退出，对话和设置都会保留'**
+  /// **'安装时 DSH App 会退出，对话和设置都会保留'**
   String get updateInstallKeepsData;
 
   /// No description provided for @updateNoCompatiblePackage.
@@ -41925,7 +37445,7 @@ abstract class L10n {
   /// No description provided for @updateAllowInstall.
   ///
   /// In zh, this message translates to:
-  /// **'允许 DSH Go 安装应用'**
+  /// **'允许 DSH App 安装应用'**
   String get updateAllowInstall;
 
   /// No description provided for @updateAllowInstallMessage.
@@ -42057,13 +37577,13 @@ abstract class L10n {
   /// No description provided for @usageStatsSection.
   ///
   /// In zh, this message translates to:
-  /// **'改进 DSH Go'**
+  /// **'改进 DSH App'**
   String get usageStatsSection;
 
   /// No description provided for @usageStatsFooter.
   ///
   /// In zh, this message translates to:
-  /// **'这个开关只控制 dsh-go 自身的统计：各功能使用次数（含语音通话）、模型回复报告的 token 数、版本、手机品牌和型号、系统版本，不含对话、文件和账号；它不控制 Google ML Kit SDK 的统计。'**
+  /// **'这个开关只控制 DSH App 自身的统计：各功能使用次数（含语音通话）、模型回复报告的 token 数、版本、手机品牌和型号、系统版本，不含对话、文件和账号；它不控制 Google ML Kit SDK 的统计。'**
   String get usageStatsFooter;
 
   /// No description provided for @usageNoticeBody.
@@ -42075,7 +37595,7 @@ abstract class L10n {
   /// No description provided for @usageUpgradeNotice.
   ///
   /// In zh, this message translates to:
-  /// **'新增匿名使用统计，帮助改进 DSH Go。\n不含对话和个人信息'**
+  /// **'新增匿名使用统计，帮助改进 DSH App。\n不含对话和个人信息'**
   String get usageUpgradeNotice;
 
   /// No description provided for @usageV4Welcome.
@@ -43185,7 +38705,7 @@ abstract class L10n {
   /// No description provided for @viewTipShareIn.
   ///
   /// In zh, this message translates to:
-  /// **'在别的 App 里分享文字或图片给 DSH Go，会填进新对话'**
+  /// **'在别的 App 里分享文字或图片给 DSH App，会填进新对话'**
   String get viewTipShareIn;
 
   /// No description provided for @viewTipShareSelect.
@@ -43205,12 +38725,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'改动卡里长按某个文件，可以复制它的路径'**
   String get viewTipCopyPath;
-
-  /// No description provided for @viewTipCompanion.
-  ///
-  /// In zh, this message translates to:
-  /// **'「伙伴小屋」藏在切换主机的面板里'**
-  String get viewTipCompanion;
 
   /// No description provided for @viewTipAnswerInline.
   ///
@@ -43605,7 +39119,7 @@ abstract class L10n {
   /// No description provided for @viewContinueHeader.
   ///
   /// In zh, this message translates to:
-  /// **'> 分享的 DSH Go 对话 · {value}\n'**
+  /// **'> 分享的 DSH App 对话 · {value}\n'**
   String viewContinueHeader(String value);
 
   /// No description provided for @viewContinueUser.
@@ -43701,7 +39215,7 @@ abstract class L10n {
   /// No description provided for @viewShareLinkText.
   ///
   /// In zh, this message translates to:
-  /// **'「{first}」· DSH Go 对话\n{second}'**
+  /// **'「{first}」· DSH App 对话\n{second}'**
   String viewShareLinkText(String first, String second);
 
   /// No description provided for @viewShareEmpty.
@@ -43725,7 +39239,7 @@ abstract class L10n {
   /// No description provided for @viewShareFileHint.
   ///
   /// In zh, this message translates to:
-  /// **'在 DSH Go 里回放、接着聊'**
+  /// **'在 DSH App 里回放、接着聊'**
   String get viewShareFileHint;
 
   /// No description provided for @viewShareWebHint.
@@ -44049,7 +39563,7 @@ abstract class L10n {
   /// No description provided for @viewSharePhoneInstall.
   ///
   /// In zh, this message translates to:
-  /// **'手机上一键安装：{value}'**
+  /// **'项目主页：{value}'**
   String viewSharePhoneInstall(String value);
 
   /// No description provided for @viewShareImages.
@@ -45459,13 +40973,13 @@ abstract class L10n {
   /// No description provided for @workshopSubtitle.
   ///
   /// In zh, this message translates to:
-  /// **'大家做的主题、宠物和伙伴，挑喜欢的装上'**
+  /// **'大家做的主题和宠物，挑喜欢的装上'**
   String get workshopSubtitle;
 
   /// No description provided for @workshopEntrySubtitle.
   ///
   /// In zh, this message translates to:
-  /// **'找别人做的宠物和伙伴'**
+  /// **'找别人做的主题和宠物'**
   String get workshopEntrySubtitle;
 
   /// No description provided for @workshopTabBrowse.
@@ -45491,12 +41005,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'像素宠物'**
   String get workshopKindPet;
-
-  /// No description provided for @workshopKindCompanion.
-  ///
-  /// In zh, this message translates to:
-  /// **'伙伴'**
-  String get workshopKindCompanion;
 
   /// No description provided for @workshopSearchHint.
   ///
@@ -45531,7 +41039,7 @@ abstract class L10n {
   /// No description provided for @workshopEmptyMessage.
   ///
   /// In zh, this message translates to:
-  /// **'还没有人投稿。做了宠物或伙伴的话，可以第一个发上来。'**
+  /// **'还没有人投稿。做了宠物或主题的话，可以第一个发上来。'**
   String get workshopEmptyMessage;
 
   /// No description provided for @workshopNoMatchTitle.
@@ -45615,7 +41123,7 @@ abstract class L10n {
   /// No description provided for @workshopMinApp.
   ///
   /// In zh, this message translates to:
-  /// **'需要 DSH Go {version} 或更新的版本。'**
+  /// **'需要 DSH App {version} 或更新的版本。'**
   String workshopMinApp(String version);
 
   /// No description provided for @workshopInstalledVersion.
@@ -45677,12 +41185,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'装好了，到宠物页就能换上它。'**
   String get workshopInstallDonePet;
-
-  /// No description provided for @workshopInstallDoneCompanion.
-  ///
-  /// In zh, this message translates to:
-  /// **'装好了，到伙伴小屋就能见到她。'**
-  String get workshopInstallDoneCompanion;
 
   /// No description provided for @workshopInstallDoneRefreshIssue.
   ///
@@ -45789,7 +41291,7 @@ abstract class L10n {
   /// No description provided for @workshopErrorCompanionOff.
   ///
   /// In zh, this message translates to:
-  /// **'伙伴类作品暂时关闭了。'**
+  /// **'这类作品暂时关闭了。'**
   String get workshopErrorCompanionOff;
 
   /// No description provided for @workshopErrorUploadOff.
@@ -45825,13 +41327,13 @@ abstract class L10n {
   /// No description provided for @workshopErrorRuntimeMissing.
   ///
   /// In zh, this message translates to:
-  /// **'要先在伙伴小屋里请过一位角色，才能装别的伙伴。'**
+  /// **'这台手机还缺运行这类作品需要的组件，暂时装不了。'**
   String get workshopErrorRuntimeMissing;
 
   /// No description provided for @workshopErrorReadersBusy.
   ///
   /// In zh, this message translates to:
-  /// **'她正在用着，先离开伙伴小屋或关掉悬浮窗再试。'**
+  /// **'这个资源正在被使用，先关掉用到它的地方再试。'**
   String get workshopErrorReadersBusy;
 
   /// No description provided for @workshopErrorInstallRecord.
@@ -46077,7 +41579,7 @@ abstract class L10n {
   /// No description provided for @workshopInstalledEmptyMessage.
   ///
   /// In zh, this message translates to:
-  /// **'在「发现」里装上的宠物和伙伴会列在这里。'**
+  /// **'在「发现」里装上的宠物会列在这里。'**
   String get workshopInstalledEmptyMessage;
 
   /// No description provided for @workshopInstalledEmptyAction.
@@ -46133,12 +41635,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'工坊里现在找不到它'**
   String get workshopInstalledStatusNotListed;
-
-  /// No description provided for @workshopInstalledStatusCompanionOff.
-  ///
-  /// In zh, this message translates to:
-  /// **'伙伴类作品暂时关闭'**
-  String get workshopInstalledStatusCompanionOff;
 
   /// No description provided for @workshopInstalledStatusRewritten.
   ///
@@ -46377,7 +41873,7 @@ abstract class L10n {
   /// No description provided for @workshopMineEmptyMessage.
   ///
   /// In zh, this message translates to:
-  /// **'做了宠物或伙伴的话，可以发上来给大家用。'**
+  /// **'做了宠物或主题的话，可以发上来给大家用。'**
   String get workshopMineEmptyMessage;
 
   /// No description provided for @workshopMineEmptyFiltered.
@@ -46758,12 +42254,6 @@ abstract class L10n {
   /// **'选一个要投稿的'**
   String get workshopPublishChooseTitle;
 
-  /// No description provided for @workshopPublishCompanionCurrent.
-  ///
-  /// In zh, this message translates to:
-  /// **'现在的伙伴'**
-  String get workshopPublishCompanionCurrent;
-
   /// No description provided for @workshopPublishSourcesEmptyTitle.
   ///
   /// In zh, this message translates to:
@@ -46773,7 +42263,7 @@ abstract class L10n {
   /// No description provided for @workshopPublishSourcesEmptyMessage.
   ///
   /// In zh, this message translates to:
-  /// **'可以投稿本机的主题、像素宠物或伙伴，也可以直接选择 ZIP。'**
+  /// **'可以投稿本机的主题或像素宠物，也可以直接选择 ZIP。'**
   String get workshopPublishSourcesEmptyMessage;
 
   /// No description provided for @workshopPublishFromFile.
@@ -46785,7 +42275,7 @@ abstract class L10n {
   /// No description provided for @workshopPublishFromFileHint.
   ///
   /// In zh, this message translates to:
-  /// **'主题、宠物或伙伴的 ZIP，不用先导入'**
+  /// **'主题或宠物的 ZIP，不用先导入'**
   String get workshopPublishFromFileHint;
 
   /// No description provided for @workshopPublishTitleEnHelper.
@@ -46823,18 +42313,6 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'没能读出本机的像素宠物。'**
   String get workshopPublishPetsIssue;
-
-  /// No description provided for @workshopPublishCompanionIssue.
-  ///
-  /// In zh, this message translates to:
-  /// **'没能读出本机的伙伴。'**
-  String get workshopPublishCompanionIssue;
-
-  /// No description provided for @workshopPublishNoCompanion.
-  ///
-  /// In zh, this message translates to:
-  /// **'本机还没有伙伴，先到伙伴小屋请一位。'**
-  String get workshopPublishNoCompanion;
 
   /// No description provided for @workshopPublishSectionSource.
   ///
@@ -47325,7 +42803,7 @@ abstract class L10n {
   /// No description provided for @workshopPublishErrorPreviewConflict.
   ///
   /// In zh, this message translates to:
-  /// **'伙伴的包里已经有一个 preview.png，封面放不进去。移除封面可以照常投稿。'**
+  /// **'这个包里已经有一个 preview.png，封面放不进去。移除封面可以照常投稿。'**
   String get workshopPublishErrorPreviewConflict;
 
   /// No description provided for @workshopPublishErrorPreviewMissing.

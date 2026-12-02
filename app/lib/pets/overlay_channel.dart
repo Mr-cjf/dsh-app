@@ -55,7 +55,6 @@ class PetOverlayStatus {
     this.phoneTaskActive = false,
     this.taskPaused = false,
     this.errorCode,
-    this.companionFallback = false,
   });
 
   /// No native side: nothing to switch on.
@@ -76,7 +75,6 @@ class PetOverlayStatus {
     phoneTaskActive: m['phoneTaskActive'] == true,
     taskPaused: m['paused'] == true || m['needsStopConfirmation'] == true,
     errorCode: m['errorCode'] is String ? m['errorCode']! as String : null,
-    companionFallback: m['companionFallback'] == true,
   );
 
   final bool native;
@@ -103,11 +101,6 @@ class PetOverlayStatus {
   /// Not native: set by [PetOverlayController] when a trip to system
   /// settings came back without the permission (the row says 「未授权」).
   final bool refused;
-
-  /// Kept only until 「悬浮窗里显示」 stops offering the retired companion
-  /// renderer (`ui/pets/overlay_settings_tile.dart`): the window is a plain
-  /// pixel pet now, so nothing reports a fallback any more.
-  final bool companionFallback;
 
   // iOS: the pet in picture-in-picture, which keeps phone control alive in the background
   // (tooling/ios/pet-overlay-tests/README.md). Android sends none of these.
@@ -146,7 +139,6 @@ class PetOverlayStatus {
     phoneTaskActive: phoneTaskActive,
     taskPaused: taskPaused,
     errorCode: errorCode,
-    companionFallback: companionFallback,
   );
 
   /// On and able to show.
@@ -170,8 +162,7 @@ class PetOverlayStatus {
       other.pipActive == pipActive &&
       other.phoneTaskActive == phoneTaskActive &&
       other.taskPaused == taskPaused &&
-      other.errorCode == errorCode &&
-      other.companionFallback == companionFallback;
+      other.errorCode == errorCode;
 
   @override
   int get hashCode => Object.hash(
@@ -191,7 +182,6 @@ class PetOverlayStatus {
     phoneTaskActive,
     taskPaused,
     errorCode,
-    companionFallback,
   );
 
   @override
@@ -209,70 +199,11 @@ class PetOverlayChannel {
   final _settings = StreamController<void>.broadcast();
   bool _listening = false;
   Future<Object?> Function(MethodCall)? _actions;
-  Future<Object?> Function(MethodCall)? _companionActions;
   Future<String?> Function(String text)? voiceFallback;
 
   void setActionHandler(Future<Object?> Function(MethodCall)? handler) {
     _actions = handler;
     _listen();
-  }
-
-  void setCompanionActionHandler(Future<Object?> Function(MethodCall)? handler) {
-    _companionActions = handler;
-    _listen();
-  }
-
-  Future<void> companionMode({required bool enabled, required String name}) async {
-    try {
-      await channel.invokeMethod<void>('companionMode', {'enabled': enabled, 'name': name});
-    } on MissingPluginException {
-      /* No Android overlay. */
-    } on PlatformException {
-      /* Actual status still reports the failed overlay. */
-    }
-  }
-
-  Future<bool> presentCompanion({
-    required String id,
-    required String text,
-    String emotion = 'neutral',
-    bool speaking = false,
-    int? noticeEpoch,
-  }) async {
-    try {
-      return await channel.invokeMethod<bool>('companionLine', {
-            'id': id,
-            'text': text,
-            'emotion': emotion,
-            'speaking': speaking,
-            'noticeEpoch': ?noticeEpoch,
-          }) ??
-          false;
-    } on MissingPluginException {
-      return false;
-    } on PlatformException {
-      return false;
-    }
-  }
-
-  Future<void> companionSpeech({required String id, required int chars, required bool speaking}) async {
-    try {
-      await channel.invokeMethod<void>('companionSpeech', {'id': id, 'chars': chars, 'speaking': speaking});
-    } on MissingPluginException {
-      /* No displayed body. */
-    } on PlatformException {
-      /* A late voice event owns no replacement window. */
-    }
-  }
-
-  Future<void> clearCompanion() async {
-    try {
-      await channel.invokeMethod<void>('clearCompanion');
-    } on MissingPluginException {
-      /* No displayed companion body. */
-    } on PlatformException {
-      /* The next actual window evaluation rechecks it. */
-    }
   }
 
   /// Sends [state] to the overlay; nothing happens without the native side.
@@ -300,15 +231,6 @@ class PetOverlayChannel {
   }
 
   Future<PetOverlayStatus> status() => _call('status');
-
-  /// Acknowledgement is required: pack replacement must not proceed while a
-  /// native WebView might still read it. Unlike optional pixel pushes, this
-  /// call propagates an unavailable/failed native endpoint to its owner.
-  Future<PetOverlayStatus> configureCompanion({Uri? page, String? notice}) async {
-    final raw = await channel.invokeMethod<Object?>('configureCompanion', {'url': page?.toString(), 'notice': notice});
-    if (raw is! Map) throw PlatformException(code: 'companion_native_unavailable');
-    return PetOverlayStatus.fromMap(raw);
-  }
 
   /// Like [status], but checks the permission for real (adds and removes an
   /// invisible window): what to call when coming back from system settings.
@@ -363,15 +285,10 @@ class PetOverlayChannel {
     _listening = true;
     channel.setMethodCallHandler((call) async {
       switch (call.method) {
-        case 'companionAskTarget':
-          final target = await _companionActions?.call(call);
-          if (target is! Map) return target;
-          // Reuse the actual existing local speech capability check only.
-          // No ordinary Host ask/submit is called for companion text.
-          final legacy = await _actions?.call(const MethodCall('askTarget', {'fresh': false}));
-          return {...target, 'voice': legacy is Map ? legacy['voice'] : 'off'};
-        case 'companionAsk':
-          return _companionActions?.call(call);
+        // The retired companion renderer asked these; nothing answers them
+        // now, and they must not fall through to the pet's own actions.
+        case 'companionAskTarget' || 'companionAsk':
+          return null;
         case 'status':
           final args = call.arguments;
           if (args is Map) _statusEvents.add(PetOverlayStatus.fromMap(args));

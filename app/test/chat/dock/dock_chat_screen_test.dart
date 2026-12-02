@@ -12,7 +12,6 @@ import 'package:dsh_app/ui/chat/dock/dock_stack.dart';
 import 'package:dsh_app/ui/chat/dock/goal_bar.dart';
 import 'package:dsh_app/ui/chat/dock/todo_bar.dart';
 import 'package:dsh_app/ui/chat/widgets/activity_strip.dart';
-import 'package:dsh_app/ui/chat/widgets/whale_tail.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -70,7 +69,6 @@ Future<void> _framesWithoutSeam(WidgetTester tester, {int frames = 24}) async {
 void main() {
   setUpAll(() async {
     await loadTestFonts();
-    await WhaleSprites.load();
   });
 
   testWidgets('in the composer column: above the strip, same side edges', (tester) async {

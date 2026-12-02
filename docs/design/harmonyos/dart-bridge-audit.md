@@ -12,7 +12,7 @@ ArkTS handler。某个 ArkTS 类存在，不能抵消 Dart 入口先抛错的问
 python3 tooling/ohos/audit-dart-bridges.py \
   --source . --package-config app/.dart_tool/package_config.json \
   --require-group1 --report /tmp/dart-bridges.json
-python3 tooling/ohos/tests/audit-dart-bridges.test.py
+# tooling/ohos/tests/audit-dart-bridges.test.py（已移除）
 ```
 
 只读源码审查也可用 `--fork-roots roots.json`，JSON 是包名到本地源目录的映射。这个

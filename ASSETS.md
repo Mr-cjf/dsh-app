@@ -19,6 +19,8 @@
 
 这些鲸鱼形象是上游项目的非官方形象，和 DeepSeek 没有关系，也不代表 DeepSeek。
 
+上述鲸鱼尾巴图形已不再随本应用分发（`app/assets/whale/`、`app/lib/ui/chat/widgets/whale_tail.dart` 与生成脚本 `app/tool/make_whale_sprites.py` 已移除，应用内改用原创终端标识）；本节只保留上游素材的出处与权属记录。
+
 ## 上游官网
 
 上游项目的官网首页素材（`site/home/`，含品牌图形与功能展示图）由社区开发者 ClayGao233 / 采云师烧饼制作，网页本身的来源和使用条件见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。该站是上游项目的渠道，**不是本项目的官方渠道**；其中的品牌图形和吉祥物形象同样适用本页的条件。

@@ -11,7 +11,6 @@ import 'package:dsh_app/ui/chat/dock/dock_pill.dart';
 import 'package:dsh_app/ui/chat/dock/goal_bar.dart';
 import 'package:dsh_app/ui/chat/dock/todo_bar.dart';
 import 'package:dsh_app/ui/chat/widgets/activity_strip.dart';
-import 'package:dsh_app/ui/chat/widgets/whale_tail.dart';
 import 'package:dsh_app/ui/theme/app_icons.dart';
 import 'package:dsh_app/ui/theme/theme.dart';
 import 'package:dsh_client/dsh_client.dart';
@@ -34,7 +33,6 @@ Future<void> _pumpFull(WidgetTester tester, {double textScale = 1}) => DockHarne
 void main() {
   setUpAll(() async {
     await loadTestFonts();
-    await WhaleSprites.load();
   });
   setUp(() => runClock = () => dockNow);
   tearDown(() => runClock = DateTime.now);

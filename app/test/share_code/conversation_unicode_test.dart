@@ -77,7 +77,8 @@ void main() {
       final dir = await Directory.systemTemp.createTemp('conversation-unicode-');
       try {
         final file = File('${dir.path}/conversation.dshgo');
-        await file.writeAsString(export.file(share).text, flush: true);
+        final shareFile = await export.file(share);
+        await file.writeAsString(shareFile.text, flush: true);
         final text = await file.readAsString();
         final envelope = jsonDecode(text) as Map<String, Object?>;
         final body = decodeShareJson(envelope['code']! as String, large: true);

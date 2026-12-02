@@ -97,15 +97,16 @@ Future<WorkshopPublishSample> publishReadyEmoji() => _publishReady(WorkshopSampl
 Future<WorkshopPublishSample> publishReadyEnglish() => _publishReady(WorkshopSampleText.english);
 
 Future<void> _pendingUnsentSample(PublishHarness harness) async {
-  await _prepareSample(harness, source: const WorkshopPublishSource(
-    kind: 'companion', localId: 'companion', name: '月白伙伴'));
+  // The preflight rejection below must agree with the capabilities the access
+  // state sees, or the sample would describe a server that cannot exist.
+  harness.client.value = WorkshopCapabilities.fromJson(workshopCaps(uploads: false));
+  await _prepareSample(harness);
   // The production Client supplies this marker only before entering POST.
   // This sample injects that contract into the real notifier; it does not
   // itself execute the Client's transport or its separate regression tests.
   harness.client.creating = (_) async => throw const WorkshopException(
-    'workshop_companion_disabled', mutationNotSent: true);
+    'workshop_upload_disabled', mutationNotSent: true);
   await harness.controller.submit();
-  harness.client.value = WorkshopCapabilities.fromJson(workshopCaps(companion: false));
   await harness.container.read(workshopAccessProvider.notifier).refresh();
 }
 

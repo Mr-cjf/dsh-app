@@ -56,16 +56,18 @@ String shareChecksum(List<int> bytes) => _b64(sha256.convert(bytes).bytes.sublis
 Uint8List shareBodyBytes(SharePayload payload) => utf8.encode(jsonEncode(payload.toJson()));
 
 /// `<data>.<sum>` for [payload].
-String encodeShareCode(SharePayload payload) {
-  final body = shareBodyBytes(payload);
-  final deflated = ZLibEncoder(raw: true, level: 9).convert(body);
-  return '${_b64(deflated)}.${shareChecksum(body)}';
-}
+String encodeShareCode(SharePayload payload) => encodeShareBytes(shareBodyBytes(payload));
 
 /// `<data>.<sum>` for any JSON body (a conversation, see
 /// `conversation_share.dart`).
-String encodeShareJson(Map<String, Object?> json) {
-  final body = utf8.encode(jsonEncode(json));
+String encodeShareJson(Map<String, Object?> json) => encodeShareBytes(utf8.encode(jsonEncode(json)));
+
+/// `<data>.<sum>` for already-serialized JSON bytes, exactly as given.
+///
+/// The caller serializes (UTF-8, compact JSON) and checksums the same bytes, so
+/// nothing here can change key order or the checksum. The Rust core's
+/// `shareCodeEncode` is the native twin of this step.
+String encodeShareBytes(List<int> body) {
   final deflated = ZLibEncoder(raw: true, level: 9).convert(body);
   return '${_b64(deflated)}.${shareChecksum(body)}';
 }

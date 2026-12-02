@@ -28,7 +28,6 @@
 | 液态金属 | 欢迎页标题、「新版本」徽章 | `onboarding/welcome_page.dart`、`update/update_tiles.dart` |
 | 粘滴 `Liquid` | 灵动动效开启时，分段选择器的滑块（作者的标签栏参数） | `ui/common/segmented_pill.dart` |
 | 图片 `ImageGeneration` | 生图进行中的占位：主题色的像素马赛克，进度文字在上面 | `chat/media/media_card.dart` |
-| 扭曲波纹 | 切换到伙伴小屋时，新页面随一道主题色波纹推上来；色差从 0.78 调到 0.35 | `ui/modes/mode_switch.dart` |
 
 ## 没在真机上验证
 

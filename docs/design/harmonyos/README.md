@@ -1,5 +1,7 @@
 # 鸿蒙本机运行时总览
 
+> 历史设计文档：所描述的 runtime/ohos 与 HAP 原生产物已不在本仓库，路径仅作当时记录。
+
 ## 当前状态（2026-11-16）
 
 - **在真机上跑。** 2026-11-06 起，测试包旁加载在 HBN-AL00（HarmonyOS 7.0.0.111）上，本机引擎、远程主机、系统操作和 Linux 环境都在用；构建与安装步骤见 [`app/ohos/README.md`](../../../app/ohos/README.md)，第一次上机见 [first-device](first-device.md)。还没有上架应用市场（[distribution-builds](distribution-builds.md)）。
@@ -17,9 +19,9 @@
 | 本应用键盘几何诊断、自动故障分析 | `OhosKeyboardLog.ets`、`OhosFaultEvents.ets` | [keyboard-geometry](keyboard-geometry.md)、[diagnostics-channel](diagnostics-channel.md) |
 | Linux 环境（TinyEMU 客体，关闭后需重开 App） | `LinuxControl.ets`、`runtime/ohos/linux/` | [app-linux-control-930](app-linux-control-930.md) |
 
-- **仍然没有的。** 手机操控（换成系统操作，`ets/phone/`）、App 外的宠物和悬浮条、无障碍、通知里的审批、App 内更新。用户看到的差别写在 `docs/guide/harmony/`。
+- **仍然没有的。** 手机操控（换成系统操作，`ets/phone/`）、App 外的宠物和悬浮条、无障碍、通知里的审批、App 内更新。用户看到的差别没有单独文档记录；鸿蒙版目前没有独立用户指南（`guide_sync.py` 只生成 zh/en 两套）。
 - **引擎补丁。** `runtime/patches/series` 是唯一顺序，`pins.json` 的 `targetSets.android` 等于 main 的整条链，`targetSets.ohos` 是公共链加 `ohos-*` 覆盖补丁；Android 的运行时字节由门禁对照 main 保证不变。
-- **检查。** 严格 ArkTS 用 `tooling/ohos/check-arkts.sh`；全量门禁用 `tooling/ohos/run-gates.sh`（[GATES.zh.md](../../../tooling/ohos/GATES.zh.md)）。
+- **检查。** 严格 ArkTS 用 `tooling/ohos/check-arkts.sh`；原全量门禁脚本与 GATES.zh.md 已不在本仓库。
 
 下面第 1–6 节是 2026-11-02 的证据截面，保留原样作为历史：其中「还没有在设备上跑过」「UNCOMPILED_HMS」「`dsh/speech` 未实现」等说法以上面的当前状态为准。
 
@@ -53,7 +55,7 @@ flowchart TD
 
 ### 一次 Node、一个产品预加载入口
 
-通过全部启动前提后，宿主只消耗一次启动机会，在独立线程进入 runner。固定 Node 为 24.22.1，带 `--jitless`，只有 `runtime/ohos/preload.mjs` 一个产品 `--import`；`NODE_OPTIONS` 必须缺省或严格为空。home、workspace、cache、可信原生库目录与六个固定入口在消耗启动机会前检查。实际 Cordis profile 注册虚拟 subprocess/sandbox、lifecycle 和 capabilities，并将默认工作区与 workspaceRoots 传给真实消费者。[E02](evidence-20261102.md#e02)、[E07](evidence-20261102.md#e07)
+通过全部启动前提后，宿主只消耗一次启动机会，在独立线程进入 runner。固定 Node 为 24.22.1，带 `--jitless`，只有唯一一个产品 `--import` 预加载模块（原 `runtime/ohos/preload.mjs`，该文件已移除）；`NODE_OPTIONS` 必须缺省或严格为空。home、workspace、cache、可信原生库目录与六个固定入口在消耗启动机会前检查。实际 Cordis profile 注册虚拟 subprocess/sandbox、lifecycle 和 capabilities，并将默认工作区与 workspaceRoots 传给真实消费者。[E02](evidence-20261102.md#e02)、[E07](evidence-20261102.md#e07)
 
 `start()` 返回只表示接受请求，ready 要等实际监听地址与凭证；`stop()` 返回只表示停止请求，完成要等终态。有效启动后 consumed 不复位，不能在同一 App 进程中再建 Node。正常退出、`process.exit`、未捕获异常的返回路径有 Linux 真实嵌入验证；native fatal error、abort、内存破坏仍可能终止整个 App，没有进程隔离保证。重启走既有 `reopenApp` 与公开 Ability 重启接口，错误回传 Dart，不用 `exit` 冒充成功。[宿主契约](native-host.md)、[进程内退出](embedded-exit.md)、[运行时 v6](runtime-channel-v6.md)
 
@@ -61,7 +63,7 @@ flowchart TD
 
 runner 和 linked publication binding 已编入 `libnode.so`，生产包不再依赖 `libdsh_node_runner.so`。Ark 模块使用真正的 Ark `napi_*`；Node 及自编 addon 使用 `dsh_napi_*` / `dsh_node_api_*`。两侧不交换 N-API 对象、C++ 对象或回调。addon 自身导出的 `napi_register_module_v1` / `node_api_module_get_api_version_v1` 保留原名。[符号隔离](napi-isolation.md)
 
-目标 libnode/加载器使用主线固定 Clang 23 与静态 C++ 运行库；Ark 模块使用其 SDK C++ 运行库。实际 ELF 必须通过导出、强导入、NEEDED、NODELETE 和入口检查。离线审计说明待打包字节满足已检查的链接条件，不证明手机 loader、`RTLD_DEFAULT` 查找、真实系统库或启动时序成立。[目标构建说明](../../../runtime/ohos/node/BUILD.md)、[HAP 原生映射](hap-native-libraries.md)
+目标 libnode/加载器使用主线固定 Clang 23 与静态 C++ 运行库；Ark 模块使用其 SDK C++ 运行库。实际 ELF 必须通过导出、强导入、NEEDED、NODELETE 和入口检查。离线审计说明待打包字节满足已检查的链接条件，不证明手机 loader、`RTLD_DEFAULT` 查找、真实系统库或启动时序成立。[HAP 原生映射](hap-native-libraries.md)
 
 ## 2. 运行时、用户数据和原生库分别放在哪里
 

@@ -7,7 +7,7 @@
   "workshopMineConsentMessage": "工坊要用你的 GitHub 登录凭据核对身份，同意后才能看到自己的投稿。",
   "workshopMineConsentAction": "查看说明",
   "workshopMineEmptyTitle": "还没有投稿",
-  "workshopMineEmptyMessage": "做了宠物或伙伴的话，可以发上来给大家用。",
+  "workshopMineEmptyMessage": "做了宠物或主题的话，可以发上来给大家用。",
   "workshopMineEmptyFiltered": "没有这类投稿",
   "workshopMineLoadFailed": "没能读到投稿",
   "workshopMineStale": "没读到最新内容，下面是之前读到的。",

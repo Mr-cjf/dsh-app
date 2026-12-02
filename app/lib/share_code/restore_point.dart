@@ -94,7 +94,7 @@ class RestorePoint {
       final parent = fs.dir('$backup/skills');
       parent.createSync(recursive: true);
       final slot = fs.dir('$backup/skills/${skill.name}');
-      if (parent.listSync(followLinks: false).any((entry) => entry.path == slot.path)) {
+      if (parent.listSync(followLinks: false).any((entry) => GuestFs.pathKey(entry.path) == GuestFs.pathKey(slot.path))) {
         throw const FileSystemException('skill backup already exists');
       }
       slot.createSync();

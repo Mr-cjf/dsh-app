@@ -24,7 +24,7 @@
 // Stopping keeps the state it had; a stopped turn goes quietly back to idle.
 //
 // Scope: standing on the run strip the pet speaks for the conversation on
-// screen ([PetScope.focus], like the strip it replaces the whale tail of);
+// screen ([PetScope.focus], like the strip whose brand mark it replaces);
 // on the composer and in the overlay it speaks for everything
 // ([PetScope.global]). Tiers always count globally. Bubbles and the most
 // relevant conversation are global only.
@@ -291,7 +291,7 @@ class PetTimings {
     );
   }
 
-  /// Clawd on Desk's defaults (Deepy's theme.json), ms.
+  /// Clawd on Desk's theme.json defaults, ms.
   static const defaultMinDisplay = {
     'attention': 5200,
     'error': 4800,

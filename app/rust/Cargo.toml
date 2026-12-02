@@ -18,6 +18,21 @@ sha2 = "0.10"
 # pinned `getrandom 0.2` below.
 aes-gcm = { version = "=0.11.1", default-features = false, features = ["aes", "alloc"] }
 getrandom = "0.2"
+# The SSH transport boundary (`src/ssh/`, `src/api/ssh_api.rs`). Pinned exactly,
+# like aes-gcm: the client/host-key surface this app codes against moves between
+# minor releases. `compress` is zlib channel compression, `multichannel` is the
+# per-session channel table used for port forwarding.
+puressh = { version = "=0.2.9", default-features = false, features = ["client", "compress", "multichannel"] }
+# The Noise IK session core (`src/noise_ik.rs`, `src/api/noise_ik_api.rs`).
+# Pinned exactly, like the other crypto layers. `default-features = false` drops
+# the AES-GCM/Blake2 halves of snow's default resolver; the four `use-*`
+# features are the handshake suite this app runs (Curve25519 /
+# ChaCha20-Poly1305 / SHA-256) plus the OS entropy source. snow 0.10.1 pulls
+# `getrandom 0.4`, which coexists with the pinned `getrandom 0.2` above.
+snow = { version = "=0.10.1", default-features = false, features = ["std", "use-curve25519", "use-chacha20poly1305", "use-sha2", "use-getrandom"] }
+
+[dev-dependencies]
+serde_json = "1"
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

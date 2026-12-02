@@ -79,13 +79,13 @@ Widget _page(FakeComposer composer) => Scaffold(
 
 Future<void> _pump(WidgetTester tester, FakeBridge bridge, FakeComposer composer) async {
   usePhoneView(tester);
-  await warmSheets(tester, deepy, [deepy.animFor(PetStateName.idle)]);
+  await warmSheets(tester, dsh, [dsh.animFor(PetStateName.idle)]);
   await tester.pumpWidget(
     testApp(
       _page(composer),
       overrides: [
         ...nativeOverrides(bridge),
-        ...petOverrides(pack: deepy, clock: clock),
+        ...petOverrides(pack: dsh, clock: clock),
       ],
     ),
   );
@@ -102,18 +102,18 @@ Future<void> _settle(WidgetTester tester) async {
   }
 }
 
-double _footY(WidgetTester tester) => petCanvas(tester).top + deepy.baseline * petScaleOn(tester, deepy);
+double _footY(WidgetTester tester) => petCanvas(tester).top + dsh.baseline * petScaleOn(tester, dsh);
 
 /// The body's hit box on screen (what takes the pet's taps).
 Rect _body(WidgetTester tester) {
-  final s = petScaleOn(tester, deepy);
-  final box = deepy.hitBoxFor(deepy.animations['idle']!);
+  final s = petScaleOn(tester, dsh);
+  final box = dsh.hitBoxFor(dsh.animations['idle']!);
   final canvas = petCanvas(tester);
   return Rect.fromLTRB(
     canvas.left + box.left * s,
     canvas.top + box.top * s,
     canvas.left + box.right * s,
-    canvas.top + math.min(box.bottom, deepy.baseline) * s,
+    canvas.top + math.min(box.bottom, dsh.baseline) * s,
   );
 }
 

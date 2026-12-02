@@ -48,7 +48,7 @@ import 'stream_row.dart';
 ///
 /// 引擎开着「思考过程机器翻译」插件时,展开的全文上方多一颗「翻译」:
 /// 译文就地替换原文,随时「查看原文」切回去(官方 cot-translation 的行为)。
-/// DeepSeek 品牌蓝(与鲸尾同色)。
+/// DeepSeek 品牌蓝(与品牌标记同色)。
 const _brandBlue = Color(0xFF4D6BFE);
 
 class ThinkingPill extends StatefulWidget {

@@ -196,4 +196,4 @@ root/ADB入口先准备Looper再创建ActivityThread systemContext，之后进�
 
 复核报告中的PASS_SCOPED只覆盖其精确补丁hash与列明测试。上面的D1–D11、虚拟屏/输入/权限真机结果及本机页面接入均尚未完成。发布前按目标设备实际记录执行；没有设备结果时保留“未在真机核实”，不把文档矩阵勾成已通过。
 
-源码入口：`BackgroundControl.kt`、`PrivilegedPathPolicy.kt`、`PrivilegedActionGate.kt`、`PhonePlugin.kt`、`RootStarter.kt`、`RootStatus.kt`、`RootProcess.kt`、`PrivilegedCommands.kt`、`ShizukuStarter.kt`、`SecureSettingsGrant.kt`；Dart为`app/lib/phone/phone_channel.dart`与`app/lib/state/phone_state.dart`。既有手机操控总规则见`docs/research/phone-control.md`。
+源码入口：`BackgroundControl.kt`、`PrivilegedPathPolicy.kt`、`PrivilegedActionGate.kt`、`PhonePlugin.kt`、`RootStarter.kt`、`RootStatus.kt`、`RootProcess.kt`、`PrivilegedCommands.kt`、`ShizukuStarter.kt`、`SecureSettingsGrant.kt`；Dart为`app/lib/phone/phone_channel.dart`与`app/lib/state/phone_state.dart`。既有手机操控总规则见`docs/research/phone-control.md`（已移除）。

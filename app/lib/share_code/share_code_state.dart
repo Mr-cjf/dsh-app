@@ -11,6 +11,7 @@ import '../state/plugins_state.dart';
 import '../state/runtime_capabilities_state.dart';
 import 'guest_fs.dart';
 import 'profile_export.dart';
+import 'rust_share_codec.dart';
 import 'share_codec.dart';
 import 'share_import.dart';
 import 'share_link.dart';
@@ -19,8 +20,12 @@ import 'share_net.dart';
 
 /// The code a link points at: inline, or fetched from its Gist (and checked
 /// against the checksum the link carries).
-Future<SharePayload> resolveShareLink(ShareLink link, ShareNet net) async =>
-    decodeShareFile(await fetchShareLinkText(link, net));
+///
+/// The wire layer is [RustShareCodec] (the core on Android, the Dart codec
+/// elsewhere); the envelope and the payload model stay Dart's.
+Future<SharePayload> resolveShareLink(ShareLink link, ShareNet net) async => RustShareCodec.instance.decodePayload(
+  readShareEnvelope(await fetchShareLinkText(link, net)).code,
+);
 
 /// What a link points at, as `.dshgo` file text (or a bare code): the code
 /// inline, or the file in its Gist, checked against the checksum the link

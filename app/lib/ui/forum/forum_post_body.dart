@@ -408,8 +408,8 @@ class _ForumImageViewerState extends State<ForumImageViewer> {
 
 // ── Share codes ──────────────────────────────────────────────────────────────
 
-/// A dsh-go share link inside a post: what it is and a one-tap 「安装」.
-class ForumShareCard extends ConsumerWidget {
+/// A DSH App share link inside a post: what it is and a one-tap 「安装」.
+class ForumShareCard extends ConsumerStatefulWidget {
   const ForumShareCard({super.key, required this.link, this.label});
 
   final ShareLink link;
@@ -418,71 +418,98 @@ class ForumShareCard extends ConsumerWidget {
   static const glyphSize = 40.0;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ForumShareCard> createState() => _ForumShareCardState();
+}
+
+class _ForumShareCardState extends ConsumerState<ForumShareCard> {
+  /// Read once per link: on Android decoding a code crosses into the core, and
+  /// a rebuild must not repeat that.
+  late Future<ForumShareSummary> _summary = summarizeShareLink(widget.link, label: widget.label);
+
+  @override
+  void didUpdateWidget(ForumShareCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.link != oldWidget.link || widget.label != oldWidget.label) {
+      _summary = summarizeShareLink(widget.link, label: widget.label);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final colors = DshColors.of(context);
-    final summary = summarizeShareLink(link, label: label);
-    final tint = summary.kind == ShareKind.plugin ? 3 : 6;
-    final subtitle = [summary.kindLabel, ?summary.detail].join(' · ');
     Future<void> install() async {
       final messenger = ScaffoldMessenger.maybeOf(context);
-      final ok = await ref.read(forumShareInstallerProvider)(link);
+      final ok = await ref.read(forumShareInstallerProvider)(widget.link);
       if (!ok) messenger?.showSnackBar(SnackBar(content: Text(l10n.remoteForumErrShareCode)));
     }
 
-    return GlassSurface(
-      tier: GlassTier.card,
-      borderRadius: AppShape.radiusLg,
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            DecoratedBox(
-              decoration: ShapeDecoration(
-                color: colors.identity[tint],
-                shape: const RoundedSuperellipseBorder(borderRadius: AppShape.radiusSm),
-              ),
-              child: SizedBox.square(
-                dimension: glyphSize,
-                child: Icon(
-                  summary.kind == ShareKind.plugin ? AppIcons.plugin : AppIcons.configure,
-                  size: 22,
-                  color: colors.onIdentity[tint],
-                ),
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(summary.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmall),
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(color: colors.textTertiary),
+    return FutureBuilder<ForumShareSummary>(
+      future: _summary,
+      builder: (context, snapshot) {
+        // Until the code is read: what the link says, or the same fallback a
+        // code that does not decode gets.
+        final summary = snapshot.data ?? ForumShareSummary(
+          kind: widget.link.kind ?? ShareKind.plugin,
+          title: widget.label ?? appL10n.stateShareCode,
+        );
+        final tint = summary.kind == ShareKind.plugin ? 3 : 6;
+        final subtitle = [summary.kindLabel, ?summary.detail].join(' · ');
+        return GlassSurface(
+          tier: GlassTier.card,
+          borderRadius: AppShape.radiusLg,
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color: colors.identity[tint],
+                    shape: const RoundedSuperellipseBorder(borderRadius: AppShape.radiusSm),
                   ),
-                ],
-              ),
+                  child: SizedBox.square(
+                    dimension: ForumShareCard.glyphSize,
+                    child: Icon(
+                      summary.kind == ShareKind.plugin ? AppIcons.plugin : AppIcons.configure,
+                      size: 22,
+                      color: colors.onIdentity[tint],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(summary.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmall),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodySmall?.copyWith(color: colors.textTertiary),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                FilledButton.tonal(
+                  onPressed: install,
+                  style: FilledButton.styleFrom(
+                    minimumSize: const Size(0, 36),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    visualDensity: VisualDensity.compact,
+                    shape: const StadiumBorder(),
+                  ),
+                  child: Text(l10n.commonInstall),
+                ),
+              ],
             ),
-            const SizedBox(width: 12),
-            FilledButton.tonal(
-              onPressed: install,
-              style: FilledButton.styleFrom(
-                minimumSize: const Size(0, 36),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                visualDensity: VisualDensity.compact,
-                shape: const StadiumBorder(),
-              ),
-              child: Text(l10n.commonInstall),
-            ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

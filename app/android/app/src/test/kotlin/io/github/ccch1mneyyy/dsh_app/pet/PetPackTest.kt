@@ -10,17 +10,18 @@ import java.io.File
 import kotlin.random.Random
 
 class PetPackTest {
-    private fun anim(name: String, frames: Int, box: String = """{"x": 12, "y": 12, "w": 52, "h": 49}""", loop: Boolean = true, scale: Int = 1): String {
+    private fun anim(name: String, frames: Int, box: String = """{"x": 12, "y": 12, "w": 52, "h": 49}""", loop: Boolean = true, scale: Int = 2): String {
         val b = Regex("\"w\": (\\d+), \"h\": (\\d+)").find(box)!!.groupValues
         return """"$name": {"sheet": "$name.png", "frameW": ${b[1].toInt() * scale}, "frameH": ${b[2].toInt() * scale},
            "cols": 10, "box": $box, "loop": $loop, "ms": ${frames * 100},
            "frames": [${(0 until frames).joinToString { """{"i": $it, "ms": 100}""" }}]}"""
     }
 
+    /** A pack with the bundled dsh-pet's canvas and body, and synthetic animations: the format's edges without the sheets. */
     private val json = """
-        {"schema": 1, "id": "whale-girl", "name": "鲸娘", "pixelArt": true, "scale": 1,
-         "canvas": {"w": 69, "h": 66}, "anchor": {"x": 35.5, "baseline": 60},
-         "contentBox": {"x": 12, "y": 12, "w": 52, "h": 49},
+        {"schema": 1, "id": "dsh-pet", "name": "终端浮宠", "pixelArt": true, "scale": 2,
+         "canvas": {"w": 64, "h": 64}, "anchor": {"x": 32, "baseline": 56},
+         "contentBox": {"x": 12, "y": 0, "w": 42, "h": 60},
          "animations": {${listOf(
             anim("idle", 21), anim("idle-look", 13), anim("idle-spout", 11), anim("typing", 14),
             anim("music", 8), anim("building", 24, """{"x": 0, "y": 2, "w": 63, "h": 59}"""),
@@ -38,12 +39,12 @@ class PetPackTest {
 
     @Test fun parsesTheRuntimeFormat() {
         val p = PetPack.parse(json)
-        assertEquals("whale-girl", p.id)
-        assertEquals("鲸娘", p.name)
+        assertEquals("dsh-pet", p.id)
+        assertEquals("终端浮宠", p.name)
         assertTrue(p.pixelArt)
-        assertTrue(p.crisp)
-        assertEquals(1, p.scale)
-        assertEquals(PetBox(12f, 12f, 52f, 49f), p.contentBox)
+        assertFalse(p.crisp)
+        assertEquals(2, p.scale)
+        assertEquals(PetBox(12f, 0f, 42f, 60f), p.contentBox)
         assertEquals(2100L, p.animations.getValue("idle").totalMs)
         assertEquals(10, p.animations.getValue("idle").cols)
         assertEquals(3, p.animations.getValue("idle").rows)
@@ -158,7 +159,7 @@ class PetPackTest {
 
     @Test fun windowWithoutWideBoxCoversEveryStateButRoam() {
         val p = PetPack.parse(json)
-        // building reaches x 0 and y 2; swim (roam) would reach the canvas bottom but doesn't count.
+        // building reaches x 0 and y 2; swim (roam) runs past the canvas bottom but doesn't count.
         val w = p.windowBox()
         assertEquals(0f, w.x)
         assertEquals(2f, w.y)
@@ -168,7 +169,7 @@ class PetPackTest {
 
     @Test fun customSizeRoundsItsOwnHeight() {
         val p = PetPack.parse(json)
-        // 49 px body: 60 dp at 2.75 is round(3.37) = 3 whole px per art px, 15 dp is round(0.84) = 1.
+        // 60 px body: 60 dp at 2.75 is round(2.75) = 3 whole px per art px, 15 dp is round(0.69) = 1.
         assertEquals(3f, p.screenScale("custom:60.0", 2.75f))
         assertEquals(1f, p.screenScale("custom:15.0", 2.75f))
         assertEquals(p.screenScale(PetSize.LARGE, 2.75f), p.screenScale("large", 2.75f))
@@ -177,29 +178,20 @@ class PetPackTest {
     @Test fun screenScaleMatchesTheAppForEverySize() {
         val p = PetPack.parse(json)
         // The app's petDevicePixels (pet_sprite.dart, and pet_pixel_test.dart's ratio list): whole
-        // physical px per art px, 22/30/40 dp over a 49 px body, the three sizes at least one apart.
+        // physical px per art px, 22/30/40 dp over a 60 px body, the three sizes at least one apart.
         val expected = mapOf(
             2.0f to listOf(1, 2, 3),
             2.625f to listOf(1, 2, 3),
             2.75f to listOf(1, 2, 3),
             3.0f to listOf(1, 2, 3),
-            3.5f to listOf(2, 3, 4),
+            3.5f to listOf(1, 2, 3),
         )
         for ((density, ks) in expected) {
             assertEquals("at $density", ks.map { it.toFloat() }, PetSize.values().map { p.screenScale(it, density) })
         }
-        // A high-ratio pack is still pixel art: always whole.
-        val hiRes = PetPack.parse(
-            """{"schema": 1, "id": "deepy-whale", "pixelArt": true, "scale": 5, "canvas": {"w": 52, "h": 52},
-                "contentBox": {"x": 12, "y": 26, "w": 36, "h": 22},
-                "animations": {"idle": {"sheet": "idle.png", "frameW": 180, "frameH": 120, "cols": 21,
-                  "box": {"x": 12, "y": 26, "w": 36, "h": 24}, "frames": [{"i": 0, "ms": 50}]}}}""",
-        )
-        assertFalse(hiRes.crisp)
-        assertEquals(4f, hiRes.screenScale(PetSize.MEDIUM, 2.625f))
         // A smooth (non-pixel-art) pack draws at the target body height instead.
         val smooth = PetPack.parse(json.replace("\"pixelArt\": true", "\"pixelArt\": false"))
-        assertEquals(30 * 2.625f / 49, smooth.screenScale(PetSize.MEDIUM, 2.625f), 1e-4f)
+        assertEquals(30 * 2.625f / 60, smooth.screenScale(PetSize.MEDIUM, 2.625f), 1e-4f)
         assertEquals(22f, PetSize.SMALL.dp)
         assertEquals(30f, PetSize.MEDIUM.dp)
         assertEquals(40f, PetSize.LARGE.dp)
@@ -213,19 +205,12 @@ class PetPackTest {
     @Test fun screenScaleMatchesTheAppForTheShippedPacks() {
         val packs = shipped()
         val expected = mapOf(
-            "whale-girl" to mapOf(
+            "dsh-pet" to mapOf(
                 2.0f to listOf(1, 2, 3),
                 2.625f to listOf(1, 2, 3),
                 2.75f to listOf(1, 2, 3),
                 3.0f to listOf(1, 2, 3),
-                3.5f to listOf(2, 3, 4),
-            ),
-            "deepy-whale" to mapOf(
-                2.0f to listOf(2, 3, 4),
-                2.625f to listOf(3, 4, 5),
-                2.75f to listOf(3, 4, 5),
-                3.0f to listOf(3, 4, 5),
-                3.5f to listOf(4, 5, 6),
+                3.5f to listOf(1, 2, 3),
             ),
         )
         for ((id, byDensity) in expected) {
@@ -326,7 +311,7 @@ class PetPackTest {
 
     @Test fun usedAnimationsCountEveryReactionAlternative() {
         val p = PetPack.parse(
-            """{"schema": 1, "id": "mini", "scale": 1, "canvas": {"w": 69, "h": 66},
+            """{"schema": 1, "id": "mini", "scale": 2, "canvas": {"w": 64, "h": 64},
                 "animations": {${listOf(anim("idle", 1), anim("alt", 1), anim("alt2", 1)).joinToString(",")}},
                 "states": {"idle": ["idle"]},
                 "reactions": {"tapLeft": ["alt", "alt2"]}}""",
@@ -338,8 +323,8 @@ class PetPackTest {
         val bads = listOf(
             "[]",
             json.replace("\"schema\": 1", "\"schema\": 2"),
-            json.replace("\"scale\": 1,", ""),
-            json.replace("\"id\": \"whale-girl\",", ""),
+            json.replace("\"scale\": 2,", ""),
+            json.replace("\"id\": \"dsh-pet\",", ""),
             // A state naming a missing animation.
             json.replace("\"waking\": [\"waking\"]", "\"waking\": [\"yawn\"]"),
             json.replace("\"tapLeft\": \"poke-left\"", "\"tapLeft\": \"poke\""),
@@ -348,7 +333,7 @@ class PetPackTest {
             json.replace("\"anim\": \"swim\"", "\"anim\": \"fly\""),
             // A zero frame time, a cell size that isn't box × scale, a sheet outside the folder.
             json.replace("{\"i\": 0, \"ms\": 100}", "{\"i\": 0, \"ms\": 0}"),
-            json.replace("\"frameW\": 52,", "\"frameW\": 53,"),
+            json.replace("\"frameW\": 104,", "\"frameW\": 105,"),
             json.replace("\"sheet\": \"idle.png\"", "\"sheet\": \"../idle.png\""),
         )
         for (bad in bads) {

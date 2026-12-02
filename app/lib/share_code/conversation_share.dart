@@ -534,8 +534,29 @@ class DecodedConversation {
 }
 
 /// Reads a conversation's share code, with the pictures of its file.
-DecodedConversation decodeConversationCode(String code, {Map<Object?, Object?>? assets, String? fallbackTitle}) {
-  final json = decodeShareJson(code, large: true);
+DecodedConversation decodeConversationCode(String code, {Map<Object?, Object?>? assets, String? fallbackTitle}) =>
+    decodeConversationBody(
+      decodeShareBody(code, maxBytes: maxConversationBodyBytes, maxChars: maxConversationCodeChars),
+      code,
+      assets: assets,
+      fallbackTitle: fallbackTitle,
+    );
+
+/// Builds a [DecodedConversation] from an already-decoded conversation body
+/// and the share [code] it came from (the Rust core's output, or the bytes
+/// [decodeShareBody] just inflated).
+///
+/// Pure Dart: it runs the same check and parse as [decodeConversationCode] —
+/// [decodeShareBodyJson] measures [code] as it was, then [ConversationShare] and
+/// [readConversationAssets] validate the model and its pictures. The `.dshgo`
+/// file and hosted-link readers reuse this after decoding the bytes elsewhere.
+DecodedConversation decodeConversationBody(
+  Uint8List body,
+  String code, {
+  Map<Object?, Object?>? assets,
+  String? fallbackTitle,
+}) {
+  final json = decodeShareBodyJson(body, code);
   final share = ConversationShare.fromJson(json, fallbackTitle: fallbackTitle);
   return DecodedConversation(share, readConversationAssets(assets, share), code: code);
 }

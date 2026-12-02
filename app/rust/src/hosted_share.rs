@@ -1,5 +1,5 @@
-//! Hosted-share sealed blob format (`dsh-app/docs/design/share-links.md`), a
-//! pure Rust port of `dsh-app/app/lib/share_hosted/hosted_crypto.dart`.
+//! Hosted-share sealed blob format (`docs/design/share-links.md`), a pure Rust
+//! port of `app/lib/share_hosted/hosted_crypto.dart`.
 //!
 //! ```text
 //! blob = "DSG1" ‖ IV (12 bytes) ‖ AES-256-GCM(gzip(file), no AAD) ‖ tag (16 bytes)
@@ -14,18 +14,28 @@
 //! authentication failure as `'key'`, while this module separates a
 //! wrong-length key ([`HostedFormatError::Key`]) from a tag mismatch
 //! ([`HostedFormatError::Auth`]). The app maps both to the same user-facing
-//! "broken link" error, so the distinction is for diagnostics only.
+//! "broken link" error, so the distinction is for diagnostics only; the FFI
+//! layer (`src/api/hosted_share_api.rs`) folds the first into `Format` and the
+//! second into `Authentication`.
 //!
 //! This module is format-only. It does not own storage, transport, FFI or
 //! application policy; callers pass bytes in and get bytes out.
 //!
+//! # Entropy never panics
+//!
+//! Drawing a fresh key or IV reports [`HostedSealError::Entropy`] when the OS
+//! CSPRNG fails. Nothing here calls `expect` on `getrandom`, so an unavailable
+//! entropy source becomes an ordinary failure instead of aborting the process.
+//!
 //! # Registration status (deliberately not wired yet)
 //!
-//! This file is added standalone and is **not** declared in `src/lib.rs` yet,
-//! so nothing here is compiled and the crate keeps building exactly as before.
-//! The suite at the bottom (`mod tests`) becomes live the moment the module is
-//! declared, together with the `serde_json` dev-dependency its fixture parsing
-//! needs.
+//! Neither this module nor `src/api/hosted_share_api.rs` is declared in
+//! `src/lib.rs` / `src/api/mod.rs` yet, so nothing here is compiled and the
+//! crate keeps building exactly as before. The assembly wave must add
+//! `mod hosted_share;`, `pub mod hosted_share_api;` and the `serde_json`
+//! dev-dependency the fixture parsing below needs. No production dependency is
+//! added: `aes-gcm =0.11.1`, `flate2`, `base64` and `getrandom 0.2` are already
+//! in `Cargo.toml`.
 
 #![forbid(unsafe_code)]
 
@@ -88,21 +98,80 @@ impl fmt::Display for HostedFormatError {
 
 impl std::error::Error for HostedFormatError {}
 
+/// Why sealing could not produce a blob. The only cause is an unavailable OS
+/// entropy source: compression and encryption of in-memory bytes cannot fail.
+///
+/// Deliberately fieldless and neutral: it carries no OS error text, so the FFI
+/// layer can report "runtime failure" without leaking anything.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum HostedSealError {
+    /// The OS CSPRNG failed while drawing a key or IV.
+    Entropy,
+}
+
+impl fmt::Display for HostedSealError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            HostedSealError::Entropy => f.write_str("hosted seal: entropy unavailable"),
+        }
+    }
+}
+
+impl std::error::Error for HostedSealError {}
+
+/// Set by tests to make [`fill_os_random`] fail without touching the OS.
+///
+/// Thread-local on purpose: `cargo test` runs tests in parallel threads, and a
+/// process-wide flag would make every other test's key/IV draw fail while the
+/// injection test holds it.
+#[cfg(test)]
+std::thread_local! {
+    static FORCE_ENTROPY_FAILURE: std::cell::Cell<bool> = std::cell::Cell::new(false);
+}
+
+/// Make entropy draws on this thread fail (tests only), so the FFI suite can pin
+/// the [`HostedSealError::Entropy`] → `Runtime` mapping without an OS fault.
+#[cfg(test)]
+pub(crate) fn set_entropy_failure(failure: bool) {
+    FORCE_ENTROPY_FAILURE.with(|flag| flag.set(failure));
+}
+
+/// Fill `buf` from the OS CSPRNG, reporting failure instead of panicking.
+fn fill_os_random(buf: &mut [u8]) -> Result<(), HostedSealError> {
+    #[cfg(test)]
+    if FORCE_ENTROPY_FAILURE.with(|flag| flag.get()) {
+        return Err(HostedSealError::Entropy);
+    }
+    getrandom::getrandom(buf).map_err(|_| HostedSealError::Entropy)
+}
+
 /// A fresh 32-byte key from the OS RNG.
-pub fn new_key() -> [u8; KEY_LEN] {
+///
+/// The FFI entry points take the key as bytes (Dart still owns key creation and
+/// the link's `#k=` text), so this helper has no production caller in the Rust
+/// crate today; it stays as the documented single way to draw one and is used by
+/// the suite.
+#[allow(dead_code)]
+pub fn new_key() -> Result<[u8; KEY_LEN], HostedSealError> {
     let mut key = [0u8; KEY_LEN];
-    getrandom::getrandom(&mut key).expect("OS RNG unavailable");
-    key
+    fill_os_random(&mut key)?;
+    Ok(key)
 }
 
 /// A fresh 12-byte IV from the OS RNG.
-pub fn new_iv() -> [u8; IV_LEN] {
+pub fn new_iv() -> Result<[u8; IV_LEN], HostedSealError> {
     let mut iv = [0u8; IV_LEN];
-    getrandom::getrandom(&mut iv).expect("OS RNG unavailable");
-    iv
+    fill_os_random(&mut iv)?;
+    Ok(iv)
 }
 
 /// base64url without padding, as a link's `#k=` carries it.
+///
+/// The link text stays in Dart (`encodeHostedKey` / `decodeHostedKey`), which
+/// also owns the canonical trailing-bits check; these two helpers exist so the
+/// key's text form has one authoritative definition and the fixture keys are
+/// verified against it.
+#[allow(dead_code)]
 pub fn encode_key(key: &[u8]) -> String {
     use base64::engine::general_purpose::URL_SAFE_NO_PAD;
     use base64::Engine;
@@ -111,6 +180,7 @@ pub fn encode_key(key: &[u8]) -> String {
 
 /// The key from a link's `#k=`; `None` unless the text is 43 base64url
 /// characters decoding to exactly 32 bytes.
+#[allow(dead_code)]
 pub fn decode_key(text: &str) -> Option<[u8; KEY_LEN]> {
     use base64::engine::general_purpose::URL_SAFE_NO_PAD;
     use base64::Engine;
@@ -143,8 +213,9 @@ fn nonce_from_iv(iv: &[u8; IV_LEN]) -> &Nonce12 {
     iv.into()
 }
 
-/// AES-256-GCM of `plain` under `key`/`iv`, framed as a blob. The layer below
-/// [`seal`], for test vectors and for callers that compress themselves.
+/// AES-256-GCM of `plain` under `key`/`iv`, framed as a blob: the format's
+/// definition. [`seal_with_iv`] builds on it, and the suite pins WebCrypto's
+/// bytes against it.
 ///
 /// Key and IV lengths are fixed by their array types, so — unlike the Dart
 /// `sealHostedRaw`, which throws `ArgumentError` — there is nothing to check
@@ -184,9 +255,9 @@ pub fn open_raw(blob: &[u8], key: &[u8]) -> Result<Vec<u8>, HostedFormatError> {
 }
 
 /// gzip, then encrypt with a fresh random IV: what goes to the share host.
-pub fn seal(file: &[u8], key: &[u8; KEY_LEN]) -> Vec<u8> {
-    let iv = new_iv();
-    seal_with_iv(file, key, &iv)
+pub fn seal(file: &[u8], key: &[u8; KEY_LEN]) -> Result<Vec<u8>, HostedSealError> {
+    let iv = new_iv()?;
+    Ok(seal_with_iv(file, key, &iv))
 }
 
 /// [`seal`] with the IV supplied. Only tests pin it; a repeated IV under the
@@ -231,11 +302,8 @@ pub fn open(blob: &[u8], key: &[u8]) -> Result<Vec<u8>, HostedFormatError> {
     Ok(out)
 }
 
-// The suite below is the prototype's vectors file, merged into this module so
-// the file stays self-contained until `mod hosted_share;` is declared.
-//
-// Vectors and behaviour tests for the DSG1 seal format, mirroring
-// `dsh-app/app/test/share_hosted/hosted_crypto_test.dart`.
+// The suite below covers the DSG1 seal format, mirroring
+// `app/test/share_hosted/hosted_crypto_test.dart`.
 //
 // The fixtures (`webcrypto_vectors.json`) are produced by node's
 // `crypto.subtle` (`fixtures/make_vectors.mjs` in the Flutter repo) and are the
@@ -244,11 +312,18 @@ pub fn open(blob: &[u8], key: &[u8]) -> Result<Vec<u8>, HostedFormatError> {
 #[cfg(test)]
 mod tests {
     use super::{
-        decode_key, encode_key, new_iv, new_key, open, open_raw, seal, seal_with_iv, seal_raw,
-        HostedFormatError, IV_LEN, KEY_LEN, MAGIC, MAX_PLAIN_BYTES, TAG_LEN,
+        decode_key, encode_key, new_iv, new_key, open, open_raw, seal, seal_raw, seal_with_iv,
+        HostedFormatError, HostedSealError, FORCE_ENTROPY_FAILURE, IV_LEN, KEY_LEN, MAGIC,
+        MAX_PLAIN_BYTES, TAG_LEN,
     };
 
     const VECTORS: &str = include_str!("../../test/share_hosted/fixtures/webcrypto_vectors.json");
+
+    /// The real OS RNG, for tests that only need some key. The failure path has
+    /// its own test below and never reaches this helper.
+    fn fresh_key() -> [u8; KEY_LEN] {
+        new_key().expect("os rng")
+    }
 
     fn b64_std(text: &str) -> Vec<u8> {
         use base64::engine::general_purpose::STANDARD;
@@ -295,10 +370,10 @@ mod tests {
 
     #[test]
     fn round_trip_with_a_fresh_iv_each_time() {
-        let key = new_key();
+        let key = fresh_key();
         let file = r#"{"dshgo":2,"kind":"conversation","name":"测试"}"#.as_bytes();
-        let a = seal(file, &key);
-        let b = seal(file, &key);
+        let a = seal(file, &key).expect("seal");
+        let b = seal(file, &key).expect("seal");
         assert_eq!(&a[..MAGIC.len()], &MAGIC[..]);
         assert_ne!(&a[4..16], &b[4..16], "IV must not repeat");
         assert_eq!(open(&a, &key).unwrap(), file);
@@ -307,20 +382,20 @@ mod tests {
 
     #[test]
     fn pinned_iv_is_deterministic() {
-        let key = new_key();
+        let key = fresh_key();
         let iv = [7u8; IV_LEN];
         let a = seal_with_iv(b"same", &key, &iv);
         let b = seal_with_iv(b"same", &key, &iv);
         assert_eq!(a, b, "a pinned IV must be deterministic");
-        assert_ne!(new_iv(), new_iv());
+        assert_ne!(new_iv().expect("iv"), new_iv().expect("iv"));
     }
 
     #[test]
     fn refuses_wrong_key_tampering_and_foreign_bytes() {
-        let key = new_key();
-        let blob = seal(b"secret", &key);
+        let key = fresh_key();
+        let blob = seal(b"secret", &key).expect("seal");
 
-        assert_eq!(open(&blob, &new_key()), Err(HostedFormatError::Auth));
+        assert_eq!(open(&blob, &fresh_key()), Err(HostedFormatError::Auth));
 
         let mut tampered = blob.clone();
         tampered[20] ^= 1;
@@ -341,10 +416,10 @@ mod tests {
 
     #[test]
     fn empty_file_round_trips_and_the_bare_minimum_frame_fails_auth() {
-        let key = new_key();
+        let key = fresh_key();
         // A gzip member for empty input is ~20 bytes, so an "empty" blob sits just
         // above the absolute minimum frame; check both ends of the length check.
-        let blob = seal(b"", &key);
+        let blob = seal(b"", &key).expect("seal");
         assert!(blob.len() > 4 + IV_LEN + TAG_LEN);
         assert!(open(&blob, &key).expect("empty file opens").is_empty());
 
@@ -358,7 +433,7 @@ mod tests {
 
     #[test]
     fn a_frame_one_byte_under_the_minimum_is_short() {
-        let key = new_key();
+        let key = fresh_key();
         let short = vec![0u8; 4 + IV_LEN + TAG_LEN - 1];
         assert_eq!(open(&short, &key), Err(HostedFormatError::Short));
         // Even a correctly-magic short frame is rejected on length first, matching
@@ -370,7 +445,7 @@ mod tests {
 
     #[test]
     fn a_gzip_bomb_stops_at_the_cap() {
-        let key = new_key();
+        let key = fresh_key();
         let iv = [0u8; IV_LEN];
         // 65 MiB of zeros gzips to a few tens of KiB.
         let bomb = {
@@ -394,7 +469,7 @@ mod tests {
 
     #[test]
     fn exactly_at_the_cap_is_allowed() {
-        let key = new_key();
+        let key = fresh_key();
         let bomblike = {
             use flate2::write::GzEncoder;
             use flate2::Compression;
@@ -416,14 +491,27 @@ mod tests {
 
     #[test]
     fn non_gzip_payload_is_reported_as_gzip() {
-        let key = new_key();
+        let key = fresh_key();
         let blob = seal_raw(b"definitely not gzip", &key, &[2u8; IV_LEN]);
         assert_eq!(open(&blob, &key), Err(HostedFormatError::Gzip));
     }
 
+    // Authentication runs before inflation. This frame's payload is not gzip and
+    // its tag was altered: it must report `Auth`, not `Gzip`. If the inflater ran
+    // first, this frame would report the payload problem instead, and an attacker
+    // could probe unauthenticated bytes.
+    #[test]
+    fn authentication_is_checked_before_decompression() {
+        let key = [0x2au8; KEY_LEN];
+        let mut blob = seal_raw(b"definitely not gzip", &key, &[3u8; IV_LEN]);
+        let last = blob.len() - 1;
+        blob[last] ^= 1;
+        assert_eq!(open(&blob, &key), Err(HostedFormatError::Auth));
+    }
+
     #[test]
     fn keys_are_32_bytes_as_43_base64url_characters() {
-        let key = new_key();
+        let key = fresh_key();
         let text = encode_key(&key);
         assert_eq!(text.len(), 43);
         assert!(text.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_'));
@@ -470,10 +558,7 @@ mod tests {
         let mut packed = gzip_member(b"first ");
         packed.extend_from_slice(&gzip_member(b"second"));
         let blob = seal_raw(&packed, &key, &iv);
-        assert_eq!(
-            open(&blob, &key).expect("all members decode"),
-            &b"first second"[..]
-        );
+        assert_eq!(open(&blob, &key).expect("all members decode"), &b"first second"[..]);
     }
 
     // Trailing bytes that are not a gzip member are rejected: the Dart side also
@@ -513,11 +598,7 @@ mod tests {
             .iter()
             .position(|&b| b == last)
             .expect("url-safe character");
-        assert_eq!(
-            index & 0b11,
-            0,
-            "a 32-byte key ends in two zero padding bits"
-        );
+        assert_eq!(index & 0b11, 0, "a 32-byte key ends in two zero padding bits");
 
         let mut mutated = text.into_bytes();
         *mutated.last_mut().expect("non-empty") = ALPHABET[index | 1];
@@ -527,5 +608,36 @@ mod tests {
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_'));
         assert_eq!(decode_key(&mutated), None, "non-zero padding bits");
+    }
+
+    // An unavailable entropy source is an ordinary failure, not a panic. The
+    // injection is thread-local, so it cannot disturb the parallel tests that
+    // draw real keys. Sealing a file whose key the caller already holds must fail
+    // the same way, because a fresh IV is still required.
+    #[test]
+    fn entropy_failure_is_reported_not_panicked() {
+        let key = fresh_key();
+        FORCE_ENTROPY_FAILURE.with(|flag| flag.set(true));
+
+        let key_result = new_key();
+        let iv_result = new_iv();
+        let seal_result = seal(b"payload", &key);
+
+        FORCE_ENTROPY_FAILURE.with(|flag| flag.set(false));
+
+        assert_eq!(key_result, Err(HostedSealError::Entropy));
+        assert_eq!(iv_result, Err(HostedSealError::Entropy));
+        assert_eq!(seal_result, Err(HostedSealError::Entropy));
+        assert!(!HostedSealError::Entropy.to_string().is_empty());
+    }
+
+    // After the injection is cleared, drawing entropy works again: the flag is
+    // not a one-way trip that would leave the module broken for the process.
+    #[test]
+    fn entropy_recovers_after_the_injection_is_cleared() {
+        FORCE_ENTROPY_FAILURE.with(|flag| flag.set(true));
+        assert_eq!(new_iv(), Err(HostedSealError::Entropy));
+        FORCE_ENTROPY_FAILURE.with(|flag| flag.set(false));
+        assert!(new_iv().is_ok());
     }
 }

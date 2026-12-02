@@ -1,4 +1,4 @@
-// Picks the pet (Deepy 小鲸鱼, 鲸娘, the ones you brought, 不显示) with live
+// Picks the pet (终端浮宠, the ones you brought, 不显示) with live
 // previews, for 宠物设置 and the pet's long-press menu. Same grid as the other
 // pickers on the 主题 page (PickerGrid: 16 in, 12 apart, label 8 under), three
 // to a row. 宠物设置 adds 导入 (a pack zip, pet_library.dart); a brought pet
@@ -67,10 +67,10 @@ String petImportProblemText(L10n l10n, PetImportException error) => switch (erro
 ///
 /// ```
 /// ╭────────╮  ╭────────╮  ╭────────╮
-/// │  🐋    │  │  👧    │  │        │   the pet standing on a little capsule
+/// │  🖥    │  │  📦    │  │        │   the pet standing on a little capsule
 /// │ ▔▔▔▔▔▔ │  │ ▔▔▔▔▔▔ │  │ ▔▔▔▔▔▔ │
 /// ╰────────╯  ╰────────╯  ╰────────╯
-///  Deepy 小鲸鱼   鲸娘       不显示
+///  终端浮宠       导入       不显示
 /// ```
 class PetPicker extends ConsumerStatefulWidget {
   const PetPicker({super.key, this.padding = const EdgeInsets.all(16), this.onPicked, this.importable = false});

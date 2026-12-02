@@ -107,7 +107,7 @@ void main() {
     // The same pet again: the same id.
     expect(userPetIdFor('小猫'), userPetIdFor('小猫'));
     expect(isUserPet('user-cat'), isTrue);
-    expect(isUserPet('deepy-whale'), isFalse);
+    expect(isUserPet('dsh-pet'), isFalse);
   });
 
   test("a PNG's size from its header", () {
@@ -186,7 +186,7 @@ void main() {
       contains('frames of idle'),
       reason: 'the app drops a frame without ms; the overlay refuses the pack',
     );
-    // Deepy's 5× cells, as the shipped pack has them.
+    // A 5× pack with 52×52 art: the overlay accepts what the app draws.
     expect(
       overlayPackProblem({
         ...withIdle({
@@ -256,7 +256,7 @@ void main() {
     await library.remove('user-cat');
     expect((await library.list()).map((p) => p.id), ['user-dog']);
     // Never a built-in one.
-    await library.remove('deepy-whale');
+    await library.remove('dsh-pet');
     expect(leftovers(), isEmpty);
   });
 

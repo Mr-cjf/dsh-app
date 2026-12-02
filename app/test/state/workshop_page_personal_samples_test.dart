@@ -33,9 +33,8 @@ void _report(WorkshopReportSample sample) {
   final state = sample.report;
   expect(state.session, same(sample.access.session));
   expect(state.busy, state.phase == WorkshopReportPhase.sending);
-  // Reporting remains available when both upload feature switches are off.
+  // Reporting remains available when the upload feature switch is off.
   expect(sample.access.uploadsEnabled, isFalse);
-  expect(sample.access.companionEnabled, isFalse);
   expect(sample.access.canAuthenticate, isTrue);
   if (state.attempt != null) {
     expect(state.attempt!.kind, sample.entry.metadata.kind);
@@ -149,7 +148,7 @@ void main() {
     _sample(name, factory, (sample) {
       _submissions(sample);
       final state = sample.submissions;
-      expect(sample.access.uploadsEnabled, isFalse); expect(sample.access.companionEnabled, isFalse);
+      expect(sample.access.uploadsEnabled, isFalse);
       expect(state.withdrawal.phase, phase);
       expect(state.busy, phase == WorkshopWithdrawalPhase.sending);
       expect(state.withdrawal.reconciled, name == 'submissionsWithdrawalReconciled');

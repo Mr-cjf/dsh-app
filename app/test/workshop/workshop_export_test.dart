@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dsh_app/companion/companion_pack.dart';
 import 'package:dsh_app/pets/pet_library.dart';
 import 'package:dsh_app/workshop/workshop_export.dart';
 import 'package:dsh_app/workshop/workshop_models.dart';
@@ -172,21 +171,23 @@ void main() {
     expect(Link(link.path).existsSync(), isTrue);
   });
 
-  test('real pet and companion exports share the same final destination gate', () async {
-    final pets = PetLibrary(() async => Directory('${temp.path}/pets'));
-    await pets.install(workshopZip(temp, {'pack.json': utf8.encode(jsonEncode(workshopPet())), 'idle.png': workshopPng()}));
-    final companion = CompanionPackStore(Directory('${temp.path}/companion'), expectedRuntime: workshopRuntimeDigest());
-    await companion.install(workshopZip(temp, {...workshopRuntime(), ...workshopCharacter()}).path);
+  test('two independent pet exporters share the same final destination gate', () async {
+    final first = PetLibrary(() async => Directory('${temp.path}/pets-a'));
+    final second = PetLibrary(() async => Directory('${temp.path}/pets-b'));
+    await first.install(workshopZip(temp, {'pack.json': utf8.encode(jsonEncode(workshopPet(id: 'cat'))), 'idle.png': workshopPng()}));
+    await second.install(workshopZip(temp, {'pack.json': utf8.encode(jsonEncode(workshopPet(id: 'dog'))), 'idle.png': workshopPng()}));
     final target = File('${temp.path}/shared.zip');
     Future<Object> attempt(Future<File> value) async {
       try { return await value; } on WorkshopException catch (error) { return error; }
     }
     final results = await Future.wait([
-      attempt(pets.exportZip('user-cat', target)), attempt(companion.exportZip(target)),
+      attempt(first.exportZip('user-cat', target)), attempt(second.exportZip('user-dog', target)),
     ]);
     expect(results.whereType<File>(), hasLength(1));
     expect(results.whereType<WorkshopException>().single.code, 'workshop_export_exists');
     final members = workshopUnzip(target);
-    expect(members.containsKey('pack.json') != members.containsKey('character/character.json'), isTrue);
+    expect(members.keys.toSet(), {'pack.json', 'idle.png'});
+    expect((jsonDecode(utf8.decode(members['pack.json']!)) as Map)['id'], anyOf('user-cat', 'user-dog'));
+    expect(temp.listSync().where((e) => e.path.contains('.workshop-export-')), isEmpty);
   });
 }

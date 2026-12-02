@@ -31,7 +31,7 @@ void main() {
         ),
         active: true,
         foreground: false,
-        packId: 'deepy-whale',
+        packId: 'dsh-pet',
         size: PetSize.large,
         quiet: false,
         reduceMotion: true,
@@ -41,7 +41,7 @@ void main() {
       final args = native.calls.single.arguments as Map;
       expect(args['state'], 'working');
       expect(args['tier'], 2);
-      expect(args['packId'], 'deepy-whale');
+      expect(args['packId'], 'dsh-pet');
       expect(args['size'], 'large');
       expect(args['active'], isTrue);
       expect(args['reduceMotion'], isTrue);
@@ -89,33 +89,24 @@ void main() {
       expect(PetOverlayPermission.fromName('nonsense'), PetOverlayPermission.denied);
     });
 
-    test('companion setup and clear require a native acknowledgement', () async {
-      final native = FakeOverlayNative(permission: 'granted')..install();
+    test('the retired companion messages are answered with nothing and reach no action', () async {
       final channel = PetOverlayChannel();
-      final page = Uri.parse('http://127.0.0.1:4321/${List.filled(32, 'a').join()}/app/index.html?mode=float');
-      expect((await channel.configureCompanion(page: page, notice: '她没能出来')).native, isTrue);
-      expect(native.calls.last.arguments, {'url': page.toString(), 'notice': '她没能出来'});
-      await channel.configureCompanion();
-      expect(native.calls.last.arguments, {'url': null, 'notice': null});
-      removeOverlayNative();
-      await expectLater(channel.configureCompanion(page: page, notice: '她没能出来'),
-          throwsA(isA<MissingPluginException>()));
-    });
-
-    test('retired companion status keys are ignored, and a status copy keeps the rest', () {
-      final old = PetOverlayStatus.fromMap({});
-      expect(old.companionFallback, isFalse);
-      // `companionRendering` / `companionProblem` are no longer read: the
-      // window is a plain pixel pet, so nothing may report a companion frame.
-      final retired = PetOverlayStatus.fromMap({
-        'companionFallback': true,
-        'companionRendering': true,
-        'companionProblem': 'companion_context_lost',
+      final asked = <String>[];
+      channel.setActionHandler((call) async {
+        asked.add(call.method);
+        return {'voice': 'on'};
       });
-      final copied = retired.copyWith(refused: true);
-      expect(copied.companionFallback, isTrue);
-      expect(copied.refused, isTrue);
-      expect(copied, isNot(old));
+      addTearDown(() => channel.setActionHandler(null));
+      for (final method in ['companionAskTarget', 'companionAsk']) {
+        final response = Completer<Object?>();
+        await TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.handlePlatformMessage(
+          channel.channel.name,
+          channel.channel.codec.encodeMethodCall(MethodCall(method, {'text': 'hello'})),
+          (data) => response.complete(data == null ? null : channel.channel.codec.decodeEnvelope(data)),
+        );
+        expect(await response.future, isNull);
+      }
+      expect(asked, isEmpty);
     });
 
     test('without the native side nothing throws and nothing is offered', () async {

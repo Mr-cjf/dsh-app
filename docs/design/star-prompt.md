@@ -2,7 +2,7 @@
 
 > 2026-10-29 · 基于 main `e120b7ca`。范围：公测后邀请用户去 GitHub 给 dsh-go 点 star。入口有两个：对话框（最多问五次，2026-11-21 起；之前最多两次），以及「设置 › 关于」里的一行。替换 10-28 的底部弹层方案（3 天 + 10 次回复）。
 
-**结论**：App 在前台累计用满 **30 分钟**后，等你在首页或对话里闲下来，弹出一个对话框：鲸娘捧着星星的贴纸、一句「本鱼已经在 DSH Go 里陪你半个小时啦~」、一段请求，和三个键「去 GitHub 点 Star」「已经点过啦」「下次再说」。点前两个永不再问；点「下次再说」（或返回、点外面）的，累计用满 **2、5、10、20 小时**时再各问一次，每次换一段话，第一句写实际时长（「陪你 5 个小时啦~」），最后一次明说是最后一次，之后不再问。整个提示由编译参数 `DSH_STAR_PROMPT` 控制，默认关闭；`tooling/build-apk.sh` 打正式包时自动打开（§5）。「设置 › 关于 › 给 dsh-go 点个 star」不受开关影响。
+**结论**：App 在前台累计用满 **30 分钟**后，等你在首页或对话里闲下来，弹出一个对话框：终端标志与星点的矢量插图（主题色软光晕，没有任何图片资源）、一句「我已经在 DSH Go 里陪你半个小时啦~」、一段请求，和三个键「去 GitHub 点 Star」「已经点过啦」「下次再说」。点前两个永不再问；点「下次再说」（或返回、点外面）的，累计用满 **2、5、10、20 小时**时再各问一次，每次换一段话，第一句写实际时长（「陪你 5 个小时啦~」），最后一次明说是最后一次，之后不再问。整个提示由编译参数 `DSH_STAR_PROMPT` 控制，默认关闭；`tooling/build-apk.sh` 打正式包时自动打开（§5）。「设置 › 关于 › 给 DSH Go 点个 star」不受开关影响。
 
 ## 1. 出现时机
 
@@ -47,8 +47,8 @@
 
 ```
 ╭──────────────────────────────────╮
-│            ( 鲸娘 )              │  贴纸 ≤192，背后一圈很淡的主题色光晕
-│      本鱼已经在 DSH Go           │  titleLarge · 居中 · 两行等宽（不让「啦~」单独一行）
+│        ( 终端标志与星点 )        │  插图 ≤192，背后一圈很淡的主题色光晕
+│      我已经在 DSH Go             │  titleLarge · 居中 · 两行等宽（不让「啦~」单独一行）
 │      里陪你半个小时啦~            │
 │   这是一个免费开源的项目，如果它……   │  bodyMedium · onSurfaceVariant · 居中
 │      拜托你啦~ 这真的很重要！！      │  bodyMedium w600 · 主色
@@ -61,8 +61,8 @@
 ```
 
 - **卡片**：主题的对话框（`popupFill`、发丝描边、28 圆角），宽度 280～360，手机两侧各留 24；平板上也是这个宽度。内容放在滚动视图里，矮屏或大字号时滚动，不溢出。
-- **贴纸**：`assets/star/star_whale.webp`，576×576（192dp 的 3 倍），WebP 带透明，约 128 KB，中英文共用。原图下摆被画布截平，最后 40px 渐隐到透明，落在卡片上不显得被裁。边长取对话框可用高度的 30%，限制在 112～192dp。
-- **入场**：对话框本身淡入；鲸娘从 0.86 倍、低 14dp 处轻轻弹起，略过 1 倍再落定（560ms，`easeOutBack`）。系统「移除动画」时直接显示。
+- **插图**：纯矢量，没有任何图片资源（`assets/star/` 已删除，`pubspec.yaml` 也不再声明）：背后一圈主题色的放射光晕（主色，浅色主题 12%、深色 20%，从半径 30% 处渐隐到透明）；中间一块圆角方形底色（`primaryContainer` 75% 不透明、主色 16% 细描边，圆角半径取边长的 16%，内边距 7%），里面是主色的 `BrandMark` 终端标志（边长占 46%）；四周点缀四颗 `Icons.star`（三级色两颗，主色、二级色各一颗）。整幅用 `ExcludeSemantics` 包住：纯装饰，含义由标题承担。边长取对话框可用高度的 30%，限制在 112～192dp（满月版见文末）。
+- **入场**：对话框本身淡入；插图从 0.86 倍、低 14dp 处轻轻弹起，略过 1 倍再落定（560ms，`easeOutBack`；不透明度在前 40% 内升到满）。系统「移除动画」时直接显示。
 - **返回、点外面**：等于「下次再说」。没有 ×。
 
 ## 4. 文案
@@ -71,21 +71,21 @@
 
 | 位置 | 中文 | English |
 |---|---|---|
-| 第一句 | 本鱼已经在 DSH Go 里陪你半个小时啦~ / 一个小时 / N 个小时 | I’ve kept you company in DSH Go for half an hour now~ / an hour / N hours |
-| 正文 | 这是一个免费开源的项目，如果它让你的移动端体验更好了一点，拜托点个 Star 支持一下，这对本鱼是很大的鼓励！ | DSH Go is free and open source. If it’s made your phone a little nicer to use, please give it a Star — it means so much to this little whale! |
+| 第一句 | 我已经在 DSH Go 里陪你半个小时啦~ / 一个小时 / N 个小时 | I’ve kept you company in DSH Go for half an hour now~ / an hour / N hours |
+| 正文 | 这是一个免费开源的项目，如果它让你的移动端体验更好了一点，拜托点个 Star 支持一下，这对我是很大的鼓励！ | DSH Go is free and open source. If it’s made your phone a little nicer to use, please give it a Star — it means so much to me! |
 | 请求 | 拜托你啦~ 这真的很重要！！ | Pretty please~ It really matters!! |
-| 第二次正文 | 看来你挺喜欢这里嘛！点个 Star 只要几秒钟，却能让更多人发现 DSH Go，本鱼也会更有干劲！ | Looks like you like it here! A Star takes a few seconds, helps more people find DSH Go, and keeps this little whale going! |
+| 第二次正文 | 看来你挺喜欢这里嘛！点个 Star 只要几秒钟，却能让更多人发现 DSH Go，我也会更有干劲！ | Looks like you like it here! A Star takes a few seconds, helps more people find DSH Go, and keeps me going! |
 | 第二次请求 | 就差你这一颗星星啦~ | Just one star from you~ |
-| 第三次正文 | DSH Go 不收费、没有广告，全靠大家的 Star 让更多人看到。如果它帮到了你，就送本鱼一颗星星吧！ | DSH Go is free, with no ads — Stars are how more people get to see it. If it’s helped you, would you give this little whale a star? |
-| 第三次请求 | 本鱼眼巴巴地等着呢~ | Waiting here with hopeful eyes~ |
-| 第四次正文 | 这么久了，本鱼一直都在。如果 DSH Go 已经成了你每天都会打开的 App，点个 Star 就是给作者最好的回礼。 | I’ve been here all along. If DSH Go is something you open every day now, a Star is the best thank-you its author could get. |
+| 第三次正文 | DSH Go 不收费、没有广告，全靠大家的 Star 让更多人看到。如果它帮到了你，就送我一颗星星吧！ | DSH Go is free, with no ads — Stars are how more people get to see it. If it’s helped you, would you give me a star? |
+| 第三次请求 | 我眼巴巴地等着呢~ | Waiting here with hopeful eyes~ |
+| 第四次正文 | 这么久了，我一直都在。如果 DSH Go 已经成了你每天都会打开的 App，点个 Star 就是给作者最好的回礼。 | I’ve been here all along. If DSH Go is something you open every day now, a Star is the best thank-you its author could get. |
 | 第四次请求 | 求求你啦，就点一下下~ | Pretty please, just one tap~ |
-| 第五次正文 | 这是本鱼最后一次问你啦。不管点不点，本鱼都会一直陪着你。要是愿意的话，点个 Star 让本鱼开心一下吧！ | This is the last time I’ll ask. Star or not, I’ll keep you company all the same. But if you’d like, a Star would make this little whale very happy! |
+| 第五次正文 | 这是我最后一次问你啦。不管点不点，我都会一直陪着你。要是愿意的话，点个 Star 让我开心一下吧！ | This is the last time I’ll ask. Star or not, I’ll keep you company all the same. But if you’d like, a Star would make me very happy! |
 | 第五次请求 | 最后一次，拜托啦！ | Last time, pretty please! |
 | 主键 | 去 GitHub 点 Star | Star it on GitHub |
 | 次键 | 已经点过啦 | Already starred |
 | 第三键 | 下次再说 | Maybe later |
-| 设置行 | 给 dsh-go 点个 star | Star dsh-go on GitHub |
+| 设置行 | 给 DSH Go 点个 star | Star DSH Go on GitHub |
 
 ## 5. 公测开关
 
@@ -105,21 +105,21 @@
 | 文件 | 内容 |
 |---|---|
 | `app/lib/state/star_prompt.dart` | 开关、规则、本地记录（`star_prompt`，JSON v2；读到旧 v1 只保留「已结束」）、前台计时、空闲判断、手机操控观察器、打开链接的接缝 |
-| `app/lib/ui/star/star_prompt_dialog.dart` | 对话框、贴纸和入场、两行等宽的标题、打开 GitHub |
+| `app/lib/ui/star/star_prompt_dialog.dart` | 对话框、矢量插图与入场、两行等宽的标题、打开 GitHub |
 | `app/lib/ui/star/star_prompt_host.dart` | 挂在首页外壳上；记录或场景一变就判断，安静 3 秒后弹出 |
 | `app/lib/app.dart` | 开关打开时从启动起持有记录（开始计时） |
 | `app/lib/state/notify_state.dart` | `launchNoticeShownProvider`：使用统计提示、更新弹层、后台联网那一行出现时置位 |
-| `app/lib/ui/settings/about_page.dart` | 「关于」里的「给 dsh-go 点个 star」 |
+| `app/lib/ui/settings/about_page.dart` | 「关于」里的「给 DSH Go 点个 star」 |
 
 ## 8. 测试
 
-`app/test/star/star_prompt_test.dart`：29 分钟不弹、30 分钟弹；只在 `resumed` 时计时、跨启动累加；「下次再说」后 2、5、10、20 小时各差 1 分钟不弹、到点弹，第一句写实际小时数、正文和请求按档换，拖晚的下一档至少隔 1 小时；返回、点外面等于「下次再说」，第五次后不再问、不再计时；五档文案中英文各不相同，最后一档写明「最后一次」；「去 GitHub 点 Star」打开 `https://github.com/ccch1mneyyy/dsh-go`、「已经点过啦」都永不再问；打不开浏览器时复制网址；首次引导、对话在跑、有审批、页面盖着、不在前台、手机操控、听写、键盘、草稿、抽屉、本次启动已有提示时都不弹，条件解除后会弹；开关关闭时不读写；偏好读写失败；设置行；360×780 / 360×640 × 1、1.3 倍字号和平板的几何（不溢出、贴纸方正居中、主键通栏、标题两行等宽）；英文；入场动画开关；浅色、深色 golden。
+`app/test/star/star_prompt_test.dart`：29 分钟不弹、30 分钟弹；只在 `resumed` 时计时、跨启动累加；「下次再说」后 2、5、10、20 小时各差 1 分钟不弹、到点弹，第一句写实际小时数、正文和请求按档换，拖晚的下一档至少隔 1 小时；返回、点外面等于「下次再说」，第五次后不再问、不再计时；五档文案中英文各不相同，最后一档写明「最后一次」；「去 GitHub 点 Star」打开 `https://github.com/ccch1mneyyy/dsh-go`、「已经点过啦」都永不再问；打不开浏览器时复制网址；首次引导、对话在跑、有审批、页面盖着、不在前台、手机操控、听写、键盘、草稿、抽屉、本次启动已有提示时都不弹，条件解除后会弹；开关关闭时不读写；偏好读写失败；设置行；360×780 / 360×640 × 1、1.3 倍字号和平板的几何（不溢出、插图方正居中、主键通栏、标题两行等宽）；英文；入场动画开关；浅色、深色 golden。
 
 ## 满月纪念（2026-11-30）
 
 公测满一个月，纪念版本给**每个人**弹一次，包括已经点过、已经问满五次的人：
 - 时间：手机日期在 2026-12-14 当天结束前（`StarPromptRules.monthUntil`），之后不再出现。只弹一次，不管怎么答。
 - 时机和常规提示一样（闲下来 3 秒、这次启动没弹过别的提示）；同时也到期的常规提示让位，下一次常规提示至少再隔 1 小时。
-- 贴纸 `assets/star/star_month1.webp`（720×720，240dp 的 3 倍，图上自带「感谢大家支持 / 公测 1 个月 / 求个 Star」），文案 `starMonth*`：先说这一个月做了什么、Star 有什么用，最后用「已经有 3.5 万多位朋友点亮了星星，就差你这一颗」收尾。键和常规提示相同；「去 GitHub 点 Star」「已经点过啦」同时结束常规提示。
+- 插图：与其他提示同一套矢量构图，外框取对话框可用高度的 36%、上限 240dp，内部矢量仍限制在 192dp 并居中；中文版把右下角那颗装饰星换成圆形「1」角标（`StarPromptDialog.showMonthBadge` 按界面语言判断），其他语言保留普通构图。没有位图，也没有额外资源。文案 `starMonth*`：先说这一个月做了什么（发了 20 多个版本、加了很多功能）、Star 有什么用，最后用「已经有 3.5 万多位朋友点亮了星星，就差你这一颗啦~ 一起助力 AI 普惠的梦想！」收尾。键和常规提示相同；「去 GitHub 点 Star」「已经点过啦」同时结束常规提示。
 - 同样受 `DSH_STAR_PROMPT` 控制：只有正式包会弹。
 

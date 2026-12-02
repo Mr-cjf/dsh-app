@@ -25,11 +25,15 @@ class _FakeLauncher extends LauncherIconChannel {
   AppIcon current;
   final List<double>? mask;
   bool fail = false;
+
+  /// False: no launcher-icon plugin at all (the HarmonyOS host), so [state]
+  /// can't answer either, not just [set].
+  bool readable = true;
   Completer<void>? gate;
   final sets = <AppIcon>[];
 
   @override
-  Future<AppIconState?> state() async => AppIconState(current: current, mask: mask);
+  Future<AppIconState?> state() async => readable ? AppIconState(current: current, mask: mask) : null;
 
   @override
   Future<AppIcon?> set(AppIcon icon) async {
@@ -125,8 +129,43 @@ void main() {
       await tester.tap(find.text('墨'));
       await tester.pumpAndSettle();
       expect(_chosen(tester), AppIcon.mist);
-      expect(find.text('没能更换。使用自定义主题或应用分身时不能换桌面图标'), findsOneWidget);
+      expect(find.text('没能更换。鸿蒙版不支持更换桌面图标'), findsOneWidget);
       expect(find.text('没能更换，稍后再试'), findsNothing);
+      handle.dispose();
+    });
+
+    testWidgets('on HarmonyOS a failed pick shows the old icon again (no channel to ask)', (tester) async {
+      final handle = tester.ensureSemantics();
+      // Every call fails, `state` included: the picker can't ask the phone
+      // what it has, so it must go back to what it showed before the pick.
+      final launcher = _FakeLauncher()
+        ..fail = true
+        ..readable = false;
+      await _pump(tester, launcher, os: 'ohos');
+      await tester.tap(find.text('墨'));
+      await tester.pumpAndSettle();
+      expect(launcher.sets, [AppIcon.ink]);
+      expect(_chosen(tester), AppIcon.mist);
+      handle.dispose();
+    });
+
+    testWidgets('failed picks in flight together settle on the icon the launcher really has', (tester) async {
+      final handle = tester.ensureSemantics();
+      final launcher = _FakeLauncher()
+        ..fail = true
+        ..readable = false
+        ..gate = Completer<void>();
+      await _pump(tester, launcher, os: 'ohos');
+      await tester.tap(find.text('夜幕'));
+      await tester.pump();
+      await tester.tap(find.text('墨'));
+      await tester.pump();
+      // Neither switch happened; the first pick never became the truth.
+      launcher.gate!.complete();
+      launcher.gate = null;
+      await tester.pumpAndSettle();
+      expect(launcher.sets, [AppIcon.night, AppIcon.ink]);
+      expect(_chosen(tester), AppIcon.mist);
       handle.dispose();
     });
 
@@ -302,8 +341,8 @@ void main() {
         final frame = await (await ui.instantiateImageCodec(bytes)).getNextFrame();
         return (await frame.image.toByteData())!;
       });
-      // Inside the body (108 grid (53.5, 70)), at 4 px per unit.
-      final at = (280 * 432 + 214) * 4;
+      // Inside the body (108 grid (53.5, 54)), at 4 px per unit.
+      final at = (216 * 432 + 214) * 4;
       final pixel = [for (var i = 0; i < 4; i++) rgba!.getUint8(at + i)];
       final mono = AppIconArt.of(AppIcon.ink).mono!;
       expect(pixel[3], 255);

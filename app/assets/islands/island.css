@@ -1,4 +1,4 @@
-/* dsh-go web island: the official DSH Web client with everything hidden but
+/* DSH App web island: the official DSH Web client with everything hidden but
  * one slot (docs/design/plugin-seams.md §6.1). island.js marks the nodes; this
  * sheet only reacts to its data-dsh-go-island marks and never to hashed class
  * names, so a DSH upgrade can make an island fail its ready gate but never

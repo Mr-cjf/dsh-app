@@ -44,7 +44,7 @@ class _ScriptedExporter extends DiagnosticsExporter {
   @override
   Future<String> saveToDownloads({void Function(DiagnosticsStep step)? onStep}) async {
     await _walk(onStep, DiagnosticsStep.saving);
-    return savedAt ?? 'Download/DSH-Go/dsh-go-diagnostics-20261024-153012.zip';
+    return savedAt ?? 'Download/DSH-Go/dsh-app-diagnostics-20261024-153012.zip';
   }
 
   @override
@@ -120,7 +120,7 @@ void main() {
     exporter.done.complete();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('已存到 下载/DSH-Go/dsh-go-diagnostics-20261024-153012.zip'), findsOneWidget);
+    expect(find.text('已存到 下载/DSH-Go/dsh-app-diagnostics-20261024-153012.zip'), findsOneWidget);
     expect(find.text('存进 下载/DSH-Go'), findsOneWidget);
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(tester.widget<ListPageRow>(_row('分享诊断包')).onTap, isNotNull);
@@ -231,7 +231,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.text('导出诊断包'), findsNothing);
-    expect(find.text('已存到 下载/DSH-Go/dsh-go-diagnostics-20261024-153012.zip'), findsOneWidget);
+    expect(find.text('已存到 下载/DSH-Go/dsh-app-diagnostics-20261024-153012.zip'), findsOneWidget);
   });
 
   testWidgets('sharing from the sheet closes it once sent', (tester) async {

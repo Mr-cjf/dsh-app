@@ -159,7 +159,13 @@
   "botsDuplicateHint": "Same settings, fresh chat and memory",
   "botsDuplicateNamed": "Duplicate {name}?",
   "botsDuplicateBody": "The new Bot keeps its job, instructions and model settings, starts with a fresh chat and personal memory, and gets its name from the host. When a model is available, it opens with a greeting.",
-  "@botsDuplicateNamed": {"placeholders": {"name": {"type": "String"}}},
+  "@botsDuplicateNamed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "botsChooseModelStart": "Choose a model to start",
   "botsNoChats": "No chats yet",
   "botsUnreadCount": "{count, plural, =1{1 unread} other{{count} unread}}",
@@ -261,7 +267,7 @@
   "botsCommunity": "Community",
   "botsForum": "Forum",
   "botsForumSubtitle": "Ask, share, connect",
-  "botsProjectHome": "DSH Go project home",
+  "botsProjectHome": "DSH App project home",
   "botsOpenSource": "Open-source project",
   "botsPluginCatalogFailed": "Couldn’t open the plugin catalog",
   "botsTapRetry": "Tap to retry",
@@ -296,15 +302,6 @@
   "botsPetDisplayWhen": "When to show",
   "botsPetWhenActive": "When active",
   "botsPetAlways": "Always",
-  "botsPetOverlayPixel": "Pixel pet",
-  "botsPetOverlayCompanion": "Room companion",
-  "botsPetOverlayCompanionNamed": "{name} from the Room",
-  "botsPetOverlayNoPack": "Invite a character in the Companion Room first",
-  "botsPetOverlayPackBroken": "The character pack is incomplete. Import it again in the Companion Room",
-  "botsPetOverlayUnavailable": "This phone can't show your companion right now",
-  "botsPetOverlayCompanionHint": "Tap to play with her, tap twice to open the chat. Uses more battery than the pixel pet. It stops when the screen is off or the window is hidden",
-  "botsPetOverlayLoading": "Bringing your companion out…",
-  "botsPetOverlayFallback": "Your companion couldn't come out. The pixel pet is filling in",
   "botsPetSwitchDisabled": "Switch disabled",
   "botsPetRestrictedSettings": "Allow restricted settings",
   "botsPetHiddenToday": "Hidden for today",

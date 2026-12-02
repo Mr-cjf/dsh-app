@@ -97,7 +97,10 @@ void main() {
       await h.controller.submit();
       expect(client.posts, 1);
       expect(client.creates.last.metadata.kind, 'pet');
-      expect(client.creates.last.requestId, isNot(pending.requestId));
+      expect(
+        client.creates.map((call) => call.requestId),
+        [pending.requestId, pending.requestId],
+      );
       expect(h.state.result?.status, WorkshopSubmissionStatus.pending);
       expect(h.state.hasPending, isFalse);
     } finally { await h.close(); }

@@ -1,9 +1,11 @@
 // Pixel art stays sharp (docs/design/pets.md §2.10, §11): at device pixel
-// ratios 2.0 / 2.625 / 2.75 / 3.0 / 3.5 every art pixel of 鲸娘 is the same
-// whole number of device pixels (blocks of one colour, no blending), and
-// Deepy's 5× sheets are sampled nearest-neighbour: no colour on screen that
-// is not in the sheet.
-
+// ratios 2.0 / 2.625 / 2.75 / 3.0 / 3.5 every art pixel of the shipped pack is
+// the same whole number of device pixels (blocks of one colour, no blending),
+// and its 2× sheets are sampled nearest-neighbour: no colour on screen that is
+// not in the sheet. A smooth copy of the same sheets checks the smooth path at
+// 1:1 (no smooth pack ships any more).
+import 'dart:convert';
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
@@ -18,6 +20,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support.dart';
 
 const ratios = [2.0, 2.625, 2.75, 3.0, 3.5];
+
+final smooth = PetPack.parse({
+  ...jsonDecode(File('assets/pets/dsh-pet/pack.json').readAsStringSync()) as Map<String, Object?>,
+  'id': 'dsh-smooth',
+  'name': 'Smooth dsh',
+  'pixelArt': false,
+}, dir: PetPack.folder('dsh-pet'));
 
 /// Renders [anim]'s first frame at [size] on a [dpr] view, at the origin of a
 /// repaint boundary (a device-pixel corner), and returns its RGBA bytes.
@@ -69,11 +78,11 @@ void main() {
 
   for (final dpr in ratios) {
     for (final size in PetSize.presets) {
-      testWidgets('鲸娘 at ${dpr}x, ${size.name}: whole device pixels per art pixel, one colour each', (tester) async {
-        final anim = girl.animFor(PetStateName.idle);
-        final (rgba, w, h, k) = await render(tester, girl, anim, size, dpr);
-        expect(w, girl.canvas.width * k);
-        expect(h, girl.canvas.height * k);
+      testWidgets('dsh-pet at ${dpr}x, ${size.name}: whole device pixels per art pixel, one colour each', (tester) async {
+        final anim = dsh.animFor(PetStateName.idle);
+        final (rgba, w, h, k) = await render(tester, dsh, anim, size, dpr);
+        expect(w, dsh.canvas.width * k);
+        expect(h, dsh.canvas.height * k);
         var painted = 0;
         for (var y = 0; y < h; y++) {
           for (var x = 0; x < w; x++) {
@@ -83,16 +92,17 @@ void main() {
             expect(c, px(rgba, w, x - x % k, y - y % k), reason: 'block at ($x, $y), k $k');
           }
         }
-        expect(painted, greaterThan(500));
+        // The pet is small art: an empty frame would pass the block test.
+        expect(painted, greaterThan(400));
       });
     }
 
-    testWidgets('Deepy at ${dpr}x: nearest-neighbour from the 5× sheet, no blended colours', (tester) async {
-      final anim = deepy.animFor(PetStateName.idle);
-      final (rgba, w, h, k) = await render(tester, deepy, anim, PetSize.medium, dpr);
+    testWidgets('dsh-pet at ${dpr}x: nearest-neighbour from the 2× sheet, no blended colours', (tester) async {
+      final anim = dsh.animFor(PetStateName.idle);
+      final (rgba, w, h, k) = await render(tester, dsh, anim, PetSize.medium, dpr);
       // Colours of the first cell on the sheet.
       final palette = await tester.runAsync(() async {
-        final sheet = PetSheets.instance.peek(deepy, anim)!;
+        final sheet = PetSheets.instance.peek(dsh, anim)!;
         final data = (await sheet.toByteData())!.buffer.asUint8List();
         final src = anim.sourceRect(anim.frames.first.i);
         final colours = <int>{};
@@ -113,31 +123,43 @@ void main() {
           expect(palette!.contains(c), isTrue, reason: 'blended colour at ($x, $y), k $k');
         }
       }
-      expect(painted, greaterThan(500));
+      expect(painted, greaterThan(400));
     });
   }
 
+  testWidgets('a smooth pack drawn 1:1 also stays one colour per art pixel', (tester) async {
+    final anim = smooth.animFor(PetStateName.idle);
+    // Medium is 2 device pixels per art pixel, exactly its sheet's 2× export.
+    final (rgba, w, h, k) = await render(tester, smooth, anim, PetSize.medium, 2.0);
+    expect(w, smooth.canvas.width * k);
+    var painted = 0;
+    for (var y = 0; y < h; y++) {
+      for (var x = 0; x < w; x++) {
+        final c = px(rgba, w, x, y);
+        if (c & 0xff != 0) painted++;
+        expect(c, px(rgba, w, x - x % k, y - y % k), reason: 'block at ($x, $y), k $k');
+      }
+    }
+    expect(painted, greaterThan(400));
+  });
+
   test('sizes: whole device pixels, the three always differ', () {
     for (final dpr in ratios) {
-      for (final pack in [deepy, girl]) {
-        final ks = [for (final s in PetSize.presets) petDevicePixels(pack, s, dpr)];
-        expect(ks[0] < ks[1] && ks[1] < ks[2], isTrue, reason: '${pack.id} at $dpr: $ks');
-        // Standard is the doc's formula (round(30 dp × dpr ÷ body)) unless
-        // that equals small.
-        final standard = (30 * dpr / pack.contentBox.height).round();
-        if (standard > ks[0]) expect(ks[1], standard);
-      }
+      final ks = [for (final s in PetSize.presets) petDevicePixels(dsh, s, dpr)];
+      expect(ks[0] < ks[1] && ks[1] < ks[2], isTrue, reason: '${dsh.id} at $dpr: $ks');
+      // Standard is the doc's formula (round(30 dp × dpr ÷ body)) unless
+      // that equals small.
+      final standard = (30 * dpr / dsh.contentBox.height).round();
+      if (standard > ks[0]) expect(ks[1], standard);
     }
   });
 
   test('自定义 rounds its own height to whole device pixels', () {
     for (final dpr in ratios) {
-      for (final pack in [deepy, girl]) {
-        for (final dp in [15.0, 30.0, 45.0, 90.0]) {
-          final k = petDevicePixels(pack, PetSize.custom, dpr, customHeight: dp);
-          expect(k, math.max(1, (dp * dpr / pack.contentBox.height).round()), reason: '${pack.id} at $dpr, $dp dp');
-          expect(petScale(pack, PetSize.custom, dpr, customHeight: dp), k / dpr);
-        }
+      for (final dp in [15.0, 30.0, 45.0, 90.0]) {
+        final k = petDevicePixels(dsh, PetSize.custom, dpr, customHeight: dp);
+        expect(k, math.max(1, (dp * dpr / dsh.contentBox.height).round()), reason: '${dsh.id} at $dpr, $dp dp');
+        expect(petScale(dsh, PetSize.custom, dpr, customHeight: dp), k / dpr);
       }
     }
   });
@@ -149,18 +171,13 @@ void main() {
     // app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/PetPackTest.kt
     // (`screenScaleMatchesTheAppForTheShippedPacks`): change one, change both.
     const expected = [
-      ('whale-girl', 2.0, [1, 2, 3]),
-      ('whale-girl', 2.625, [1, 2, 3]),
-      ('whale-girl', 2.75, [1, 2, 3]),
-      ('whale-girl', 3.0, [1, 2, 3]),
-      ('whale-girl', 3.5, [2, 3, 4]),
-      ('deepy-whale', 2.0, [2, 3, 4]),
-      ('deepy-whale', 2.625, [3, 4, 5]),
-      ('deepy-whale', 2.75, [3, 4, 5]),
-      ('deepy-whale', 3.0, [3, 4, 5]),
-      ('deepy-whale', 3.5, [4, 5, 6]),
+      ('dsh-pet', 2.0, [1, 2, 3]),
+      ('dsh-pet', 2.625, [1, 2, 3]),
+      ('dsh-pet', 2.75, [1, 2, 3]),
+      ('dsh-pet', 3.0, [1, 2, 3]),
+      ('dsh-pet', 3.5, [1, 2, 3]),
     ];
-    final packs = {'whale-girl': girl, 'deepy-whale': deepy};
+    final packs = {'dsh-pet': dsh};
     for (final (id, dpr, ks) in expected) {
       final pack = packs[id]!;
       expect([for (final s in PetSize.presets) petDevicePixels(pack, s, dpr)], ks, reason: '$id at $dpr×');

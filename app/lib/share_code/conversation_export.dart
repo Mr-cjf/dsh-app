@@ -15,6 +15,7 @@ import '../ui/chat/tool_view.dart';
 import 'conversation_redact.dart';
 import 'conversation_share.dart';
 import 'image_shrink.dart';
+import 'rust_share_codec.dart';
 
 /// Tool output kept per call (start and end, the middle cut).
 const exportToolOutputChars = 2400;
@@ -385,8 +386,12 @@ class ConversationExport {
   }
 
   /// The share as a file, and its size in bytes.
-  ({String text, int bytes}) file(ConversationShare share) {
-    final text = encodeConversationFile(share, _assets.values);
+  ///
+  /// The code is made by the share codec (the Rust core on Android) in one
+  /// pass; the header and the pictures are written around it here.
+  Future<({String text, int bytes})> file(ConversationShare share) async {
+    final code = await RustShareCodec.instance.encodeJson(share.toJson());
+    final text = encodeConversationFile(share, _assets.values, code: code);
     return (text: text, bytes: utf8.encode(text).length);
   }
 

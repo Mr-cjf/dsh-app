@@ -20,7 +20,6 @@ import 'package:dsh_app/ui/chat/chat_screen.dart';
 import 'package:dsh_app/ui/chat/empty_state.dart';
 import 'package:dsh_app/ui/chat/voice/voice_bridge.dart';
 import 'package:dsh_app/ui/chat/widgets/live_clock.dart';
-import 'package:dsh_app/ui/chat/widgets/whale_tail.dart';
 import 'package:dsh_app/ui/settings/settings_screen.dart';
 import 'package:dsh_app/ui/shell/home_shell.dart';
 import 'package:dsh_app/ui/theme/theme.dart';
@@ -103,7 +102,6 @@ void main() {
     // Stored preferences answer at once, so nothing lands after a screen is gone.
     SharedPreferences.setMockInitialValues({});
     await tester.runAsync(loadTestFonts);
-    await tester.runAsync(WhaleSprites.load);
     chatClock = () => DateTime(2026, 10, 23, 15, 20);
     runClock = () => DateTime(2026, 10, 23, 15, 20);
     usePhoneSurface(tester);

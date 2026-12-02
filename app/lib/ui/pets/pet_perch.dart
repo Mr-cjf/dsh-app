@@ -49,7 +49,7 @@ class PerchRegistry extends ChangeNotifier {
   final List<PetCoverState> _covers = [];
 
   /// The kind of perch the pet stands on now (null: none, or no pet). The
-  /// run strip hides its whale tail while the pet stands on it.
+  /// run strip hides its brand mark while the pet stands on it.
   final occupied = ValueNotifier<PerchKind?>(null);
 
   /// A pet is drawn: perches lead their layer links. Without one they add

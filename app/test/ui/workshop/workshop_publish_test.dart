@@ -486,7 +486,7 @@ void main() {
       await _open(tester, world);
 
       final chooseFile = find.text('从文件选择');
-      expect(find.text('主题、宠物或伙伴的 ZIP，不用先导入'), findsOneWidget);
+      expect(find.text('主题或宠物的 ZIP，不用先导入'), findsOneWidget);
       await _tapVisible(tester, chooseFile);
       expect(find.text('没能读写手机上的文件。'), findsOneWidget);
       await _tapVisible(tester, chooseFile);

@@ -1,5 +1,7 @@
 # 鸿蒙本机运行时通道约定（P2）
 
+> 历史设计文档：所描述的 runtime/ohos 与 HAP 原生产物已不在本仓库，路径仅作当时记录。
+
 当前增量基底：`2c2e799`。v7 包含 P2 v6、专用输出目录和首次使用原生能力时再加载宿主；详见 [懒加载与实例归属](native-host-lazy.md)。初版约定在 `c818155` 的 ArkTS 实现之前写定；v6 依据追加2/3/4同步目录、重开 App 与托管技能，具体协议见 [P2 v6](runtime-channel-v6.md)。下文 v4/v5 段落保留各版的历史验证范围。
 
 **验证边界：v7 使用公开 OpenHarmony SDK 完成精确组合的严格 ArkTS 编译，0 错误；未在真机核实。** Linux 可以验证协议状态机、日志序号、清单校验与文件更新算法，不能替代 `hvigor`、两种 NAPI 共存及设备生命周期验证。
@@ -86,7 +88,7 @@
 
 运行时代码在 HAP `resources/rawfile/dsh-runtime/files/`，清单为 `dsh-runtime/manifest.json`。原生 ELF（libnode、宿主、flock、loader）只能按本机工具链的 ABI 结果进 HAP `libs/arm64-v8a/`；本安装器不会把 `.so`、`.node` 或 ELF 文件复制到可写数据目录来绕过系统加载政策。原生模块映射未完成前，不把 JS 已落地等同于引擎可启动。
 
-清单固定版本1，包含 runtimeVersion/dshVersion/nodeVersion 与按相对路径排序的 `{path,size,sha256}` 列表。路径不得绝对、含 `..`、空段、反斜杠或 NUL；拒绝重复/前缀冲突、原生载荷及指向外部的链接。固定布局为 `node_modules/@deepseek-ai/dsh/lib/bin.js`、`runtime/ohos/preload.mjs` 及其依赖目录；宿主唯一 preload 不能由清单另行注入。
+清单固定版本1，包含 runtimeVersion/dshVersion/nodeVersion 与按相对路径排序的 `{path,size,sha256}` 列表。路径不得绝对、含 `..`、空段、反斜杠或 NUL；拒绝重复/前缀冲突、原生载荷及指向外部的链接。固定布局为 `node_modules/@deepseek-ai/dsh/lib/bin.js`、`runtime/ohos/preload.mjs`（已移除）及其依赖目录；宿主唯一 preload 不能由清单另行注入。
 
 实现采用**固定代码目录、安装归属记录、逐文件原子替换**：开始前原子持久写入 installing.json，其中保存当前与历次未完成安装的 ownedPaths/stagingHashes；先按深路径优先清理本版已退役的登记文件和空祖先目录，遇到当前版本需要的目录则保留，未知内容不递归删除。逐个核已有文件的 size/SHA256，相同则复用，不重复读取 HAP 内容；变更文件从 RawFd 的 `{fd,offset,length}` 分块读出，写同文件系统的 staging 临时文件，核摘要后 rename；最后清理登记的临时文件、提交安装记录并清掉 installing 标记。任何中断都保留“待续装”状态，start 必须拒绝；换 HAP 版本后也继承未完成事务的归属记录，再按新版本清单续装。这样升级只写变化部分，不承诺旧版本即时回滚，也不在已经启动过 Node 的 App 进程内换代码。
 

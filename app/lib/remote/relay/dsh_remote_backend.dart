@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../l10n/l10n.dart';
 import '../../secrets/secure_storage.dart';
+import '../../state/rust_mux_bridge.dart';
 import '../link_status.dart';
 import '../secret_store.dart';
 import 'relay_backend.dart';
@@ -27,6 +28,7 @@ class DshRemoteRelayBackend implements RelayBackend, RelayNetworkBackend, RelayP
     Object? serverUrl,
     String clientVersion = '0.1.0',
     remote.RemoteAccount? account,
+    remote.NoiseSessionFactory? noiseFactory,
     this.peerConnector,
     bool direct = true,
     Future<RemoteNetworkRoute> Function()? resolveNetworkRoute,
@@ -43,6 +45,7 @@ class DshRemoteRelayBackend implements RelayBackend, RelayNetworkBackend, RelayP
              },
              platform: 'dsh-app-android',
              clientVersion: clientVersion,
+             noiseFactory: noiseFactory,
              onDirectFallback: (_) => debugPrint('[dsh-remote] automatic transport fallback'),
            ) {
     this.direct = direct;
@@ -272,9 +275,12 @@ class DshRemoteRelayBackend implements RelayBackend, RelayNetworkBackend, RelayP
     }
     final loadCompactHistory = _loadCompactHistory;
     if (loadCompactHistory != null) account.compactHistory = await loadCompactHistory();
+    // A fresh ledger per mux connection; Dart when the Rust core is unavailable.
+    final readyState = await newMuxReadyState();
     return account.connectHost(
       target,
       muxOptions: _muxOptions,
+      readyState: readyState,
       timeout: const Duration(seconds: 45),
       confirmNewHost: (h) async => approves(h.id, h.fingerprint),
       onState: onState == null

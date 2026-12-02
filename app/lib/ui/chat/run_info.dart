@@ -328,7 +328,7 @@ class RunActivity {
 
   bool get waiting => kind == ActivityKind.approval || kind == ActivityKind.question;
 
-  /// 模型在出字或准备出字(鲸尾可能在游)。
+  /// 模型在出字或准备出字(品牌标记的速度档位可能在变)。
   bool get modelPhase => kind == ActivityKind.waiting || kind == ActivityKind.thinking || kind == ActivityKind.writing;
 
   @override

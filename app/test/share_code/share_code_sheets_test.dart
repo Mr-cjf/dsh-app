@@ -82,7 +82,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('share-code-share')));
     await _settle(tester);
-    expect(out.sharedText.single, contains('「读书笔记」· DSH Go 插件'));
+    expect(out.sharedText.single, contains('「读书笔记」· DSH App 插件'));
     expect(out.sharedText.single, contains(link));
 
     expect(find.byKey(const ValueKey('share-code-save')), findsNothing);
@@ -112,10 +112,26 @@ void main() {
     expect(find.byType(ShareImagePage), findsOneWidget);
     final card = tester.widget<ShareCard>(find.byType(ShareCard));
     expect((card.content.blocks.single as SharePlugin).name, '@acme/dsh-notes');
+    final link = ShareLink.parse(Uri.parse(card.content.link))!;
+    final decoded = decodeShareCode(link.code!) as PluginShare;
+    expect(decoded.plugin.name, '@acme/dsh-notes', reason: 'the card link is the async share code, not a page');
     expect(find.text('保存图片'), findsOneWidget);
     await tester.tap(find.byTooltip('返回'));
     await _settle(tester);
     expect(find.byType(PluginShareSheet), findsOneWidget);
+  });
+
+  testWidgets('分享插件 with an official page: the image card keeps that page as its link', (tester) async {
+    const page = 'https://dsh.example/plugins/acme-dsh-notes';
+    await _pump(
+      tester,
+      (c) => showSharePluginSheet(c, plugin: notesPlugin, card: notesEntry, webLink: page),
+      shareOverrides(net: sampleNet(), out: RecordingShareOut(cache)),
+    );
+    await tester.tap(find.byKey(const ValueKey('share-code-image')));
+    await _settle(tester);
+    final card = tester.widget<ShareCard>(find.byType(ShareCard));
+    expect(card.content.link, page);
   });
 
   testWidgets('分享配置: ticks change the share; too large goes out as a file or a Gist', (tester) async {

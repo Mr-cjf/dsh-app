@@ -23,7 +23,8 @@ Uint8List workshopSamplePreviewPng() => Uint8List.fromList(_samplePreviewPng);
 (String, int) _previewArchive(String kind) => switch (kind) {
   'pet' => ('a' * 64, 4096),
   'companion' => ('c' * 64, 8192),
-  _ => throw ArgumentError.value(kind, 'kind', 'Expected pet or companion'),
+  'theme' => ('d' * 64, 12288),
+  _ => throw ArgumentError.value(kind, 'kind', 'Expected pet, theme or companion'),
 };
 
 Map<String, Object?> _previewDescriptor(WorkshopMetadata metadata) => {
@@ -78,8 +79,7 @@ class _PreviewSampleDrafts extends PublishDrafts {
         metadata: publication.withArchive(hash, size),
         files: List.unmodifiable(source.kind == 'pet'
           ? ['pack.json', 'idle.png']
-          : ['character/character.json', 'character/model.model3.json',
-            'character/model.moc3', 'character/texture.png', 'character/preview.png']),
+          : ['preview.png', 'theme.json']),
       ),
       directoryName: probe.directoryName,
       cleanup: () async {
@@ -101,8 +101,8 @@ Future<WorkshopPublishSample> _publishPreviewSample(String kind, _PreviewSampleM
   {String? prepareFailure}) async {
   final events = <String>[];
   final client = PublishClient(events);
-  client.value = WorkshopCapabilities.fromJson({...workshopCaps(), 'preview': {
-    'schema': 1, 'format': 'png', 'sources': ['pet-idle', 'companion-preview'],
+  client.value = WorkshopCapabilities.fromJson({...workshopCaps(), 'kinds': ['pet', 'theme'], 'preview': {
+    'schema': 1, 'format': 'png', 'sources': ['pet-idle', 'theme-preview'],
     'maxWidth': 512, 'maxHeight': 512, 'maxPixels': 262144, 'maxBytes': 2097152,
   }});
   client.uploading = (call) async {
@@ -122,11 +122,11 @@ Future<WorkshopPublishSample> _publishPreviewSample(String kind, _PreviewSampleM
     await harness.start();
     final source = switch (kind) {
       'pet' => publishSource,
-      'companion' => const WorkshopPublishSource(kind: 'companion', localId: 'companion', name: 'Companion'),
-      _ => throw ArgumentError.value(kind, 'kind', 'Expected pet or companion'),
+      'theme' => const WorkshopPublishSource(kind: 'theme', localId: 'theme', name: 'Theme'),
+      _ => throw ArgumentError.value(kind, 'kind', 'Expected pet or theme'),
     };
     final preview = kind == 'pet' ? const WorkshopPreviewInput.petIdle()
-        : WorkshopPreviewInput.companionPng(workshopSamplePreviewPng());
+        : WorkshopPreviewInput.themePng(workshopSamplePreviewPng());
     if (!harness.controller.selectSource(source) ||
         !harness.controller.setInput(workshopSampleInput(rights: true)) ||
         !harness.controller.setPreview(preview)) {
@@ -149,21 +149,21 @@ Future<WorkshopPublishSample> _publishPreviewSample(String kind, _PreviewSampleM
 
 Future<WorkshopPublishSample> publishPetPreviewSelected() =>
   _publishPreviewSample('pet', _PreviewSampleMoment.selected);
-Future<WorkshopPublishSample> publishCompanionPreviewSelected() =>
-  _publishPreviewSample('companion', _PreviewSampleMoment.selected);
+Future<WorkshopPublishSample> publishThemePreviewSelected() =>
+  _publishPreviewSample('theme', _PreviewSampleMoment.selected);
 Future<WorkshopPublishSample> publishPetPreviewReady() =>
   _publishPreviewSample('pet', _PreviewSampleMoment.ready);
-Future<WorkshopPublishSample> publishCompanionPreviewReady() =>
-  _publishPreviewSample('companion', _PreviewSampleMoment.ready);
+Future<WorkshopPublishSample> publishThemePreviewReady() =>
+  _publishPreviewSample('theme', _PreviewSampleMoment.ready);
 
 /// Server pending is known after upload; the local intent is already cleared.
 /// These are not the unknown-result/hasPending recovery snapshots.
 Future<WorkshopPublishSample> publishPetPreviewAwaitingReview() =>
   _publishPreviewSample('pet', _PreviewSampleMoment.pending);
-Future<WorkshopPublishSample> publishCompanionPreviewAwaitingReview() =>
-  _publishPreviewSample('companion', _PreviewSampleMoment.pending);
+Future<WorkshopPublishSample> publishThemePreviewAwaitingReview() =>
+  _publishPreviewSample('theme', _PreviewSampleMoment.pending);
 
 Future<WorkshopPublishSample> publishPetPreviewDimensionsFailed() =>
   _publishPreviewSample('pet', _PreviewSampleMoment.ready, prepareFailure: 'workshop_preview_dimensions');
-Future<WorkshopPublishSample> publishCompanionPreviewConflictFailed() =>
-  _publishPreviewSample('companion', _PreviewSampleMoment.ready, prepareFailure: 'workshop_preview_conflict');
+Future<WorkshopPublishSample> publishThemePreviewConflictFailed() =>
+  _publishPreviewSample('theme', _PreviewSampleMoment.ready, prepareFailure: 'workshop_preview_conflict');

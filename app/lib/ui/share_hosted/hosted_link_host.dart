@@ -13,7 +13,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
 import '../../links/app_links.dart';
-import '../../share_code/conversation_share.dart' show DecodedConversation, decodeConversationFile;
+import '../../rust_core/rust_core_bootstrap.dart';
+import '../../share_code/conversation_share.dart'
+    show DecodedConversation, decodeConversationBody, decodeConversationFile;
+import '../../share_code/rust_share_codec.dart';
+import '../../share_code/share_codec.dart' show readShareEnvelope;
 import '../../share_code/share_models.dart' show ShareFormatException;
 import '../../share_hosted/hosted_client.dart';
 import '../../share_hosted/hosted_link.dart';
@@ -44,7 +48,7 @@ Future<bool> openHostedLink(BuildContext context, Uri uri) async {
   });
   try {
     final bytes = await container.read(hostedShareClientProvider).download('${ref.origin}/c/${ref.id}#k=${ref.key}');
-    final conversation = await compute(_decodeConversation, (bytes, l10n.pluginsChat));
+    final conversation = await decodeHostedConversationFile(bytes, l10n.pluginsChat);
     hint.cancel();
     if (hinted && messenger?.mounted == true) messenger!.hideCurrentSnackBar();
     if (!context.mounted) return true;
@@ -57,6 +61,52 @@ Future<bool> openHostedLink(BuildContext context, Uri uri) async {
     }
   }
   return true;
+}
+
+/// Decodes the file a hosted link carried.
+///
+/// The host stores the `.dshgo` file (or a bare code), encrypted; `download`
+/// has already opened it, so the text is a share envelope around a short code.
+/// On a host where the core runs ([RustCoreBootstrap.nativeAvailable], the
+/// gate [RustShareCodec] uses) the wire layer is the core's; the envelope, the
+/// JSON and the assets stay Dart's, on a worker. Off Android the whole decode
+/// stays in one worker, exactly as before. [codec] and [coreDecodes] are for
+/// tests.
+Future<DecodedConversation> decodeHostedConversationFile(
+  Uint8List bytes,
+  String fallbackTitle, {
+  RustShareCodec? codec,
+  bool? coreDecodes,
+}) {
+  if (!(coreDecodes ?? RustCoreBootstrap.instance.nativeAvailable)) {
+    return compute(_decodeConversation, (bytes, fallbackTitle));
+  }
+  return _decodeFileWithCore(bytes, fallbackTitle, codec ?? RustShareCodec.instance);
+}
+
+/// The core inflates and checks the code on the main isolate; the envelope,
+/// the JSON and the assets stay Dart's, on a worker (a worker never starts or
+/// calls the core).
+Future<DecodedConversation> _decodeFileWithCore(
+  Uint8List bytes,
+  String fallbackTitle,
+  RustShareCodec codec,
+) async {
+  final (code, written, assets) = await compute(_readEnvelope, bytes);
+  final body = await codec.decodeBody(code, conversation: true);
+  return compute(_decodeCoreBody, (body, written, assets, fallbackTitle));
+}
+
+/// The core does not trim; Dart hands it the trimmed code. Everything after
+/// that sees the code as written, as [decodeConversationFile] does.
+(String, String, Map<Object?, Object?>?) _readEnvelope(Uint8List bytes) {
+  final envelope = readShareEnvelope(utf8.decode(bytes));
+  return (envelope.code.trim(), envelope.code, envelope.assets);
+}
+
+DecodedConversation _decodeCoreBody((Uint8List, String, Map<Object?, Object?>?, String) input) {
+  final (body, code, assets, fallbackTitle) = input;
+  return decodeConversationBody(body, code, assets: assets, fallbackTitle: fallbackTitle);
 }
 
 DecodedConversation _decodeConversation((Uint8List, String) input) =>

@@ -58,7 +58,12 @@ void main() {
     expect(container.read(petFocusProvider)?.sessionId, 'a');
     expect(container.read(petFocusProvider)?.running, isTrue);
 
-    addTearDown(() => tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed));
+    addTearDown(() {
+      // Flutter only accepts paused → hidden → inactive → resumed.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    });
     for (final state in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused]) {
       tester.binding.handleAppLifecycleStateChanged(state);
     }

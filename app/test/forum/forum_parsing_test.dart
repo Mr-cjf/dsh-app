@@ -221,7 +221,7 @@ void main() {
       expect(md, r'1\. 不是列表 \# 也不是标题 \[x\](y) \$5');
     });
 
-    test('share links become install cards (link, plain text, onebox)', () {
+    test('share links become install cards (link, plain text, onebox)', () async {
       final link = samplePluginLink();
       final cooked =
           '<p>看这个：<a href="${link.webLink}">插件：ModSearch</a></p>'
@@ -232,11 +232,11 @@ void main() {
       expect(shares, hasLength(3));
       expect(shares.first.label, '插件：ModSearch');
       expect((blocks.first as CookedMarkdown).markdown, '看这个：');
-      final summary = summarizeShareLink(shares.first.link);
+      final summary = await summarizeShareLink(shares.first.link);
       expect(summary.kind, ShareKind.plugin);
       expect(summary.title, 'ModSearch 联网搜索');
       expect(summary.kindLabel, '插件');
-      expect(shareLinkMarkdown(link), '[插件：ModSearch 联网搜索](${link.webLink})');
+      expect(await shareLinkMarkdown(link), '[插件：ModSearch 联网搜索](${link.webLink})');
     });
 
     test('polls, videos and details', () {

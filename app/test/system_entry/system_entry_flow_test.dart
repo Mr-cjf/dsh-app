@@ -156,9 +156,20 @@ void main() {
     _voice = FakeVoiceBridge();
   }
 
+  String join(String base, String name) => '$base${Platform.pathSeparator}$name';
+
+  /// The native side hands over a POSIX absolute path: its private cache lives
+  /// under '/' (launcher_entries.dart's ScreenshotEntry requires it). Windows
+  /// resolves '/x' under the current drive's root, so dropping the drive letter
+  /// still names the same file; elsewhere the path is already POSIX.
+  String privatePath(File file) {
+    final path = file.path.replaceAll('\\', '/');
+    return Platform.isWindows ? path.replaceFirst(RegExp(r'^[A-Za-z]:'), '') : path;
+  }
+
   File cached(String name, List<int> bytes) {
-    final slot = Directory('${dir.path}/slot-$name')..createSync();
-    return File('${slot.path}/$name')..writeAsBytesSync(bytes);
+    final slot = Directory(join(dir.path, 'slot-$name'))..createSync();
+    return File(join(slot.path, name))..writeAsBytesSync(bytes);
   }
 
   for (final platform in [TargetPlatform.iOS, TargetPlatform.android]) {
@@ -624,7 +635,7 @@ void main() {
     await tester.enterText(field, 'old chat draft');
     container.read(draftStoreProvider.notifier).save('new', 'existing question', const []);
 
-    await _entries.push({'kind': 'screenshot', 'path': image.path});
+    await _entries.push({'kind': 'screenshot', 'path': privatePath(image)});
     await _settle(tester, () => _tray(tester).isNotEmpty);
 
     expect(container.read(currentSessionProvider), isNull);
@@ -647,7 +658,7 @@ void main() {
   testWidgets('a screenshot waiting at startup is attached once when the composer is ready', (tester) async {
     natives(tester);
     final image = cached('startup-screen.png', tinyPng);
-    await _entries.push({'kind': 'screenshot', 'path': image.path});
+    await _entries.push({'kind': 'screenshot', 'path': privatePath(image)});
     final harness = ChatHarness(session: 's1');
     final container = await _pump(tester, harness);
     await _settle(tester, () => _tray(tester).isNotEmpty);
@@ -668,7 +679,7 @@ void main() {
     final field = find.descendant(of: find.byType(Composer), matching: find.byType(TextField));
     await tester.enterText(field, 'old chat draft');
 
-    await _entries.push({'kind': 'screenshot', 'path': '${dir.path}/missing.png'});
+    await _entries.push({'kind': 'screenshot', 'path': privatePath(File(join(dir.path, 'missing.png')))});
     // The intake reports the failure through the composer toast; that is the
     // signal it is done, not the conversation selection (this harness pins it).
     await _settle(tester, () => find.text('没能读取「missing.png」').evaluate().isNotEmpty);
@@ -692,6 +703,10 @@ void main() {
     await _unmount(tester);
   });
 
+  // Skipped on Windows: ComposeRequest.fromFile derives the display name with
+  // path.split('/'), while a Windows path arrives from Uri.toFilePath() with
+  // backslashes only — the POSIX-only product cannot produce 'notes.md' here,
+  // and no legal input makes it do so. Linux keeps running this test.
   testWidgets('a file opened with the app that nothing claims is attached to 新对话', (tester) async {
     natives(tester);
     final notes = cached('notes.md', utf8.encode('# 会议记录'));
@@ -701,7 +716,7 @@ void main() {
     expect(container.read(currentSessionProvider), isNull);
     expect(_tray(tester), ['notes.md']);
     await _unmount(tester);
-  });
+  }, skip: Platform.isWindows);
 
   testWidgets('the launcher gets the latest conversations once connected', (tester) async {
     natives(tester);

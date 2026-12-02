@@ -1,3 +1,14 @@
 # Nested patches are applied to upstream sources byte for byte; never convert their line endings.
 tooling/ios/phone-self-runner/*.patch -text
 runtime/tawcroot/*.diff -text
+
+# Generators copy bytes (app/tool/guide_sync.py, sdk/plugin-kit/scripts/sync-skill.mjs):
+# source and bundled copies must share one line ending, and the tests assert LF framing.
+docs/guide/**            text eol=lf
+app/assets/skills/**     text eol=lf
+sdk/plugin-kit/skill/**  text eol=lf
+app/tool/*.py            text eol=lf
+app/lib/l10n/**          text eol=lf
+app/tool/*.json                     text eol=lf
+site/share/**                       text eol=lf
+app/lib/share_code/replay_viewer.g.dart  text eol=lf

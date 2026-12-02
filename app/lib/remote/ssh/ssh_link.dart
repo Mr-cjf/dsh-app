@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:dsh_client/dsh_client.dart';
 
 import '../../l10n/l10n.dart';
+import '../../state/rust_mux_bridge.dart';
 import '../link_status.dart';
 import 'local_forward.dart';
 import 'remote_bootstrap.dart';
@@ -31,8 +32,18 @@ typedef DshClientConnector = Future<DshClient> Function({
   required String hostHeader,
 });
 
-Future<DshClient> _defaultConnector({required Uri baseUri, required String token, required String hostHeader}) =>
-    DshClient.connect(baseUri: baseUri, token: token, hostHeader: hostHeader);
+Future<DshClient> _defaultConnector({
+  required Uri baseUri,
+  required String token,
+  required String hostHeader,
+}) async {
+  return DshClient.connect(
+    baseUri: baseUri,
+    token: token,
+    hostHeader: hostHeader,
+    readyState: await newMuxReadyState(),
+  );
+}
 
 /// Trust-on-first-use check against the pinned fingerprint.
 enum HostKeyVerdict { trusted, unknown, mismatch }

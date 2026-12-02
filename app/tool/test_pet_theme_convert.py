@@ -172,7 +172,7 @@ class MappingTest(unittest.TestCase):
         states = self.pack['states']
         self.assertEqual(states['thinking'], ['think', 'think2'])
         self.assertEqual(states['attention'], ['done', 'done2'])
-        # dizzy is not a dsh-Go state: it must not leak into the pack.
+        # dizzy is not a DSH App state: it must not leak into the pack.
         self.assertNotIn('dizzy', states)
 
     def test_tiers_are_high_first_and_drop_duplicate_variants(self):

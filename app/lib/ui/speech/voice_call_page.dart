@@ -37,7 +37,6 @@ import '../../state/notify_state.dart';
 import '../../state/voice_settings.dart';
 import '../../state/voice_state.dart';
 import '../chat/voice/voice_bridge.dart';
-import '../companion/companion_ask.dart';
 import '../fx/voice_ring/voice_ring.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
@@ -47,6 +46,7 @@ import '../../usage/usage_stats.dart';
 import '../../voice/live_words.dart';
 import '../../voice/live_words_model.dart';
 import '../../voice/streaming_pcm.dart';
+import 'call/call_ask.dart';
 import 'call/call_backdrop.dart';
 import 'call/call_parts.dart';
 import 'call/call_transcript.dart';
@@ -643,7 +643,7 @@ class _VoiceCallPageState extends ConsumerState<VoiceCallPage> with WidgetsBindi
                       if (sessionId != null)
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-                          child: CompanionAsk(sessionId: sessionId),
+                          child: CallAsk(sessionId: sessionId),
                         ),
                       const SizedBox(height: 26),
                       Row(

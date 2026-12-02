@@ -76,7 +76,17 @@ class SshConnectParams {
   final String username;
   final SshAuthMethod auth;
   final SshSecrets secrets;
+
+  /// Honoured by the Dart SSH transport. The Rust transport currently always
+  /// negotiates delayed `zlib@openssh.com` (advertised with `none` as fallback,
+  /// activated after authentication), because its native entry point takes no
+  /// compression flag and the Rust side defaults to on. A host that turns this
+  /// off is therefore still compressed over Rust.
+  /// TODO(rust-ssh-gap): pass the per-host preference through
+  /// `ssh_begin_host_key` (needs the FRB surface and generated bindings
+  /// extended) so the Rust transport honours it too.
   final bool compression;
+
   final Duration connectTimeout;
 }
 

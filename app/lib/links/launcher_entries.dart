@@ -4,8 +4,9 @@
 // screenshot taken explicitly from the floating pet. Native
 // side: android/.../shortcuts/ (EntryActivity, ShortcutsPlugin — MethodChannel
 // `dsh/shortcuts`) and tile/NewChatTileService.kt. Routed by
-// lib/ui/shell/system_entry_host.dart. HarmonyOS has the two static shortcuts
-// (ohos/.../ShortcutsPlugin.ets): no tile, and no public API for recent ones.
+// lib/ui/shell/system_entry_host.dart. The HarmonyOS host has neither
+// shortcuts nor a tile: the `dsh/shortcuts` channel is missing there, so no
+// entry arrives and setRecent reports false.
 
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';

@@ -6,13 +6,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../remote/session_backup/backup_store.dart';
+import '../remote/session_backup/rust_backup_backend.dart';
+import '../rust_core/rust_core_bootstrap.dart';
 import 'hosts_state.dart';
 import 'read_list_identity.dart';
 
 final sessionBackupStoreProvider = FutureProvider<SessionBackupStore>((ref) async {
   final secrets = ref.watch(secretStoreProvider);
   final root = await getApplicationSupportDirectory();
-  return SessionBackupStore.open(Directory('${root.path}/session-backups'), secrets);
+  // Where the core ships, it owns the encrypted file layer; every other host
+  // keeps the pure Dart backend. The choice is made once, before any file is
+  // opened, and a failed core start has no Dart fallback.
+  return SessionBackupStore.open(
+    Directory('${root.path}/session-backups'),
+    secrets,
+    backend: RustCoreBootstrap.instance.nativeAvailable ? RustBackupBackend.new : null,
+  );
 });
 
 final sessionBackupSessionProvider = StreamProvider.autoDispose<RemoteHostSession?>((ref) {

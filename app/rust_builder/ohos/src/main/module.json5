@@ -1,0 +1,15 @@
+// NOTE (Windows): authored without DevEco Studio/OHOS SDK. Not built or
+// validated here; verify on the OHOS side.
+//
+// HAR module name matches the Flutter package name so flutter-hvigor-plugin's
+// includeNode() can resolve it; the native library is libdsh_core.so.
+{
+  "module": {
+    "name": "rust_lib_dsh_core",
+    "type": "har",
+    "deviceTypes": [
+      "default",
+      "tablet"
+    ]
+  }
+}

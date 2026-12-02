@@ -230,8 +230,9 @@ class _ActivityStripState extends State<ActivityStrip> {
             duration: AppMotion.of(context, AppMotion.standard),
             curve: AppMotion.std,
             builder: (context, t, _) => Padding(
-              // 9 + mark: the mark's own air makes up the difference; without
-              // it both ends are 14.
+              // With the mark: 9 + 20 + 11 = 40 = DockMetrics.textStart, where
+              // the bars docked above start their text; the mark keeps their
+              // glyph column. Without it the space goes too, both ends 14.
               padding: EdgeInsets.fromLTRB(14 - 5 * t, 6, 14, 6),
               child: Row(
                 children: [
@@ -247,7 +248,9 @@ class _ActivityStripState extends State<ActivityStrip> {
                             children: [
                               // 墨色深浅随档位:等你时最淡,出字越快越实。
                               BrandMark(size: 20, color: ink.withValues(alpha: _inkFor(widget.speedLevel))),
-                              const SizedBox(width: 6),
+                              // Grows with the fold: at rest 11, so the text
+                              // lands on textStart (see the padding above).
+                              SizedBox(width: 6 + 5 * t),
                             ],
                           ),
                         ),

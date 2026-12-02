@@ -1,6 +1,6 @@
 # DSH Go 插件市场
 
-> 2026-10-30。研究在 [../research/plugin-market.md](../research/plugin-market.md)，App 现有市场在 `app/lib/state/plugins_state.dart`（读 dshfind 的格式 1 索引）和 `app/lib/ui/plugins/market_tab.dart`。生图生视频插件见 [media-generation.md](media-generation.md)。
+> 2026-10-30。研究在 `docs/research/plugin-market.md`（已移除），App 现有市场在 `app/lib/state/plugins_state.dart`（读 dshfind 的格式 1 索引）和 `app/lib/ui/plugins/market_tab.dart`。生图生视频插件见 [media-generation.md](media-generation.md)。
 
 ## 1. 已定的事（owner，10-30）
 

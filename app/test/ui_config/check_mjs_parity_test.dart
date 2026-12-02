@@ -95,7 +95,7 @@ void main() {
       File(checker).copySync('${scripts.path}/check.mjs');
       File('$appDir/assets/skills/dsh-go-ui/schema.json').copySync('${home.path}/skills/dsh-go-ui/schema.json');
       Directory('${home.path}/dsh-go').createSync();
-      File('${home.path}/dsh-go/ui.json').writeAsStringSync('{"version": 1, "hide": ["whaleTail"]}');
+      File('${home.path}/dsh-go/ui.json').writeAsStringSync('{"version": 1, "hide": ["activityStrip"]}');
 
       final env = {...Platform.environment}..remove('DSH_HOME');
       final installed = await Process.run(

@@ -983,7 +983,7 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
 
     final bubble = shown && !_dragging ? pet.bubble : null;
     const room = 160.0;
-    // Over the head, and over what the state holds up (Deepy's 「!」, a
+    // Over the head, and over what the state holds up (the pet's 「!」, a
     // thought cloud): the higher of the body and the state's own art.
     final stateAnim = _variant ?? pack.animFor(pet.state, tier: pet.tier);
     final headArt = math.min(pack.contentBox.top, stateAnim.box.top) * s;

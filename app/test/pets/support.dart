@@ -32,8 +32,7 @@ export '../chat/support/harness.dart' show testApp, usePhoneView, testTheme;
 PetPack diskPack(String id) =>
     PetPack.parse(jsonDecode(File('assets/pets/$id/pack.json').readAsStringSync()) as Map<String, Object?>);
 
-final deepy = diskPack('deepy-whale');
-final girl = diskPack('whale-girl');
+final dsh = diskPack(defaultPetId);
 
 /// Decodes [anims] of [pack] (default: every animation it may play in a test).
 Future<void> warmSheets(WidgetTester tester, PetPack pack, [Iterable<PetAnimation>? anims]) async {

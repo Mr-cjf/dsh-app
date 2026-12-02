@@ -203,7 +203,7 @@ void main() {
     await until(() => reads.isNotEmpty);
     expect(reads.last, isA<UiConfigAbsent>());
     await until(() => host.watchRequests.contains(customPath));
-    host.write(customPath, '{"version": 1, "hide": ["whaleTail"]}');
+    host.write(customPath, '{"version": 1, "hide": ["activityStrip"]}');
     await until(() => lastText() != null);
     host.delete(customPath);
     await until(() => reads.last is UiConfigAbsent);
@@ -215,7 +215,7 @@ void main() {
     start();
     await until(() => reads.isNotEmpty);
     expect(reads.last, isA<UiConfigAbsent>());
-    host.write(customPath, '{"version": 1, "hide": ["whaleTail"]}');
+    host.write(customPath, '{"version": 1, "hide": ["activityStrip"]}');
     await until(() => lastText() != null);
     await until(() => host.watchRequests.contains(customPath));
     host.write(customPath, '{"version": 1, "hide": ["goalBar"]}');
@@ -250,7 +250,7 @@ void main() {
     host
       ..endpoints = {'workspaceFiles/read'}
       ..pageLines = 3;
-    final text = ['{', '"version": 1,', '"hide": [', '"whaleTail",', '"goalBar"', ']', '}'].join('\n');
+    final text = ['{', '"version": 1,', '"hide": [', '"activityStrip",', '"goalBar"', ']', '}'].join('\n');
     host.write(customPath, text);
     start(poll: const Duration(hours: 1));
     await until(() => lastText() != null);

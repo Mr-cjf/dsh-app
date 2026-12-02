@@ -30,6 +30,10 @@ void main() {
     reads = 0;
     carrier.handlers['pluginManager/listBundles'] = (_) => ++reads == 1 ? first.future : [bundleJson('new-plugin')];
     container = ProviderContainer(overrides: pluginOverrides(fakeHost(client)));
+    // postTest (which asserts no Timer is pending) runs after user addTearDown
+    // callbacks but before the suite-level tearDown. Dispose here so the mux
+    // subscription's zero-duration Riverpod refresh is cancelled in time.
+    addTearDown(container.dispose);
     container.listen(installedPluginsProvider, (_, _) {});
     await tester.pump();
     expect(reads, 1);

@@ -219,7 +219,7 @@ void main() {
           body: Builder(
             builder: (context) => Center(
               child: TextButton(
-                onPressed: () => showPetMenu(context, pack: girl),
+                onPressed: () => showPetMenu(context, pack: dsh),
                 child: const Text('打开'),
               ),
             ),

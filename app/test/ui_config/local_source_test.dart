@@ -73,7 +73,7 @@ void main() {
     await until(() => lastText() != null);
     final before = reads.length;
     for (var i = 0; i < 10; i++) {
-      config().writeAsStringSync('{"version": 1, "hide": ["whaleTail"], "n": $i}');
+      config().writeAsStringSync('{"version": 1, "hide": ["activityStrip"], "n": $i}');
     }
     await until(() => lastText()?.contains('"n": 9') ?? false);
     await Future<void>.delayed(const Duration(milliseconds: 200));

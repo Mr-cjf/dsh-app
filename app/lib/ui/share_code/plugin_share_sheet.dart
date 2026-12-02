@@ -94,6 +94,9 @@ class _PluginShareSheetState extends ConsumerState<PluginShareSheet> {
   late SharedPlugin _plugin = widget.plugin;
   late PluginShare _payload = PluginShare(widget.plugin);
 
+  /// 「图片」 is being built: the action is disabled until the codec answers.
+  bool _openingImage = false;
+
   @override
   void initState() {
     super.initState();
@@ -111,10 +114,36 @@ class _PluginShareSheetState extends ConsumerState<PluginShareSheet> {
     );
   }
 
+  /// Builds the card for 「图片」: the link needs the share codec (the core on
+  /// Android), so the action waits for it and fails loudly instead of opening a
+  /// card without a link.
+  Future<void> _openImage(MarketEntry card) async {
+    if (_openingImage) return;
+    setState(() => _openingImage = true);
+    try {
+      final content = await pluginCardContent(context, card, webLink: widget.webLink);
+      if (!mounted) return;
+      setState(() => _openingImage = false);
+      SheetNavigator.of(context).push(
+        (page) => ShareImagePage(
+          content: content,
+          linkText: pluginShareText(card, webLink: widget.webLink),
+        ),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _openingImage = false);
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(content: Text(context.l10n.viewShareImageFailed)),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final p = _plugin;
+    final card = widget.card;
     return SafeArea(
       top: false,
       child: Column(
@@ -143,15 +172,7 @@ class _PluginShareSheetState extends ConsumerState<PluginShareSheet> {
               payload: _payload,
               title: p.displayTitle,
               webLink: widget.webLink,
-              onImage: switch (widget.card) {
-                final card? => () => SheetNavigator.of(context).push(
-                  (page) => ShareImagePage(
-                    content: pluginCardContent(page, card, webLink: widget.webLink),
-                    linkText: pluginShareText(card, webLink: widget.webLink),
-                  ),
-                ),
-                null => null,
-              },
+              onImage: card == null || _openingImage ? null : () => unawaited(_openImage(card)),
             ),
           ),
           const SizedBox(height: 20),

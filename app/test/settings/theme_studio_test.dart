@@ -5,7 +5,6 @@ import 'dart:typed_data';
 import 'package:dsh_app/themes/theme_library.dart';
 import 'package:dsh_app/ui/chat/empty_state.dart';
 import 'package:dsh_app/ui/chat/render/code_block.dart';
-import 'package:dsh_app/ui/chat/widgets/whale_tail.dart';
 import 'package:dsh_app/ui/common/app_sheet.dart';
 import 'package:dsh_app/ui/settings/appearance/theme_studio_colors.dart';
 import 'package:dsh_app/ui/settings/appearance/theme_studio_controller.dart';
@@ -56,8 +55,6 @@ Future<void> _openStudio(WidgetTester tester) async {
 }
 
 void main() {
-  setUpAll(WhaleSprites.load);
-
   testWidgets('closing asks first once the draft has changed, and not before', (tester) async {
     await _openStudio(tester);
     await tester.binding.handlePopRoute();

@@ -14,8 +14,8 @@ import 'package:dsh_app/ui/chat/render/markdown_body.dart';
 import 'package:dsh_app/ui/chat/widgets/assistant_message.dart';
 import 'package:dsh_app/ui/chat/widgets/attachments.dart';
 import 'package:dsh_app/ui/chat/widgets/user_bubble.dart';
-import 'package:dsh_app/ui/chat/widgets/whale_tail.dart';
 import 'package:dsh_app/ui/common/status_dot.dart';
+import 'package:dsh_app/ui/shell/brand_mark.dart';
 import 'package:dsh_app/ui/theme/app_icons.dart';
 import 'package:dsh_app/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
@@ -134,7 +134,6 @@ T _decorationOf<T extends Decoration>(WidgetTester tester, Finder within) => tes
 void main() {
   setUpAll(() async {
     await loadTestFonts();
-    await WhaleSprites.load();
     chatClock = () => DateTime(2026, 10, 23, 15, 20);
   });
 
@@ -439,7 +438,7 @@ void main() {
     expect(find.text('见字如面'), findsOneWidget);
     expect(find.text('落笔吧'), findsOneWidget);
     expect(find.text('墨'), findsOneWidget);
-    expect(find.byType(WhaleTail), findsNothing);
+    expect(find.byType(BrandMark), findsNothing);
     final theme = Theme.of(tester.element(find.byType(ChatEmptyState)));
     final seal = find.ancestor(of: find.text('墨'), matching: find.byType(DecoratedBox)).first;
     final sealDecoration = tester.widget<DecoratedBox>(seal).decoration as ShapeDecoration;

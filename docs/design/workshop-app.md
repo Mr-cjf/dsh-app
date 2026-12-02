@@ -198,15 +198,15 @@ token 的本地格式门与 Worker 一致，为 1–255 个 `[A-Za-z0-9_]` 字�
 
 ## 测试覆盖
 
-- `app/test/workshop/`：`workshop_models_test.dart`（模型与版本比较）、`workshop_client_test.dart`（目录缓存与离线重启、撤回与 `blockedVersions`、重定向不带 token、凭据与投稿 API、分页与响应上限）、`workshop_http_test.dart`（超时后晚到的请求、请求头失败时关闭请求）、`workshop_repository_test.dart`（续传 / 校验 / 取消、低空间、下载中撤回、离线浏览与拒绝离线安装、已装撤回状态、卸载、ENOSPC 映射、伙伴导出的 PNG 门）、`workshop_export_test.dart`（导出目标队列、提交处再次检查目标、悬空链接）、`github_device_flow_test.dart`（设备码请求、验证页主机门、pending → slow_down → token、过期与拒绝、取资料）。
+- `app/test/workshop/`：`workshop_models_test.dart`（模型与版本比较）、`workshop_client_test.dart`（目录缓存与离线重启、撤回与 `blockedVersions`、重定向不带 token、凭据与投稿 API、分页与响应上限）、`workshop_http_test.dart`（超时后晚到的请求、请求头失败时关闭请求）、`workshop_repository_test.dart`（续传 / 校验 / 取消、低空间、下载中撤回、离线浏览与拒绝离线安装、已装撤回状态、卸载、ENOSPC 映射）、`workshop_export_test.dart`（导出目标队列、提交处再次检查目标、悬空链接）、`github_device_flow_test.dart`（设备码请求、验证页主机门、pending → slow_down → token、过期与拒绝、取资料）。
 - `app/test/state/workshop_account_state_test.dart`：恢复与坏记录、登录全程与存储、过期 / 拒绝 / 未配置 / 网络、取消后不再领取 token、登出与 `markInvalid` 删除存储。
 - `app/test/workshop/workshop_installed_test.dart`：混合健康条目、坏收据、坏包与无收据本地包，核对逐条错误、可信身份匹配及有效收据的卸载围栏；单条读取失败在委托边界注入，根目录失败和意外 `StateError` 继续传播。
 - 公开预览测试覆盖 descriptor / capability 解析、未知 kind、同源纯地址、旧缓存 ETag 迁移、写前与写后错误、单 ZIP 准备、固定成员冲突，以及真实发布 controller 的选择 / 替换 / 移除、pending / busy 和恢复围栏；图像及 HTTP 替身不构成浏览器或真机显示验收。
 - `app/test/pets/pet_workshop_export_test.dart`：宠物导出。
-- `app/test/companion/companion_workshop_test.dart`：伙伴的完整性门、解压写入失败时的存储错误映射（部分写入、errno 28 / 5、主错误加 close 失败、仅 close 失败、归档错误，并核对旧包与收据逐字节不变、staging 清理）、导出往返与隐私哨兵、换包门（停止读取者、中断恢复、同 root 共享队列与 revision）。这几项使用实际 `ArchiveFile`、真实临时 ZIP / 文件及 `FileHandle` 委托；注入失败不是实盘耗尽测量。
+- （已移除）原 `app/test/companion/companion_workshop_test.dart`：伙伴的完整性门、解压写入失败时的存储错误映射（部分写入、errno 28 / 5、主错误加 close 失败、仅 close 失败、归档错误，并核对旧包与收据逐字节不变、staging 清理）、导出往返与隐私哨兵、换包门（停止读取者、中断恢复、同 root 共享队列与 revision）。这几项使用实际 `ArchiveFile`、真实临时 ZIP / 文件及 `FileHandle` 委托；注入失败不是实盘耗尽测量。
 - `app/test/workshop/workshop_export_contract_test.dart` 的三项 App 测试覆盖普通宠物导出、Unicode 路径和宠物待机预览准备。显式设置 `DSH_WORKSHOP_CONTRACT_OUT` 到空目录时，保存真实 App 导出的 `pet.zip`、`pet-unicode.zip`、`pet-idle.zip` 三份 ZIP 和各自 `.metadata.json`；未设置时仍执行 App 往返和准备断言，不留下文件。随后 `services/share-worker/test/workshop-export-contract.test.ts` 的三项测试从同一个 `DSH_WORKSHOP_CONTRACT_OUT` 目录消费这三份原字节，核对 metadata、ZIP 身份、包校验和声明的预览。Worker 未设置该环境变量时三项都 skip，不算跨运行时验收；显式设置后缺文件或校验不符必须失败。Unicode 用例保留引用路径及原始资源字节。合成 MOC 仅用于格式合同，不能运行 Core。跨运行时往返需要「同一份 App 导出字节被 Worker 接受」的记录才算证据，Node 自行生成的 ZIP 不算。复现时先用 `cd app && DSH_WORKSHOP_CONTRACT_OUT=<空目录> flutter test test/workshop/workshop_export_contract_test.dart` 产出三份文件，再用 `cd services/share-worker && DSH_WORKSHOP_CONTRACT_OUT=<同一目录> npx vitest run test/workshop-export-contract.test.ts` 消费；只跑 Worker 而没先导出时三项 skip，目录里已有同名文件会让 App 导出以 `contract_output_exists` 失败。
 - `app/test/ui/workshop/`：`workshop_browse_test.dart`（目录各状态、刷新失败保留旧行、安装与覆盖确认）、`workshop_installed_test.dart`（各行状态、更新、卸载及其结果）、`workshop_mine_test.dart`（登录与同意两道门、列表、撤回及结果未知）、`workshop_report_test.dart`（举报表单与结果未知）、`workshop_publish_test.dart`（投稿页每一步、未完成投稿、结果未知、360dp 宽 1.3 倍字号不溢出）。控制器用状态层自己的替身，不开网络、不写文件。
-- `app/test/companion/companion_room_guard_test.dart`：从工坊返回、素材包已换时小屋重建舞台。
+- （已移除）原 `app/test/companion/companion_room_guard_test.dart`：从工坊返回、素材包已换时小屋重建舞台。
 
 ## 真机上要看的
 

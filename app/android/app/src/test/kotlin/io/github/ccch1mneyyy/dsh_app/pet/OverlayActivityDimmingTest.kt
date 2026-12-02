@@ -12,7 +12,7 @@ class OverlayActivityDimmingTest {
     private val dim = OverlayMachine.DIM_AFTER_MS
 
     private fun push(active: Boolean, state: String = if (active) "working" else "idle") =
-        PetPush("whale-girl", state, 1, null, "s1", null, active, "medium")
+        PetPush("dsh-pet", state, 1, null, "s1", null, active, "medium")
 
     private fun ready(always: Boolean = false) = OverlayMachine().apply {
         enabled = true

@@ -10,7 +10,6 @@ import 'package:dsh_app/state/attachments.dart';
 import 'package:dsh_app/state/compose_inbox.dart';
 import 'package:dsh_app/ui/chat/chat_screen.dart';
 import 'package:dsh_app/ui/chat/empty_state.dart' show chatClock;
-import 'package:dsh_app/ui/chat/widgets/whale_tail.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,7 +36,6 @@ Future<Uint8List> _photo(Color top, Color bottom) async {
 void main() {
   setUpAll(() async {
     await loadTestFonts();
-    await WhaleSprites.load();
     chatClock = () => DateTime(2026, 10, 24, 15, 20);
   });
   setUp(() => SharedPreferences.setMockInitialValues({}));

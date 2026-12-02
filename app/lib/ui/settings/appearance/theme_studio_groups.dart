@@ -1079,7 +1079,7 @@ class StudioEmptyStateGroup extends _Group {
         StudioChoice<ThemeHeroStyle>(
           label: _t('主视觉', 'Hero'),
           items: [
-            (ThemeHeroStyle.whale, _t('鲸尾', 'Whale')),
+            (ThemeHeroStyle.whale, _t('终端', 'Terminal')),
             (ThemeHeroStyle.badge, _t('徽章', 'Badge')),
             (ThemeHeroStyle.glyph, _t('文字', 'Glyph')),
             (ThemeHeroStyle.seal, _t('印章', 'Seal')),

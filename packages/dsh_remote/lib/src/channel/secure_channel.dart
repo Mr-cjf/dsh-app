@@ -57,6 +57,7 @@ class SecureChannel {
     required String hostDeviceId,
     required String hostIdentityKey,
     Duration timeout = const Duration(seconds: 10),
+    NoiseSessionFactory? noiseFactory,
   }) async {
     final info = transport.info;
     if (info.localDeviceId != clientDeviceId || info.remoteDeviceId != hostDeviceId) {
@@ -67,10 +68,9 @@ class SecureChannel {
         retryable: false,
       );
     }
-    final NoiseIkSession noise;
+    final NoiseSession noise;
     try {
-      noise = NoiseIkSession(
-        role: NoiseRole.initiator,
+      noise = (noiseFactory ?? const DartNoiseSessionFactory()).createInitiator(
         localPrivateKey: clientPrivateKey,
         localPublicKey: clientPublicKey,
         remotePublicKey: hostIdentityKey,
@@ -86,7 +86,7 @@ class SecureChannel {
   }
 
   final SecureHandshakeTransport _transport;
-  final NoiseIkSession _noise;
+  final NoiseSession _noise;
   final SecureMessageCodec _incoming = SecureMessageCodec();
   final SecureMessageCodec _outgoing = SecureMessageCodec();
   Completer<void>? _handshakeDone;

@@ -15,12 +15,12 @@ import '../../l10n/l10n.dart';
 import '../../links/app_links.dart';
 import '../../rust_core/rust_core_bootstrap.dart';
 import '../../share_code/conversation_share.dart';
+import '../../share_code/rust_share_codec.dart';
 import '../../share_code/share_code_state.dart';
 import '../../share_code/share_codec.dart';
 import '../../share_code/share_link.dart';
 import '../../share_code/share_models.dart';
 import '../../share_code/share_net.dart';
-import '../../src/rust/api/share_code_api.dart';
 import '../replay/replay_page.dart' show openConversationReplay;
 import 'import_sheet.dart';
 
@@ -44,9 +44,15 @@ Future<bool> openShareLink(BuildContext context, ShareLink link) async {
     if (!context.mounted) return true;
     // A short inline code is already on the device. Starting an isolate for a
     // few hundred bytes delays the share sheet (and can outlive a quick route
-    // change); keep Gists and larger imports off the UI isolate.
-    final input = (text, context.l10n.pluginsChat);
-    final decoded = !link.isGist && text.length <= 512 ? _decodeText(input) : await compute(_decodeText, input);
+    // change); keep Gists and larger imports off the UI isolate. Only the Dart
+    // steps move to a worker: the core stays on this isolate.
+    final inline = !link.isGist && text.length <= 512;
+    final fallbackTitle = context.l10n.pluginsChat;
+    final decoded = _coreDecodes
+        ? await _decodeTextWithCore(text, fallbackTitle, inline: inline)
+        : inline
+        ? _decodeText((text, fallbackTitle))
+        : await compute(_decodeText, (text, fallbackTitle));
     if (!context.mounted) return true;
     await _open(context, decoded, origin: link.isGist ? ShareOrigin.gist : ShareOrigin.link);
   } catch (e) {
@@ -63,7 +69,7 @@ Future<bool> openShareFile(BuildContext context, File file) async {
     final bytes = await file.readAsBytes();
     if (!context.mounted) return true;
     final fallbackTitle = context.l10n.pluginsChat;
-    final decoded = _coreDecodesFiles
+    final decoded = _coreDecodes
         ? await _decodeFileWithCore(bytes, fallbackTitle)
         : await compute(_decodeBytes, (bytes, fallbackTitle));
     if (!context.mounted) return true;
@@ -74,30 +80,38 @@ Future<bool> openShareFile(BuildContext context, File file) async {
   return true;
 }
 
-/// Where the Rust core does the wire layer (`share_code_api.dart`): Android
-/// only. `Platform.isAndroid`, not `defaultTargetPlatform`, because a Flutter
-/// test run reports the latter as Android on any host and would then start the
-/// core off-device.
-bool get _coreDecodesFiles => Platform.isAndroid;
+/// Whether the core does the wire layer: [RustCoreBootstrap.nativeAvailable],
+/// the same gate [RustShareCodec] uses — not a platform check, and not
+/// `defaultTargetPlatform`: a Flutter test run reports the latter as Android
+/// on any host and would then start the core off-device.
+bool get _coreDecodes => RustCoreBootstrap.instance.nativeAvailable;
 
 /// The core inflates and checks the code; the envelope, the JSON and the
 /// assets stay Dart's. Both Dart steps are on a worker: a worker never starts
-/// or calls the core ([RustCoreBootstrap] is main-isolate only).
+/// or calls the core ([RustCoreBootstrap] is main-isolate only), so the codec
+/// runs here, on the main isolate.
 Future<Object> _decodeFileWithCore(Uint8List bytes, String fallbackTitle) async {
   final (code, written, assets) = await compute(_readEnvelope, bytes);
-  await RustCoreBootstrap.instance.ensureInitialized();
-  final out = await shareCodeDecode(code: code, conversation: true);
-  final error = out.error;
-  // The core answers with exactly one of the two fields.
-  if (error != null) throw ShareDecodeException(error);
-  return compute(_decodeCoreBody, (out.body!, written, assets, fallbackTitle));
+  final body = await RustShareCodec.instance.decodeBody(code, conversation: true);
+  return compute(_decodeCoreBody, (body, written, assets, fallbackTitle));
+}
+
+/// The link reader's core path: the same split as [_decodeFileWithCore], with
+/// the envelope and the model on this isolate only for a short inline code.
+Future<Object> _decodeTextWithCore(String text, String fallbackTitle, {required bool inline}) async {
+  final (code, written, assets) = inline ? _readEnvelopeText(text) : await compute(_readEnvelopeText, text);
+  final body = await RustShareCodec.instance.decodeBody(code, conversation: true);
+  final input = (body, written, assets, fallbackTitle);
+  return inline ? _decodeCoreBody(input) : await compute(_decodeCoreBody, input);
 }
 
 /// A conversation file always decodes under the conversation limits.
-(String, String, Map<Object?, Object?>?) _readEnvelope(Uint8List bytes) {
-  final envelope = readShareEnvelope(_decodeUtf8(bytes));
-  // The core does not trim; Dart hands it the trimmed code. Everything after
-  // that sees the code as written, as `decodeShareJson(envelope.code)` does.
+(String, String, Map<Object?, Object?>?) _readEnvelope(Uint8List bytes) => _readEnvelopeText(_decodeUtf8(bytes));
+
+/// The core does not trim; Dart hands it the trimmed code. Everything after
+/// that sees the code as written, as `decodeShareJson(envelope.code)` does.
+(String, String, Map<Object?, Object?>?) _readEnvelopeText(String text) {
+  final envelope = readShareEnvelope(text);
   return (envelope.code.trim(), envelope.code, envelope.assets);
 }
 

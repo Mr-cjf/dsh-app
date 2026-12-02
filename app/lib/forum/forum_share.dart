@@ -13,7 +13,7 @@ import '../clipboard/paste_reader.dart';
 import '../links/app_links.dart' show linkRouterProvider;
 import '../state/android_features.dart';
 import '../l10n/l10n.dart';
-import '../share_code/share_codec.dart';
+import '../share_code/rust_share_codec.dart';
 import '../share_code/share_link.dart';
 import '../share_code/share_models.dart';
 
@@ -32,11 +32,12 @@ class ForumShareSummary {
 }
 
 /// Reads what it can from [link] without the network: inline codes decode
-/// locally; a Gist link only says it is a configuration.
-ForumShareSummary summarizeShareLink(ShareLink link, {String? label}) {
+/// locally (the core on Android, `RustShareCodec`); a Gist link only says it
+/// is a configuration.
+Future<ForumShareSummary> summarizeShareLink(ShareLink link, {String? label}) async {
   if (link.isGist) return ForumShareSummary(kind: ShareKind.profile, title: label ?? appL10n.stateConfigShare);
   try {
-    final payload = decodeShareCode(link.code!);
+    final payload = await RustShareCodec.instance.decodePayload(link.code!);
     switch (payload) {
       case PluginShare(:final plugin):
         return ForumShareSummary(
@@ -69,8 +70,8 @@ extension on String {
 
 /// The Markdown a post gets for [link]: a titled link on its own line (a
 /// custom title keeps Discourse from turning it into a onebox).
-String shareLinkMarkdown(ShareLink link) {
-  final summary = summarizeShareLink(link);
+Future<String> shareLinkMarkdown(ShareLink link) async {
+  final summary = await summarizeShareLink(link);
   final title = '${summary.kindLabel}：${summary.title}'.replaceAll(RegExp(r'[\[\]]'), '');
   return '[$title](${link.webLink})';
 }

@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/artifacts.dart' show saveWindowDismissed;
+import '../../share_code/rust_share_codec.dart';
 import '../../share_code/share_code_state.dart';
 import '../../share_code/share_codec.dart';
 import '../../share_code/share_link.dart';
@@ -52,7 +53,7 @@ class ShareCodePanel extends ConsumerStatefulWidget {
 enum _Done { copied, saved }
 
 class _ShareCodePanelState extends ConsumerState<ShareCodePanel> {
-  late String _code;
+  String? _code;
   ShareLink? _link;
   bool _fits = true;
   _Done? _done;
@@ -64,20 +65,42 @@ class _ShareCodePanelState extends ConsumerState<ShareCodePanel> {
   @override
   void initState() {
     super.initState();
-    _encode();
+    unawaited(_encode());
   }
 
   @override
   void didUpdateWidget(ShareCodePanel old) {
     super.didUpdateWidget(old);
-    if (!identical(old.payload, widget.payload)) _encode();
+    if (!identical(old.payload, widget.payload)) {
+      _code = null;
+      _link = null;
+      _fits = true;
+      _error = null;
+      unawaited(_encode());
+    }
   }
 
-  void _encode() {
-    _code = encodeShareCode(widget.payload);
-    final inline = ShareLink.inline(widget.payload.kind, _code);
-    _fits = widget.webLink != null || inline.webLink.length <= maxInlineLinkChars;
-    _link = _fits ? inline : null;
+  Future<void> _encode() async {
+    final payload = widget.payload;
+    try {
+      final code = await RustShareCodec.instance.encodePayload(payload);
+      if (!mounted || !identical(payload, widget.payload)) return;
+      final inline = ShareLink.inline(payload.kind, code);
+      setState(() {
+        _code = code;
+        _fits = widget.webLink != null || inline.webLink.length <= maxInlineLinkChars;
+        _link = _fits ? inline : null;
+        _error = null;
+      });
+    } catch (_) {
+      if (!mounted || !identical(payload, widget.payload)) return;
+      setState(() {
+        _code = null;
+        _link = null;
+        _fits = true;
+        _error = appL10n.pluginsShareSheetOpenFailed;
+      });
+    }
   }
 
   @override
@@ -144,6 +167,8 @@ class _ShareCodePanelState extends ConsumerState<ShareCodePanel> {
 
   Future<void> _share() async {
     if (_sharing) return;
+    final code = _code;
+    if (code == null && _web == null) return;
     setState(() {
       _sharing = true;
       _error = null;
@@ -154,7 +179,7 @@ class _ShareCodePanelState extends ConsumerState<ShareCodePanel> {
       if (_web != null) {
         await out.shareText(_shareText);
       } else {
-        final file = await out.write(_fileName, encodeShareFile(widget.payload, code: _code));
+        final file = await out.write(_fileName, encodeShareFile(widget.payload, code: code));
         await out.shareFile(file);
       }
       _shared();
@@ -171,6 +196,8 @@ class _ShareCodePanelState extends ConsumerState<ShareCodePanel> {
 
   Future<void> _save() async {
     if (_saving) return;
+    final code = _code;
+    if (code == null) return;
     setState(() {
       _saving = true;
       _error = null;
@@ -178,7 +205,7 @@ class _ShareCodePanelState extends ConsumerState<ShareCodePanel> {
     final out = ref.read(shareOutProvider);
     String? error;
     try {
-      await out.save(_fileName, encodeShareFile(widget.payload, code: _code));
+      await out.save(_fileName, encodeShareFile(widget.payload, code: code));
       _shared();
     } on PlatformException catch (e) {
       if (saveWindowDismissed(e)) {
@@ -198,7 +225,7 @@ class _ShareCodePanelState extends ConsumerState<ShareCodePanel> {
   }
 
   void _gistMade(String id) {
-    setState(() => _link = ShareLink.gist(id, _code.split('.').last));
+    setState(() => _link = ShareLink.gist(id, _code!.split('.').last));
   }
 
   @override
@@ -247,7 +274,7 @@ class _ShareCodePanelState extends ConsumerState<ShareCodePanel> {
               icon: AppIcons.share,
               label: l10n.commonShare,
               busy: _sharing,
-              onTap: _share,
+              onTap: _web != null || _code != null ? _share : null,
             ),
             if (widget.payload is! PluginShare)
               ShareAction(
@@ -256,7 +283,7 @@ class _ShareCodePanelState extends ConsumerState<ShareCodePanel> {
                 label: _done == _Done.saved ? l10n.commonSaved : l10n.pluginsSaveAsFile,
                 done: _done == _Done.saved,
                 busy: _saving,
-                onTap: _save,
+                onTap: _code == null ? null : _save,
               ),
           ],
         ),

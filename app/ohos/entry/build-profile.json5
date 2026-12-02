@@ -1,0 +1,18 @@
+{
+  "apiType": 'stageMode',
+  "buildOption": {
+    "resOptions": {
+      // restool's default pattern drops every dotfile; keep the explicit dot-file allowance.
+      "ignoreResourcePattern": [".DS_Store"]
+    },
+  },
+  "targets": [
+    {
+      "name": "default",
+      "runtimeOS": "HarmonyOS"
+    },
+    {
+      "name": "ohosTest",
+    }
+  ]
+}

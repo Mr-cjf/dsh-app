@@ -8,7 +8,6 @@ import 'package:dsh_app/state/connection_state.dart';
 import 'package:dsh_app/state/hosts_state.dart';
 import 'package:dsh_app/state/settings_state.dart';
 import 'package:dsh_app/ui/chat/chat_screen.dart';
-import 'package:dsh_app/ui/chat/widgets/whale_tail.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,7 +48,6 @@ void _useChinese() {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
-  setUpAll(WhaleSprites.load);
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   test('本机 connected in Chinese reads "This phone" after switching to English', () async {

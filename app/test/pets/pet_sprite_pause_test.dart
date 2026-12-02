@@ -14,7 +14,7 @@ import 'support.dart';
 const frameTime = Duration(minutes: 1);
 
 PetAnimation animation(String name, {bool loop = true}) {
-  final source = deepy.animFor(PetStateName.idle);
+  final source = dsh.animFor(PetStateName.idle);
   return PetAnimation(
     name: name,
     sheet: source.sheet,
@@ -36,7 +36,7 @@ Future<void> showSprite(WidgetTester tester, PetAnimation anim, {bool paused = f
           child: Center(
             child: PetSprite(
               key: const ValueKey('paused-sprite'),
-              pack: deepy,
+              pack: dsh,
               anim: anim,
               scale: 0.1,
               paused: paused,
@@ -82,7 +82,7 @@ void main() {
       showApp(tester);
       addTearDown(() => showApp(tester));
       final anim = animation('lifecycle-$background');
-      await warmSheets(tester, deepy, [anim]);
+      await warmSheets(tester, dsh, [anim]);
       await showSprite(tester, anim);
       await tester.pump(frameTime);
       final state = sprite(tester);
@@ -108,7 +108,7 @@ void main() {
     showApp(tester);
     addTearDown(() => showApp(tester));
     final anim = animation('inactive');
-    await warmSheets(tester, deepy, [anim]);
+    await warmSheets(tester, dsh, [anim]);
     await showSprite(tester, anim);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
     await tester.pump(frameTime);
@@ -120,7 +120,7 @@ void main() {
     showApp(tester);
     addTearDown(() => showApp(tester));
     final anim = animation('initial-hidden');
-    await warmSheets(tester, deepy, [anim]);
+    await warmSheets(tester, dsh, [anim]);
     hideApp(tester, AppLifecycleState.hidden);
     // A hidden binding normally defers builds, so force the initial mount to
     // exercise the sprite's initial lifecycle snapshot without a resume event.
@@ -138,7 +138,7 @@ void main() {
     showApp(tester);
     addTearDown(() => showApp(tester));
     final anim = animation('two-pause-gates');
-    await warmSheets(tester, deepy, [anim]);
+    await warmSheets(tester, dsh, [anim]);
     await showSprite(tester, anim);
     await tester.pump(frameTime);
     expect(sprite(tester).frame, 1);
@@ -165,7 +165,7 @@ void main() {
     addTearDown(() => showApp(tester));
     final anim = animation('lifecycle-finite', loop: false);
     var ended = 0;
-    await warmSheets(tester, deepy, [anim]);
+    await warmSheets(tester, dsh, [anim]);
     await showSprite(tester, anim, onEnd: () => ended++);
     await tester.pump(frameTime);
     await tester.pump(frameTime);
@@ -186,7 +186,7 @@ void main() {
 
   testWidgets('a long pause holds a nonzero frame and resumes without resetting', (tester) async {
     final anim = animation('pause-loop');
-    await warmSheets(tester, deepy, [anim]);
+    await warmSheets(tester, dsh, [anim]);
     await showSprite(tester, anim);
     await tester.pump(frameTime);
     expect(sprite(tester).frame, 1);
@@ -212,7 +212,7 @@ void main() {
   testWidgets('changing animation while paused discards the old frame and deadline', (tester) async {
     final first = animation('first');
     final second = animation('second');
-    await warmSheets(tester, deepy, [first, second]);
+    await warmSheets(tester, dsh, [first, second]);
     await showSprite(tester, first);
     await tester.pump(frameTime);
     expect(sprite(tester).frame, 1);
@@ -234,7 +234,7 @@ void main() {
     final anim = animation('finite', loop: false);
     var ended = 0;
     void onEnd() => ended++;
-    await warmSheets(tester, deepy, [anim]);
+    await warmSheets(tester, dsh, [anim]);
     await showSprite(tester, anim, onEnd: onEnd);
     await tester.pump(frameTime);
     await tester.pump(frameTime);

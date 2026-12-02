@@ -14,7 +14,6 @@ import 'runtime/local_paths.dart';
 import 'state/locale_state.dart';
 import 'ui/common/third_party_licenses.dart';
 import 'ui/fx/metal/metal_shader.dart';
-import 'ui/fx/waves/distortion_wave.dart';
 import 'ui/settings/font_licenses.dart';
 import 'ui/theme/theme.dart';
 
@@ -32,8 +31,7 @@ Future<void> _startApp() async {
   unawaited(Feel.load());
   registerThirdPartyLicenses();
   registerFontLicenses();
-  // The effects' shaders load now, so the first wave or metal word is not a plain fallback.
-  unawaited(DistortionWave.precache());
+  // The metal shader loads now, so the first metal word is not a plain fallback.
   unawaited(MetalShader.load());
   // Edge-to-edge with transparent system bars; pages refine the icon brightness
   // through AnnotatedRegion(dshSystemOverlay(...)).

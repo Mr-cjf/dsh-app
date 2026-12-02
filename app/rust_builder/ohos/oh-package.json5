@@ -1,0 +1,19 @@
+// NOTE (Windows): authored without DevEco Studio/ohpm. Not built or validated
+// here; verify on the OHOS side.
+//
+// Naming caveat: this package/HAR is rust_lib_dsh_core (the Flutter/Dart package
+// name), while the Rust crate and the produced shared library are dsh_core /
+// libdsh_core.so. Because the names differ, the Dart side must pass an explicit
+// externalLibrary when the default loader does not match (OHOS artifact:
+// libdsh_core.so). Do not change Dart code from here.
+{
+  "name": "rust_lib_dsh_core",
+  "version": "1.0.0",
+  "description": "Cargokit HAR wrapper for the dsh_core Rust crate.",
+  "main": "Index.ets",
+  "author": "",
+  "license": "AGPL-3.0-or-later",
+  "dependencies": {
+    "libdsh_core.so": "file:./src/main/cpp/types/libdsh_core"
+  }
+}

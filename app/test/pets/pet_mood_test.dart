@@ -579,12 +579,12 @@ void main() {
         target: const PetTarget(local, 's'),
         active: true,
         foreground: false,
-        packId: 'deepy-whale',
+        packId: 'dsh-pet',
       );
       final map = state.toMap();
       expect(map['state'], 'working');
       expect(map['tier'], 2);
-      expect(map['packId'], 'deepy-whale');
+      expect(map['packId'], 'dsh-pet');
       expect(map['size'], 'medium');
       expect(map['quiet'], false);
       expect((map['target']! as Map)['sessionId'], 's');

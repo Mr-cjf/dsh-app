@@ -11,7 +11,6 @@ import 'package:dsh_app/state/session_search.dart';
 import 'package:dsh_app/state/sessions_state.dart';
 import 'package:dsh_app/state/settings_state.dart';
 import 'package:dsh_app/ui/chat/chat_screen.dart';
-import 'package:dsh_app/ui/chat/widgets/whale_tail.dart' show WhaleSprites;
 import 'package:dsh_app/ui/session/session_detail_page.dart';
 import 'package:dsh_app/ui/settings/settings_screen.dart';
 import 'package:dsh_app/state/chat_state.dart';
@@ -55,6 +54,12 @@ void _golden(
       await pumpFrames(tester, 8);
       if (before != null) await before(tester);
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/${name}_$mode.png'));
+      // matchesGoldenFile runs through binding.runAsync, the only window after
+      // pumpFrames that can drain real async work: a queued fontsChange lands there
+      // and schedules a transient callback. Let real async settle, then pump the
+      // frame it scheduled, otherwise the leak check fails with a leftover callback.
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pump();
     });
   }
 }
@@ -78,7 +83,6 @@ class _Launcher extends StatelessWidget {
 void main() {
   setUpAll(() async {
     await loadTestFonts();
-    await WhaleSprites.load();
   });
   setUp(() {
     SharedPreferences.setMockInitialValues({});

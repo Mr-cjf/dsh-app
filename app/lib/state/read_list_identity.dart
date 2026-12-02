@@ -80,9 +80,13 @@ class _ResolvedDirectories {
 
 final _resolvedDirectoriesProvider = Provider((ref) => _ResolvedDirectories());
 
-typedef _ReadListMux = ({DshConnectionState state, MuxGeneration? generation});
+/// The smallest live view of a client's mux: its state and the generation that
+/// is ready right now (null while no generation is ready). Sharing this
+/// observation keeps callers from re-implementing the subscribe-then-sample
+/// race fix, and it starts nothing: it only listens to `mux.states`.
+typedef ReadListMux = ({DshConnectionState state, MuxGeneration? generation});
 
-final _readListMuxProvider = StreamProvider.autoDispose.family<_ReadListMux, DshClient>(
+final readListMuxProvider = StreamProvider.autoDispose.family<ReadListMux, DshClient>(
   (ref, client) => Stream.multi((controller) {
     // Subscribe and sample without an await gap; a lost state must not be
     // missed between the initial value and the following events.
@@ -113,7 +117,7 @@ HostConnection? readListConnection(AsyncValue<HostConnection?> value, HostRef se
 final readListLiveConnectionProvider = Provider<HostConnection?>((ref) {
   final connection = readListConnection(ref.watch(activeConnectionProvider), ref.watch(activeHostProvider));
   if (connection == null) return null;
-  final status = ref.watch(_readListMuxProvider(connection.client)).value?.state ?? connection.client.mux.state;
+  final status = ref.watch(readListMuxProvider(connection.client)).value?.state ?? connection.client.mux.state;
   if (status == DshConnectionState.reconnecting ||
       status == DshConnectionState.unauthorized ||
       status == DshConnectionState.closed) {
@@ -133,7 +137,7 @@ final readListIdentityProvider = Provider<ReadListIdentity?>((ref) {
     // A ready generation can change without changing the client/API object or
     // retained account display fields. Its identity proof must recompute now,
     // before a model response can be stamped with the old account's key.
-    ref.watch(_readListMuxProvider(connection.client));
+    ref.watch(readListMuxProvider(connection.client));
     final sub = connection.client.hostEvents.listen((event) {
       if (event is CredentialUpdatedEvent || event is UnknownHostEvent && event.event == 'credentials/record-updated') {
         if (ref.mounted) ref.read(readListCredentialEpochProvider.notifier).advance();

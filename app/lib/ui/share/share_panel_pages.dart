@@ -333,7 +333,7 @@ class _ShareLinkPageState extends State<ShareLinkPage> {
     super.initState();
     // The size (and whether it fits) shows before the link is made.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(_model.prepare());
+      if (mounted) _model.prepare().ignore();
     });
   }
 
@@ -531,7 +531,7 @@ class _ShareLinkPageState extends State<ShareLinkPage> {
 
 // ── 文件 ───────────────────────────────────────────────────────────────────
 
-/// 「文件」: a conversation as a dsh-go file, a web page or Markdown; a
+/// 「文件」: a conversation as a .dshgo file, a web page or Markdown; a
 /// delivered file as itself. Then 「保存」 / 「分享」.
 class ShareFilePage extends StatefulWidget {
   const ShareFilePage({super.key});
@@ -547,7 +547,7 @@ class _ShareFilePageState extends State<ShareFilePage> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _model.conversation != null) unawaited(_model.prepare());
+      if (mounted && _model.conversation != null) _model.prepare().ignore();
     });
   }
 
@@ -608,7 +608,9 @@ class _ShareFilePageState extends State<ShareFilePage> {
         ),
     ];
     final ready = artifact != null || built != null;
-    final idle = ready && !model.fileTooLarge;
+    // A failed build leaves no file to act on: keep the keys live so a retry
+    // can build it again.
+    final idle = (ready || model.error != null) && !model.fileTooLarge;
     final progress = model.progress;
     final String? error =
         model.error ??

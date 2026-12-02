@@ -281,7 +281,7 @@ App **没有**给用户单独的「导出宠物包」按钮。投稿时客户端
 |---|---|
 | `app/tool/pet-pack.rules.json` | 规则集（revision 3）：限制、必填、默认值、市场/本机差异的权威文字版 |
 | `app/test/pets/fixtures/pet-pack-local-v1.json` | 合法/非法包测试向量，每条标了 `parserValid` / `appImportValid` / `marketValid` |
-| `app/tool/make_pet_pack.py` | 内置两只宠物的构建管线（Clawd 主题 / 鲸娘横条 → 图集 + pack.json），需要 Pillow + numpy；不是通用校验器 |
+| `app/tool/make_pet_pack.py` | 宠物包构建库：测量帧并写出图集 + pack.json；仓库里随包的内置宠物只有 `dsh-pet`；由 `app/assets/skills/pet-theme/pet_theme_convert.py` 当库 import；需要 Pillow + numpy；不是通用校验器 |
 | `app/lib/pets/` | 校验、导入、Codex 转换、渲染的实际实现 |
 
 **导入后逐项自测**

@@ -679,7 +679,7 @@ final petScopedStateProvider = Provider.family<PetState, PetScope>((ref, scope) 
 /// The global state: the overlay's.
 final petStateProvider = Provider<PetState>((ref) => ref.watch(petScopedStateProvider(PetScope.global)));
 
-/// The pet is drawn on the chat page: the empty state's still whale tail
-/// steps aside — one mascot a screen. Hidden, 不显示 or 网页模式: the whale
+/// The pet is drawn on the chat page: the empty state's still BrandMark
+/// steps aside — one mascot a screen. Hidden, 不显示 or 网页模式: the mark
 /// is back.
 final petTakesWhaleProvider = Provider<bool>((ref) => ref.watch(petLayerShownProvider));

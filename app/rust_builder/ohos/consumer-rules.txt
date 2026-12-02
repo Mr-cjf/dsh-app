@@ -1,0 +1,5 @@
+# NOTE (Windows): authored without DevEco Studio. Not built or validated here;
+# verify on the OHOS side.
+#
+# Intentionally empty, matching the Cargokit OHOS HAR template. Rules listed
+# here are applied to consumers of this HAR.

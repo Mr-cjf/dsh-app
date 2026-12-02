@@ -60,7 +60,7 @@ Android `GlobalShellThrottle` 将所有 AI 会话的 shell 入口排成共享队
 
 ### iOS：先拿暂停收尾时间，再排队记录生命周期
 
-[EngineChannel](../../app/ios/Runner/EngineChannel.swift) 原先先排到引擎串行队列，再回主线程申请 `beginBackgroundTask`；引擎队列忙时，申请可能晚于系统暂停。现在在主线程后台入口立即申请，再异步传递后台观察。
+EngineChannel（`app/ios/Runner/EngineChannel.swift`，已移除） 原先先排到引擎串行队列，再回主线程申请 `beginBackgroundTask`；引擎队列忙时，申请可能晚于系统暂停。现在在主线程后台入口立即申请，再异步传递后台观察。
 
 该额度只用于记录暂停，不设置 `continued = true`，不伪报前台，不申请新权限。非运行引擎及时释放；旧异步清理只可结束自己捕获的额度，不能结束下一次离前台的新额度。已有前台、生命周期应答和到期释放路径保留。
 
@@ -85,11 +85,11 @@ Android `GlobalShellThrottle` 将所有 AI 会话的 shell 入口排成共享队
 已增加/接入的自动检查：
 
 - [Android 恢复策略测试](../../app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/runtime/RuntimeServiceRecoveryTest.kt)：快照往返、临时环境、撤销、保存失败和跨代/跨进程自动停止；由现有 Android JVM CI 编译运行。不是完整 Service 生命周期真机测试。
-- [iOS 暂停时序夹具](../../tooling/ios/engine-smoke/test-pause-task.py)：抽取真实生产方法，用确定性队列/UIKit 替身验证申请先于排队、到期、回前台、闲置、旧回调和系统拒绝；不能替代 iOS 系统实际授予额度。
-- [iOS 生命周期夹具](../../tooling/ios/engine-smoke/test-engine-background.py)：对真实 `EngineLifecycle` 做回环 HTTP 应答，22 步核对 PiP、持续任务、音频、定位四个来源独立授权和撤回；修正过时的初始化、应答结构和前后台断言。
-- [iOS 增强保护夹具](../../tooling/ios/engine-smoke/test-background-protection.py)：对生产控制器、音频协调器和生命周期执行系统边界替身检查，覆盖默认关闭、显式授权、后台有任务、结束释放、音频抢占/中断和定位撤回。三份 Swift 夹具接入 [iOS compile](../../.github/workflows/ios-compile.yml) 的 PR 也运行的 engine job。
+- iOS 暂停时序夹具（`tooling/ios/engine-smoke/test-pause-task.py`，已移除）：抽取真实生产方法，用确定性队列/UIKit 替身验证申请先于排队、到期、回前台、闲置、旧回调和系统拒绝；不能替代 iOS 系统实际授予额度。
+- iOS 生命周期夹具（`tooling/ios/engine-smoke/test-engine-background.py`，已移除）：对真实 `EngineLifecycle` 做回环 HTTP 应答，22 步核对 PiP、持续任务、音频、定位四个来源独立授权和撤回；修正过时的初始化、应答结构和前后台断言。
+- iOS 增强保护夹具（`tooling/ios/engine-smoke/test-background-protection.py`，已移除）：对生产控制器、音频协调器和生命周期执行系统边界替身检查，覆盖默认关闭、显式授权、后台有任务、结束释放、音频抢占/中断和定位撤回。三份 Swift 夹具接入 iOS compile（`.github/workflows/ios-compile.yml`，已移除）的 PR 也运行的 engine job。
 - [Dart 桥接](../../app/test/runtime/background_protection_test.dart)与[实际页面场景](../../app/test/settings/background_protection_page_test.dart)：区分开启/实际状态、老版本、权限拒绝、异步更新和恢复入口。
-- 鸿蒙既有 [资格](../../tooling/ohos/tests/lifecycle-host.test.mjs)、[任务 owner](../../tooling/ohos/tests/transient-task.test.mjs)、[通道](../../tooling/ohos/tests/runtime-channel.test.mjs)回归新增偏好与异步竞态断言，并接入 [主 CI](../../.github/workflows/ci.yml)；CI 先构建测试用 libz 边界，不能省略 addon 依赖。
+- 鸿蒙既有 资格（`tooling/ohos/tests/lifecycle-host.test.mjs`，已移除）、任务 owner（`tooling/ohos/tests/transient-task.test.mjs`，已移除）、通道（`tooling/ohos/tests/runtime-channel.test.mjs`，已移除）回归新增偏好与异步竞态断言，并接入 [主 CI](../../.github/workflows/ci.yml)；CI 先构建测试用 libz 边界，不能省略 addon 依赖。
 
 真机验收应分别覆盖：Android 熄屏/切网、只杀引擎与整个宿主、手动停止后不恢复、安装/重置/临时环境、旧自动停止；iOS 持续任务获准/拒绝/取消/到期、切后台时引擎队列繁忙、回前台再离开、PiP/录音/来电打断。不可用强制停止等价代替普通内存回收。
 

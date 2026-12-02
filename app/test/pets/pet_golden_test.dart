@@ -1,6 +1,6 @@
-// The chat page's pet, light and dark: both pets on the composer at the
-// three sizes, held up high (the lifted pose whole), on the run strip (the
-// whale tail steps aside), its bubble. Regenerate with
+// The chat page's pet, light and dark: on the composer at the three sizes,
+// held up high (the lifted pose whole), on the run strip, its bubble.
+// Regenerate with
 // `flutter test --update-goldens test/pets/pet_golden_test.dart`.
 //
 // With `--dart-define=PET_PREVIEW_OUT=/abs/dir` it also writes phone-sized
@@ -41,7 +41,7 @@ Future<ProviderContainer> scene(
   double dpr = 2,
   Iterable<String> warm = const [],
 }) async {
-  final p = pack ?? deepy;
+  final p = pack ?? dsh;
   tester.view.devicePixelRatio = dpr;
   tester.view.physicalSize = view * dpr;
   tester.view.padding = FakeViewPadding.zero;
@@ -107,7 +107,7 @@ void main() {
 
   for (final brightness in Brightness.values) {
     final tone = brightness.name;
-    for (final (pack, short) in [(deepy, 'deepy'), (girl, 'girl')]) {
+    for (final (pack, short) in [(dsh, 'dsh')]) {
       for (final size in PetSize.presets) {
         testWidgets('$short on the composer, ${size.name}, $tone', (tester) async {
           await scene(tester, pack: pack, size: size, brightness: brightness);
@@ -118,7 +118,7 @@ void main() {
 
     // Held up as high as it goes (the drag reaction is the lifted pose):
     // the whole pose is drawn, nothing above the head or at the sides cut.
-    for (final (pack, short) in [(deepy, 'deepy'), (girl, 'girl')]) {
+    for (final (pack, short) in [(dsh, 'dsh')]) {
       testWidgets('$short held up high, the lifted pose whole, $tone', (tester) async {
         final drag = pack.reaction('drag')!;
         await scene(tester, pack: pack, brightness: brightness, warm: [drag.name]);
@@ -148,8 +148,8 @@ void main() {
       });
     }
 
-    testWidgets('on the run strip, the whale tail aside, $tone', (tester) async {
-      final c = await scene(tester, brightness: brightness, config: const HarnessConfig(strip: true), warm: ['typing']);
+    testWidgets('on the run strip, $tone', (tester) async {
+      final c = await scene(tester, brightness: brightness, config: const HarnessConfig(strip: true), warm: ['working']);
       c
           .read(testSignalsProvider.notifier)
           .set(
@@ -208,9 +208,9 @@ void main() {
       await shot();
       await shoot(tester, '01-composer');
 
-      // 2. On the run strip, working (the whale tail aside).
+      // 2. On the run strip, working.
       await fresh();
-      var c = await shot(config: const HarnessConfig(strip: true), warm: ['typing']);
+      var c = await shot(config: const HarnessConfig(strip: true), warm: ['working']);
       c
           .read(testSignalsProvider.notifier)
           .set(
@@ -256,7 +256,7 @@ void main() {
 
       // 5. Held and dragged along.
       await fresh();
-      await shot(warm: ['react-drag']);
+      await shot(warm: ['drag']);
       final start = petCanvas(tester).center + const Offset(0, 8);
       final gesture = await tester.startGesture(start);
       await gesture.moveBy(const Offset(40, -16));
@@ -267,10 +267,10 @@ void main() {
       await gesture.up();
       await tester.pump(const Duration(milliseconds: 400));
 
-      // 6. Dark, on the strip, 鲸娘.
+      // 6. Dark, on the strip.
       await fresh();
       c = await shot(
-        pack: girl,
+        pack: dsh,
         brightness: Brightness.dark,
         config: const HarnessConfig(strip: true),
         warm: ['thinking'],
@@ -286,9 +286,9 @@ void main() {
           );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 600));
-      await shoot(tester, '06-dark-girl-strip');
+      await shoot(tester, '06-dark-dsh-strip');
 
-      // 7. Dark, Deepy, with a waiting request's bubble.
+      // 7. Dark, dsh-pet, with a waiting request's bubble.
       await fresh();
       c = await shot(brightness: Brightness.dark, warm: ['notification']);
       c

@@ -10,7 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
 import '../../share_code/conversation_redact.dart' show redactText;
-import '../../share_code/plugin_share.dart' show marketPluginShareWebLink;
+import '../../share_code/plugin_share.dart' show marketPluginShareWebLinkAsync;
 import '../../state/artifact_files.dart';
 import '../../state/artifacts.dart';
 import '../../state/chat_state.dart';
@@ -126,28 +126,36 @@ Future<ShareContent?> _artifactExtras(
 }
 
 /// A market plugin as a card: what the plugin share sheet's 「图片」 draws.
-ShareContent pluginCardContent(BuildContext context, MarketEntry entry, {String? webLink}) {
+///
+/// The link is the plugin's share-code landing page, encoded by RustShareCodec
+/// (the core on Android, the Dart codec elsewhere); [webLink] (the official
+/// market's page) wins when given. Asynchronous because of the codec; build the
+/// card before opening the image page.
+Future<ShareContent> pluginCardContent(BuildContext context, MarketEntry entry, {String? webLink}) async {
   final plugin = entry.plugin;
+  final locale = Localizations.localeOf(context).languageCode;
+  final l10n = context.l10n;
   final stars = plugin.sortKeys['stars'];
   final published = plugin.latest.published.toLocal();
+  final link = webLink ?? await marketPluginShareWebLinkAsync(plugin) ?? dshGoProjectUrl;
   return ShareContent(
     title: null,
     // The share-code landing link when it can travel. It carries the whole
     // plugin, usually too long to scan at the card's size: the card then goes
     // without a QR code (ShareCard.qrFor); the text shared with it carries the
     // install command and the plugin page.
-    link: webLink ?? marketPluginShareWebLink(plugin) ?? dshGoProjectUrl,
+    link: link,
     blocks: [
       SharePlugin(
         name: plugin.name,
-        title: entry.title(Localizations.localeOf(context).languageCode),
+        title: entry.title(locale),
         author: plugin.author,
-        description: entry.summary(Localizations.localeOf(context).languageCode),
+        description: entry.summary(locale),
         icon: plugin.icon,
         facts: [
-          if (stars != null) ('${stars.round()}', context.l10n.viewShareStars),
-          (plugin.latest.version, context.l10n.commonVersion),
-          ('${published.year}.${published.month}.${published.day}', context.l10n.commonUpdate),
+          if (stars != null) ('${stars.round()}', l10n.viewShareStars),
+          (plugin.latest.version, l10n.commonVersion),
+          ('${published.year}.${published.month}.${published.day}', l10n.commonUpdate),
         ],
       ),
     ],

@@ -13,7 +13,7 @@
 // playing switched off, the lightweight profile on (a clip), or this page covered by another; the
 // bake alone shows then.
 //
-// [WallpaperBackdrop.scene] does the same for a page's own picture (a tavern chat's background)
+// [WallpaperBackdrop.scene] does the same for a page's own picture (e.g. a chat's background)
 // in place of the app's wallpaper: the gradient when it has none. A scene is always the guarded
 // bake of its first frame.
 

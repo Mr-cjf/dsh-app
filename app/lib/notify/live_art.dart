@@ -1,7 +1,7 @@
 // The pet's picture for the iOS live activity. The widget extension can read
 // neither the app's assets nor its files (a brought pet lives in the app's
-// documents), so the app draws the still and hands it over; the native side
-// keeps it where the extension can read it (CompanionWidget/LiveActivityShared.swift).
+// documents), so the app draws the still and hands it over with the push
+// (`dsh/notify`'s `live`, notify_channel.dart).
 
 import 'dart:math' as math;
 import 'dart:ui' as ui;

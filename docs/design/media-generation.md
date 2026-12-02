@@ -1024,7 +1024,7 @@ n = 4：2 × 2
 | **M5** 生成模式 | ＋ 面板的「生成」磁贴、模式胶囊、参数弹层（目录从 `settings/describe` 读）。`commands/execute` 带 `submittedAttachments`；`media/request` 画成用户气泡；参考图确认 | `app/lib/ui/chat/widgets/attachments.dart`；`chat_screen.dart`；`composer.dart`；新增 `app/lib/ui/chat/media/generate_mode.dart`、`generate_sheet.dart`；`session_api.dart:693` | **高**：改的是输入区 | `composer_geometry_test` 加模式胶囊（左缘对齐、左右内边距相等、和权限圆钮同高）；命令拼装单测；附件编码；对话页 golden；中转主机实测 | App | M1；和 settings-ia S6 协调 |
 | **M6** 设置与用量 | 设置 › 能力 › 图像与视频；服务表单、测试连接、用量页。在这之前插件 schema 由 `schema_form` 自动画，已经能用 | 新增 `app/lib/ui/settings/media/`；`settings_screen.dart`；settings-ia 的索引（S1）登记新行，同义词加「生图、画图、文生图、视频生成、AI 绘画」 | 低到中 | 页面 golden；`index_sync_test`；密钥字段只写 | App | M1 |
 | **M7** 预装与分发 | 本机运行时打进插件，没配服务时不注册工具和命令。插件上架插件市场，远程主机一键装。当前主机没装插件时，入口显示「在此主机上安装」 | `runtime/build-runtime.sh`；`runtime/media/`；`app/lib/ui/plugins/` | 中：运行时体积、插件和 App 的发版节奏 | 运行时构建报告；新装、升级、卸载各走一遍 | 插件、运行时构建 + App 入口 | M1 |
-| **M8** 作品库与通知 | 作品页；本机引擎和 SSH 读插件路由上的索引，中转先用 App 本地索引；新增通知类型「生成完成」，设置 › 通知加一项 | 新增 `app/lib/ui/media/gallery_page.dart`；`app/lib/notify/chat_alerts.dart`；`app/lib/ui/features/feature_catalog.dart` | 中 | 网格几何（3 / 6 列）；通知内容和锁屏脱敏；点通知直达那张卡 | App | M2、M4 |
+| **M8** 作品库与通知 | 作品页；本机引擎和 SSH 读插件路由上的索引，中转先用 App 本地索引；新增通知类型「生成完成」，设置 › 通知加一项 | 原计划新增 `app/lib/ui/media/gallery_page.dart`（作品库尚未实现，该文件不存在）；`app/lib/notify/chat_alerts.dart`；`app/lib/ui/features/feature_catalog.dart` | 中 | 网格几何（3 / 6 列）；通知内容和锁屏脱敏；点通知直达那张卡 | App | M2、M4 |
 
 **先验证的技术点**（结果写回本文）：
 

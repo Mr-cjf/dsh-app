@@ -1,5 +1,7 @@
 # P1A：Node 退出返回宿主，而不结束整个 App
 
+> 历史设计文档：所描述的 runtime/ohos 与 HAP 原生产物已不在本仓库，路径仅作当时记录。
+
 基底 `c818155`，Node 固定 `runtime/ohos/node-version.json` 的 24.22.1。**Linux 真实 Node 已运行；OpenHarmony SDK、Ark 运行时与手机行为未在真机核实。** 本项只处理已有 runner 的嵌入生命周期，不改 `runtime/ohos/node/` 工具链、Android 输入或 DSH vendor 补丁。
 
 ## 问题与改动
@@ -8,7 +10,7 @@
 
 runner 改用 Node 的公开 C++ 嵌入 API：`InitializeOncePerProcess`、`MultiIsolatePlatform`、`CommonEnvironmentSetup`、`LoadEnvironment`、`SpinEventLoop`。`SetProcessExitHandler` 保存原始整数退出码并调用 `node::Stop`；随后在正常 C++ 清理路径返回给宿主。自然结束、异常结束、ESM 语法错误与显式退出分别保留实际 Node 结果；负退出码也不与内部“未退出”状态混淆。
 
-`LoadEnvironment(env, StartExecutionCallback{})` 使用 Node 默认入口，不手写替代模块加载器。产品参数仍只有一个 `--import runtime/ohos/preload.mjs`，原 `--jitless`、非空 `NODE_OPTIONS` 拒绝、绝对入口验证均保留。linked publication binding 仍走既有、已固定版本的注册接缝；本项没有将它换成另一套 API。
+`LoadEnvironment(env, StartExecutionCallback{})` 使用 Node 默认入口，不手写替代模块加载器。产品参数仍只有一个 `--import runtime/ohos/preload.mjs`（该文件已移除），原 `--jitless`、非空 `NODE_OPTIONS` 拒绝、绝对入口验证均保留。linked publication binding 仍走既有、已固定版本的注册接缝；本项没有将它换成另一套 API。
 
 Node 初始化不接管宿主的信号处理、stdio、资源上限、调试信号与大页设置。Environment 不取得操作整个进程状态的权限，不提供可变更 App 全局 cwd/uid/title 的默认拥有权。宿主应把实际工作区写进 Cordis `working-directory.defaultDirectory`、`sandbox-policy.workspaceRoot` 和 `ohos-subprocess.workspaceRoots`，不能靠修改整个 App 的 cwd 传递权限。
 

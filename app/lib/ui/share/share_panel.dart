@@ -510,23 +510,33 @@ class SharePanelModel extends ChangeNotifier {
 
   Future<ShareBuild> _build() async {
     final key = _contentKey;
-    final export = await (_export ??= _makeExport());
-    final whole = _scope == ShareScope.whole;
-    final share = export.build(
-      only: whole ? null : keys,
-      thinking: _privacy.thinking,
-      tools: _privacy.tools,
-      images: _privacy.images,
-      now: _clock(),
-      app: 'dsh-go ${AppInfo.version.split('+').first}',
-    );
-    final built = ShareBuild(share, export.file(share), assets: {for (final a in export.assets) a.id: a});
-    // Changed while building: the newer request answers.
-    if (key == _contentKey && !_disposed) {
-      _built = built;
-      _notify();
+    try {
+      final export = await (_export ??= _makeExport());
+      final whole = _scope == ShareScope.whole;
+      final share = export.build(
+        only: whole ? null : keys,
+        thinking: _privacy.thinking,
+        tools: _privacy.tools,
+        images: _privacy.images,
+        now: _clock(),
+        app: 'DSH App ${AppInfo.version.split('+').first}',
+      );
+      final built = ShareBuild(share, await export.file(share), assets: {for (final a in export.assets) a.id: a});
+      // Changed while building: the newer request answers.
+      if (key == _contentKey && !_disposed) {
+        _built = built;
+        _notify();
+      }
+      return built;
+    } catch (_) {
+      // The codec or the source failed: say so, and let a retry build anew.
+      if (key == _contentKey && !_disposed) {
+        _building = null;
+        _error = appL10n.commonFailedTryAgain;
+        _notify();
+      }
+      rethrow;
     }
-    return built;
   }
 
   Future<ConversationExport> _makeExport() async {

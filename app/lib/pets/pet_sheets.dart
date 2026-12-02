@@ -1,7 +1,7 @@
-// Decoded pet sheets, shared by every sprite on screen. Deepy's 5× sheets are
-// ~139 MB decoded in all (docs/design/pets.md §3.3), so nothing is decoded
-// ahead: a sheet is decoded when it first plays, the current pet's idle main
-// sheet stays, and the rest live in a small LRU.
+// Decoded pet sheets, shared by every sprite on screen. A large import's
+// sheets can reach hundreds of MB decoded in all (docs/design/pets.md §3.3),
+// so nothing is decoded ahead: a sheet is decoded when it first plays, the
+// current pet's idle main sheet stays, and the rest live in a small LRU.
 
 import 'dart:async';
 import 'dart:collection';

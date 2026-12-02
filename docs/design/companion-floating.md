@@ -1,5 +1,7 @@
 # 悬浮伙伴：同一宠物窗口的第二种画法
 
+> **已移除**：伙伴/伙伴小屋功能已从 App 中删除，本文仅作历史设计记录保留，其中的路径与类名多数已不存在。
+
 2026-11-12。**未在真机上验证**，下面的行为依据源码、单元测试和官方文档，真机要看的步骤在文末。
 
 悬浮伙伴由原生悬浮窗、Dart 侧的会话与本地服务、WebView 里的舞台页三部分组成，还依赖 [创意工坊 App 数据层](workshop-app.md) 里 `CompanionPackStore` 的完整性检查与变更通知。这几部分按同一份合同工作，不能把其中一部分当作独立功能。
@@ -100,7 +102,7 @@
 
 ## 小屋与页面接线
 
-1. `CompanionStage`（`app/lib/ui/companion/companion_stage.dart`）在设置 navigation delegate 后、首次 load 前，用 `WebViewGuard.identifierOf` 取 Android WebView id，直接调 `IslandPlatform.attach` 并核对布尔确认；为假则以 guard 失败，不加载、不显示。`WebViewGuard.attach` 的 void 完成不能证明 attach 成功，所以不经它；不需要升级插件。只在 Android 上要求守护：其他平台的 attach 恒为假，而那里的控制器同样带 `webViewIdentifier`，一律要求会让小屋在那里打不开。
+1. `CompanionStage`（`app/lib/ui/companion/companion_stage.dart`，已移除）在设置 navigation delegate 后、首次 load 前，用 `WebViewGuard.identifierOf` 取 Android WebView id，直接调 `IslandPlatform.attach` 并核对布尔确认；为假则以 guard 失败，不加载、不显示。`WebViewGuard.attach` 的 void 完成不能证明 attach 成功，所以不经它；不需要升级插件。只在 Android 上要求守护：其他平台的 attach 恒为假，而那里的控制器同样带 `webViewIdentifier`，一律要求会让小屋在那里打不开。
 2. 舞台订阅 `IslandPlatform.events` 的 `IslandRendererGone`。所有 WebView 共享 renderer，任何实例的报告都算自己的，但只在本实例已守护后处理，不消费 float 的故障预算。收拾由 `_retire` 完成：代计数加一，撤销 timeout 与 controller 的 ready / WebView，移出 `WebViewWidget`，等 `CompanionServer.close`，再报失败。旧 `start` 在各阶段的 await 之后核对代，旧页面的 JS 消息和加载错误按代丢弃。旧 id 的 destroy 排在移出 widget 的那一帧之后，不等待。
 3. 舞台在 `_start` 开头、起 `CompanionServer` 之前注册 `store.beforeChanges`，hook 即 `_retire`，不进入 store 队列。注册早于 server，是为了不留「server 已起、hook 未挂」的空窗；被换包抢先的 `start` 在 server 起来后发现代已过期，关掉它并放弃。dispose 不立即注销 hook，等 server 关完再注销：`CompanionPage._removePack` 先切到 setup（舞台随即卸载）再调 remove，立即注销会让目录变更跑在 server 关闭之前。hook 内不等 destroy：App 不可见时没有帧，在 store 队列里等一帧会把队列挂住；读者合同由 server 关闭满足，WebView 只经它读包。
 4. 被 `_retire` 的舞台不再加载。`CompanionPage` 收到失败后进入失败页，舞台离开树，回到 stage 阶段时建的是新实例。失败页除原来的导入外，在角色包仍在时提供「重试」（`_retryStage`）。renderer 退出与换包这两种原因不显示给用户，用不带原因的说明，原因只进 debug 日志；其他原因照旧显示。页面不在 stage 阶段时忽略舞台的失败回调，移除角色包时 hook 报的失败不会把 setup 页翻成失败页。`_removePack` 捕获 `companion_readers_busy` 等失败：角色包保留，setup 页显示提示。
@@ -109,10 +111,10 @@
 
 ## 测试覆盖
 
-- `app/test/companion/companion_float.test.cjs`（`node --test`）：纯帧门、alpha 边界、状态映射，并在隔离 VM 中执行真实 `stage.js` 的控制流，包括 float / room 两种模式、首次冻结、动态 `reduceMotion`、取消、晚到的 bitmap / motion、release 异常与 context loss。Core、WebGL、fetch 和窗口边界用替身；通过不证明实际渲染。
-- `app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/CompanionFloatPolicyTest.kt`：端点解析、每个选择一次重试和一次回退、各隐藏 / 省电门、变暗启动、几何与吸边、包围盒变化时视口原点不漂移。
-- `companion_float_session_test.dart`、`companion_server_test.dart`、`companion_workshop_test.dart`：会话的选择代与迟到结果、重试、清理所有权、本地服务只读与回环、换包时 `close` 等待晚到 handler、store 的换包门与 revision。
-- `companion_stage_guard_test.dart`、`companion_room_guard_test.dart`：小屋的 attach 顺序、renderer 退出收拾、换包等待、失败页与「重试」。
+- （已移除）原 `app/test/companion/companion_float.test.cjs`（`node --test`）：纯帧门、alpha 边界、状态映射，并在隔离 VM 中执行真实 `stage.js` 的控制流，包括 float / room 两种模式、首次冻结、动态 `reduceMotion`、取消、晚到的 bitmap / motion、release 异常与 context loss。Core、WebGL、fetch 和窗口边界用替身；通过不证明实际渲染。
+- `app/android/app/src/test/kotlin/io/github/ccch1mneyyy/dsh_app/pet/CompanionFloatPolicyTest.kt`（已移除）：端点解析、每个选择一次重试和一次回退、各隐藏 / 省电门、变暗启动、几何与吸边、包围盒变化时视口原点不漂移。
+- （已移除）原 `companion_float_session_test.dart`、`companion_server_test.dart`、`companion_workshop_test.dart`：会话的选择代与迟到结果、重试、清理所有权、本地服务只读与回环、换包时 `close` 等待晚到 handler、store 的换包门与 revision。
+- （已移除）原 `companion_stage_guard_test.dart`、`companion_room_guard_test.dart`：小屋的 attach 顺序、renderer 退出收拾、换包等待、失败页与「重试」。
 - `pet_overlay_renderer_prefs_test.dart`、`overlay_settings_tile_test.dart`（含 `overlay_settings_light.png` / `overlay_settings_dark.png` 两张 golden）、`overlay_channel_test.dart`：偏好、设置入口与原生通道。
 
 故障时序的测试用屏障控制先后，不靠连续切换碰概率。需要覆盖的场景：切像素时检查晚到、原生确认晚到、换包期间关闭失败、store 工厂重试、被杀重启、旋转、所有菜单 / 气泡 / 问一句行为和像素默认路径。

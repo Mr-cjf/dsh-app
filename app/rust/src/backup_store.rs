@@ -67,6 +67,18 @@
 //!   of the rename across power loss is **not** promised. Rename failures are
 //!   surfaced as OS errors and are **not** retried: retrying could mask a
 //!   destination that is a directory or a file held without share-delete.
+//!
+//! # Parent-sync fault injection (tests only)
+//!
+//! The "rename succeeded, directory sync failed" branch cannot be triggered
+//! portably: on Unix a readable directory handle essentially always fsyncs, and
+//! Windows has no directory sync at all. `BackupStore::with_parent_sync_fault`
+//! arms that failure on a *single* store instance (behind `#[cfg(test)]`, so it
+//! does not exist in a production build and is unreachable from the FFI). The
+//! fault is raised only after the real create/write/fsync/rename have happened,
+//! so a test observes the true post-publish state; because the switch lives on the
+//! instance rather than in a process global, parallel tests never see each
+//! other's faults.
 
 #![forbid(unsafe_code)]
 
@@ -259,6 +271,12 @@ pub fn blob_file_name(id: &str) -> Result<String, BackupStoreError> {
 /// storage); this type does not create or widen it.
 pub struct BackupStore {
     directory: PathBuf,
+    /// Test-only: make the parent-directory sync fail *after* the rename, so the
+    /// `PublishedUnconfirmed` branch is reachable on every platform. Instance
+    /// state, not a process global, so parallel tests cannot affect each other,
+    /// and `#[cfg(test)]` keeps it out of production builds entirely.
+    #[cfg(test)]
+    parent_sync_fault: bool,
 }
 
 impl BackupStore {
@@ -266,7 +284,18 @@ impl BackupStore {
     pub fn at(directory: impl Into<PathBuf>) -> Self {
         Self {
             directory: directory.into(),
+            #[cfg(test)]
+            parent_sync_fault: false,
         }
+    }
+
+    /// Arm the test-only parent-sync fault: the next write on *this* store
+    /// performs the real create/write/fsync/rename and then reports the sync as
+    /// failed. Never compiled into a production build.
+    #[cfg(test)]
+    pub(crate) fn with_parent_sync_fault(mut self) -> Self {
+        self.parent_sync_fault = true;
+        self
     }
 
     /// The directory this store reads and writes.
@@ -274,11 +303,28 @@ impl BackupStore {
         &self.directory
     }
 
+    /// Reject an empty directory before any filesystem call.
+    ///
+    /// `Path::join` on an empty base yields the bare file name, which the OS
+    /// resolves against the process working directory — a backup could land in
+    /// (or be deleted from) an unrelated directory. Every entry point calls this
+    /// first, so no operation ever reaches the filesystem with an empty base.
+    fn ensure_directory(&self) -> Result<(), BackupStoreError> {
+        if self.directory.as_os_str().is_empty() {
+            return Err(BackupStoreError::Io {
+                path: self.directory.clone(),
+                source: io::Error::new(io::ErrorKind::InvalidInput, "backup directory is empty"),
+            });
+        }
+        Ok(())
+    }
+
     /// Read and decrypt `catalog.enc`, returning the raw plaintext bytes for the
     /// Dart layer to JSON-decode. `None` means the catalog file does not exist
     /// yet (a fresh directory); a corrupt or wrong-key catalog is an error, never
     /// `None`.
     pub fn read_catalog(&self, key: &BackupKey) -> Result<Option<Vec<u8>>, BackupStoreError> {
+        self.ensure_directory()?;
         match self.read_file(CATALOG_FILE)? {
             Some(frame) => Ok(Some(open(key, &frame)?)),
             None => Ok(None),
@@ -289,11 +335,13 @@ impl BackupStore {
     /// creating the key, and deciding what goes inside the plaintext, remain the
     /// caller's job.
     pub fn write_catalog(&self, key: &BackupKey, plaintext: &[u8]) -> Result<(), BackupStoreError> {
+        self.ensure_directory()?;
         self.write_encrypted(CATALOG_FILE, key, plaintext)
     }
 
     /// Read and decrypt the snapshot blob for `id`.
     pub fn read_blob(&self, key: &BackupKey, id: &str) -> Result<Vec<u8>, BackupStoreError> {
+        self.ensure_directory()?;
         let name = blob_file_name(id)?;
         let path = self.directory.join(&name);
         match self.read_file(&name)? {
@@ -309,6 +357,7 @@ impl BackupStore {
         id: &str,
         plaintext: &[u8],
     ) -> Result<(), BackupStoreError> {
+        self.ensure_directory()?;
         let name = blob_file_name(id)?;
         self.write_encrypted(&name, key, plaintext)
     }
@@ -316,6 +365,7 @@ impl BackupStore {
     /// Delete `<id>.enc` if present. Returns whether a file was removed. A
     /// missing file is `false`, not an error, so a repeated delete is harmless.
     pub fn delete_blob(&self, id: &str) -> Result<bool, BackupStoreError> {
+        self.ensure_directory()?;
         let name = blob_file_name(id)?;
         let path = self.directory.join(&name);
         match fs::remove_file(&path) {
@@ -371,6 +421,16 @@ impl BackupStore {
             // Nothing was published: drop our temp file and report the target.
             let _ = fs::remove_file(&temp);
             return Err(io_error(&target, source));
+        }
+
+        #[cfg(test)]
+        if self.parent_sync_fault {
+            // The rename has already published the new frame; report exactly what
+            // a failed directory fsync would: published, durability unknown.
+            return Err(BackupStoreError::PublishedUnconfirmed {
+                path: target,
+                source: io::Error::other("injected parent-directory sync failure"),
+            });
         }
 
         sync_parent_dir(&self.directory, &target)
@@ -1066,30 +1126,118 @@ mod tests {
     }
 
     #[test]
-    fn published_but_unsynced_is_not_reported_as_a_failed_write() {
-        // The extractable condition ("rename succeeded, parent-dir fsync failed")
-        // cannot be injected portably: on Unix `fsync` on a readable directory
-        // handle essentially always succeeds, and Windows has no directory sync to
-        // fail. So the contract is pinned at the variant itself: the same target
-        // path in `Io` means "nothing published", in `PublishedUnconfirmed` means
-        // "published, durability unknown", and a caller reading either message
-        // cannot confuse the two.
-        let path = PathBuf::from("catalog.enc");
-        let failed_write = io_error(&path, io::Error::other("synthetic"));
-        let unconfirmed = BackupStoreError::PublishedUnconfirmed {
-            path: path.clone(),
-            source: io::Error::other("synthetic"),
-        };
+    fn injected_parent_sync_failure_publishes_before_reporting() {
+        // Inject "rename succeeded, parent-dir fsync failed" on one store
+        // instance. The write performs the real create/write/fsync/rename first,
+        // so what we assert afterwards is the actual on-disk state.
+        let dir = TempDir::create("published-unconfirmed");
+        let store = store_at(&dir);
+        store.write_blob(&key(), FIRST_ID, b"first version").unwrap();
 
-        assert!(matches!(failed_write, BackupStoreError::Io { .. }));
+        let faulted = BackupStore::at(dir.path()).with_parent_sync_fault();
+        match faulted.write_blob(&key(), FIRST_ID, b"second version") {
+            Err(BackupStoreError::PublishedUnconfirmed { path, source }) => {
+                assert_eq!(path, dir.file(&format!("{FIRST_ID}{BLOB_SUFFIX}")));
+                assert!(source.to_string().contains("injected"));
+            }
+            other => panic!("expected PublishedUnconfirmed, got {other:?}"),
+        }
+
+        // The new frame really is published: the target decrypts to the new bytes,
+        // and the temp file that carried them was consumed by the rename.
+        assert_eq!(
+            store.read_blob(&key(), FIRST_ID).unwrap(),
+            b"second version".to_vec()
+        );
+        assert_eq!(dir.entries(), vec![format!("{FIRST_ID}{BLOB_SUFFIX}")]);
+        assert_eq!(dir.temp_files(), Vec::<String>::new());
+    }
+
+    #[test]
+    fn injected_parent_sync_failure_also_covers_the_catalog() {
+        let dir = TempDir::create("published-catalog");
+        let faulted = BackupStore::at(dir.path()).with_parent_sync_fault();
+
         assert!(matches!(
-            unconfirmed,
-            BackupStoreError::PublishedUnconfirmed { .. }
+            faulted.write_catalog(&key(), b"{\"version\":1}"),
+            Err(BackupStoreError::PublishedUnconfirmed { .. })
         ));
-        assert!(failed_write.source().is_some());
-        assert!(unconfirmed.source().is_some());
-        assert!(unconfirmed.to_string().contains("published"));
-        assert!(!failed_write.to_string().contains("published"));
+
+        // The catalog was published by the real rename and is readable back.
+        assert_eq!(
+            store_at(&dir).read_catalog(&key()).unwrap().unwrap(),
+            b"{\"version\":1}".to_vec()
+        );
+        assert_eq!(dir.entries(), vec![CATALOG_FILE.to_string()]);
+        assert_eq!(dir.temp_files(), Vec::<String>::new());
+    }
+
+    /// The two failure classes must stay distinguishable at the store level too:
+    /// pre-publication is `Io` (nothing written, old frame intact), and the
+    /// injected post-publication failure is `PublishedUnconfirmed` with the new
+    /// frame already in place.
+    #[test]
+    fn pre_publish_failure_keeps_old_frame_post_publish_failure_replaces_it() {
+        let dir = TempDir::create("before-after");
+        let store = store_at(&dir);
+        store.write_blob(&key(), FIRST_ID, b"old").unwrap();
+
+        // Pre-publication: a directory squatting the target makes the rename fail,
+        // so the previous frame survives and the temp file is cleaned up.
+        let blocked_dir = TempDir::create("before-after-blocked");
+        let blocked = store_at(&blocked_dir);
+        blocked.write_blob(&key(), FIRST_ID, b"old").unwrap();
+        fs::create_dir(blocked_dir.file(&format!("{SECOND_ID}{BLOB_SUFFIX}"))).unwrap();
+        assert!(matches!(
+            blocked.write_blob(&key(), SECOND_ID, b"new"),
+            Err(BackupStoreError::Io { .. })
+        ));
+        assert_eq!(blocked_dir.temp_files(), Vec::<String>::new());
+        assert_eq!(blocked.read_blob(&key(), FIRST_ID).unwrap(), b"old".to_vec());
+
+        // Post-publication: the injected sync failure leaves the new frame in place
+        // and reports durability-unknown, never "not written".
+        assert!(matches!(
+            BackupStore::at(dir.path())
+                .with_parent_sync_fault()
+                .write_blob(&key(), FIRST_ID, b"new"),
+            Err(BackupStoreError::PublishedUnconfirmed { .. })
+        ));
+        assert_eq!(store.read_blob(&key(), FIRST_ID).unwrap(), b"new".to_vec());
+    }
+
+    /// An empty directory base must be rejected before any filesystem call: an
+    /// empty `Path::join` would otherwise resolve `<name>` against the process
+    /// working directory.
+    #[test]
+    fn empty_directory_is_rejected_before_any_filesystem_call() {
+        let empty = BackupStore::at("");
+
+        assert!(matches!(
+            empty.read_catalog(&key()),
+            Err(BackupStoreError::Io { source, .. })
+                if source.kind() == io::ErrorKind::InvalidInput
+        ));
+        assert!(matches!(
+            empty.write_catalog(&key(), b"x"),
+            Err(BackupStoreError::Io { .. })
+        ));
+        assert!(matches!(
+            empty.read_blob(&key(), FIRST_ID),
+            Err(BackupStoreError::Io { .. })
+        ));
+        assert!(matches!(
+            empty.write_blob(&key(), FIRST_ID, b"x"),
+            Err(BackupStoreError::Io { .. })
+        ));
+        assert!(matches!(
+            empty.delete_blob(FIRST_ID),
+            Err(BackupStoreError::Io { .. })
+        ));
+
+        // `read_catalog` on an empty base is an error, not the "fresh directory"
+        // `None`: reaching the filesystem would have produced `Ok(None)` here.
+        assert!(!matches!(empty.read_catalog(&key()), Ok(None)));
     }
 
     #[test]

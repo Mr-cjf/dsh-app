@@ -19,8 +19,15 @@ dev_dependencies:
     sdk: flutter
   flutter_lints: ^2.0.0
 
+# The iOS/OHOS wrappers are authored but not built or validated on this Windows
+# host; see ios/ and ohos/ for the platform-specific notes and the Dart-side
+# externalLibrary caveat.
 flutter:
   plugin:
     platforms:
       android:
+        ffiPlugin: true
+      ios:
+        ffiPlugin: true
+      ohos:
         ffiPlugin: true

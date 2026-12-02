@@ -18,12 +18,21 @@ void main() {
   Object? releaseError;
   Object? rawReply;
 
+  // OH's private attachments are POSIX absolute paths: the product contract
+  // (attachment_files_ohos.dart) requires '/'-rooted strings. On Windows '/x'
+  // resolves under the current drive's root, so dropping the drive letter still
+  // names the same temp file; elsewhere the path is already POSIX.
+  String privatePath(File file) {
+    final path = file.path.replaceAll('\\', '/');
+    return Platform.isWindows ? path.replaceFirst(RegExp(r'^[A-Za-z]:'), '') : path;
+  }
+
   Future<Map<String, Object?>> file(String name, List<int> bytes, {int? reportedSize}) async {
-    final target = File('${root.path}/${selected.length}');
+    final target = File('${root.path}${Platform.pathSeparator}${selected.length}');
     await target.writeAsBytes(bytes);
     final value = <String, Object?>{
       'name': name,
-      'path': target.path,
+      'path': privatePath(target),
       'size': reportedSize ?? bytes.length,
       'problem': null,
     };
@@ -175,7 +184,12 @@ void main() {
   });
 
   test('read errors never return a partial key and the batch is released', () async {
-    selected.add({'name': 'key', 'path': '${root.path}/missing', 'size': 0, 'problem': null});
+    selected.add({
+      'name': 'key',
+      'path': privatePath(File('${root.path}${Platform.pathSeparator}missing')),
+      'size': 0,
+      'problem': null,
+    });
     await expectLater(picker.pickTextFile(), throwsA(isA<FileSystemException>()));
     await released();
   });
@@ -207,7 +221,12 @@ void main() {
 
   test('release failure preserves read, protocol and original picker errors', () async {
     releaseError = PlatformException(code: 'ohos_attachment_cleanup');
-    selected.add({'name': 'key', 'path': '${root.path}/missing', 'size': 0, 'problem': null});
+    selected.add({
+      'name': 'key',
+      'path': privatePath(File('${root.path}${Platform.pathSeparator}missing')),
+      'size': 0,
+      'problem': null,
+    });
     await expectLater(picker.pickTextFile(), throwsA(isA<FileSystemException>()));
     rawReply = [42];
     await expectLater(picker.pickFiles(), throwsFormatException);

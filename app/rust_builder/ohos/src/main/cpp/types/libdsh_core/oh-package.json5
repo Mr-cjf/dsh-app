@@ -1,0 +1,10 @@
+// NOTE (Windows): authored without DevEco Studio/ohpm. Not built or validated
+// here; verify on the OHOS side.
+//
+// Declaration package for the Cargokit-produced libdsh_core.so (crate dsh_core).
+{
+  "name": "libdsh_core.so",
+  "types": "./Index.d.ts",
+  "version": "1.0.0",
+  "description": "libdsh_core.so built by Cargokit from app/rust (crate dsh_core)."
+}

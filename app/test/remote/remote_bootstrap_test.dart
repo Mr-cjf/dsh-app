@@ -147,7 +147,8 @@ DSHAPP url dsh web: http://127.0.0.1:51234/?token=launch-tok
     });
   });
 
-  group('scripts against /bin/sh', () {
+  // Windows has no /bin/sh; these scripts are only exercised on POSIX hosts.
+  group('scripts against /bin/sh', skip: Platform.isWindows ? 'needs /bin/sh' : false, () {
     late Directory home;
     late Directory bin;
     late Map<String, String> env;

@@ -115,6 +115,9 @@ void main() {
   });
 
   test('a file replacing the skills root is an explicit read failure, not an addition', () async {
+    // This case needs the root to be a file, so drop the pre-created directory.
+    fs.root.parent.deleteSync(recursive: true);
+    fs = tempGuest(withSkillsRoot: false);
     writeGuest(fs, GuestFs.skillsRoot, 'not a directory');
     final planned = await plan();
     expect(planned.changes.single.kind, ChangeKind.unavailable);

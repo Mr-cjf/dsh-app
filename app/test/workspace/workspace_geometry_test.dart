@@ -13,6 +13,7 @@ import 'package:dsh_app/ui/workspace/directory_picker.dart';
 import 'package:dsh_app/ui/workspace/workspace_switcher.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../shell/golden_harness.dart';
 import 'support.dart';
@@ -40,6 +41,10 @@ Future<void> _pumpDrawer(WidgetTester tester) async {
 }
 
 void main() {
+  // The drawer's session list reads SharedPreferences before it publishes;
+  // a real channel never answers inside FakeAsync, leaving it loading forever.
+  setUp(() => SharedPreferences.setMockInitialValues({}));
+
   group('drawer switcher', () {
     testWidgets('glyph on the 20 line, highlight on the 10 line, 36 tall, one centre line', (tester) async {
       await _pumpDrawer(tester);

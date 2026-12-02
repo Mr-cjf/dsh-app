@@ -21,7 +21,7 @@ void main() {
     test('launch read classification: $code', () async {
       final dir = Directory.systemTemp.createTempSync('launch-read-error-');
       final fixture = File('test/wallpaper/fixtures/landscape.png').readAsBytesSync();
-      final old = File('${dir.path}/previous.png')..writeAsBytesSync(fixture);
+      final old = File('${dir.path}${Platform.pathSeparator}previous.png')..writeAsBytesSync(fixture);
       final previous = CustomLaunch(kind: LaunchMediaKind.image, path: old.path, width: 300, height: 200);
       final calls = <MethodCall>[];
       final platform = _Files();

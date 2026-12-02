@@ -24,6 +24,10 @@ const hostedKeyLength = 32;
 /// Largest file a blob may unpack to (a guard against gzip bombs).
 const hostedMaxPlainBytes = 64 * 1024 * 1024;
 
+/// Files this large are sealed or opened on a background isolate when the Dart
+/// implementation runs; the native core does its work off the main isolate.
+const hostedIsolateFrom = 256 * 1024;
+
 /// The blob isn't ours, or the key doesn't open it.
 class HostedFormatException implements Exception {
   const HostedFormatException(this.reason);
@@ -31,6 +35,16 @@ class HostedFormatException implements Exception {
 
   @override
   String toString() => 'HostedFormatException: $reason';
+}
+
+/// The native core failed for a reason unrelated to the bytes or the key (the
+/// generated bridge reports `runtime`, e.g. an unavailable OS entropy source).
+/// Distinct from [HostedFormatException]: the blob and key may be fine.
+class HostedCryptoRuntimeException implements Exception {
+  const HostedCryptoRuntimeException();
+
+  @override
+  String toString() => 'HostedCryptoRuntimeException: native crypto runtime failure';
 }
 
 final _random = Random.secure();

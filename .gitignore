@@ -2,6 +2,7 @@
 .refs/
 # toolchain logs and screenshots
 tooling/*.log
+/*.log
 tooling/env.sh
 tooling/shots/
 # runtime build cache and outputs (large, reproducible via runtime/build-runtime.sh)

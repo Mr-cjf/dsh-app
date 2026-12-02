@@ -9,6 +9,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../l10n/l10n.dart';
 import '../remote/link_status.dart';
 import '../remote/relay/dsh_remote_backend.dart';
+import '../remote/relay/rust_noise_factory.dart';
 import 'android_features.dart';
 import 'app_info.dart';
 import '../remote/relay/relay_backend.dart';
@@ -18,6 +19,7 @@ import '../remote/ssh/ssh_host_config.dart';
 import '../remote/ssh/ssh_transport.dart';
 import 'sessions_state.dart';
 import 'read_list_epoch.dart';
+import '../rust_core/rust_core_bootstrap.dart';
 
 export '../remote/link_status.dart' show HostLinkStatus, HostLinkPhase, HostLinkStep, HostLinkError, HostLinkErrorKind;
 export '../remote/ssh/ssh_transport.dart' show PresentedHostKey;
@@ -489,6 +491,11 @@ final relayBackendProvider = Provider<RelayBackend>((ref) {
     secrets: ref.watch(secretStoreProvider),
     serverUrl: ref.watch(relayServerProvider),
     clientVersion: AppInfo.version.split('+').first,
+    // The Rust Noise core replaces the Dart default wherever the native core
+    // exists; the connect path already awaits `ensureInitialized()`
+    // (`dsh_remote_backend.dart:279`), so this factory only has to check the
+    // synchronous init flag when the first session opens.
+    noiseFactory: RustCoreBootstrap.instance.nativeAvailable ? RustNoiseSessionFactory() : null,
     // flutter_webrtc has no HarmonyOS implementation: straight to the relay,
     // not two handshakes that fail on the way there.
     peerConnector: ref.watch(webRtcAvailableProvider) ? flutterPeerConnector : null,

@@ -1,7 +1,8 @@
 // 桌面图标: which of the four launcher icons the phone shows. Native side:
 // android/.../icons/ (LauncherIconPlugin, LauncherIcons; MethodChannel
-// `dsh/launcher_icon`), one <activity-alias> per icon; on HarmonyOS
-// ohos/.../LauncherIconPlugin.ets, the system's alternate icons.
+// `dsh/launcher_icon`), one <activity-alias> per icon. The HarmonyOS host has
+// no launcher-icon plugin: the channel is missing there, so the state falls
+// back to Mist and every switch fails.
 
 import 'dart:async';
 
@@ -96,9 +97,16 @@ class AppIconController extends AsyncNotifier<AppIconState> {
   /// Switches run one after another, in the order they were picked.
   Future<void> _queue = Future.value();
 
+  /// The icon the launcher last confirmed: where the picker goes back to when
+  /// a switch fails and the platform can't say what it has.
+  AppIcon _settled = AppIcon.mist;
+
   @override
-  Future<AppIconState> build() async =>
-      await ref.read(launcherIconChannelProvider).state() ?? const AppIconState(current: AppIcon.mist);
+  Future<AppIconState> build() async {
+    final state = await ref.read(launcherIconChannelProvider).state() ?? const AppIconState(current: AppIcon.mist);
+    _settled = state.current;
+    return state;
+  }
 
   /// Makes [icon] the launcher icon. True when the launcher has it now.
   Future<bool> select(AppIcon icon) {
@@ -106,13 +114,15 @@ class AppIconController extends AsyncNotifier<AppIconState> {
     final channel = ref.read(launcherIconChannelProvider);
     final done = Completer<bool>();
     _queue = _queue.then((_) async {
-      var now = await channel.set(icon);
-      // Didn't happen: show what the launcher really has.
-      now ??= (await channel.state())?.current;
-      if (ref.mounted && now != null) {
+      // The launcher's own word, when it has one. Null means it can't say
+      // (the switch failed, or there is no channel — HarmonyOS): that is not
+      // "unchanged", so the picker goes back to [_settled].
+      final now = await channel.set(icon) ?? (await channel.state())?.current;
+      if (now != null) _settled = now;
+      if (ref.mounted) {
         // A later pick shows already; its own switch settles it.
         if (state.value case final shown? when shown.current == icon) {
-          state = AsyncData(shown.copyWith(current: now));
+          state = AsyncData(shown.copyWith(current: now ?? _settled));
         }
       }
       done.complete(now == icon);

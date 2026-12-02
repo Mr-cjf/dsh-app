@@ -1,12 +1,12 @@
-// The star prompt's dialog (docs/design/star-prompt.md §3): the whale girl
-// holding out her star, how long she has kept the person company, why a star
+// The star prompt's dialog (docs/design/star-prompt.md §3): the terminal brand
+// mark with stars on a soft palette glow, how long the app has been used, why a star
 // helps, then 「去 GitHub 点 Star」 and, quieter under it, 「已经点过啦」 and
 // 「下次再说」. Back or a tap outside is 「下次再说」.
 //
 // ```
 // ╭──────────────────────────────────╮
-// │            ( 鲸娘 )              │  192 at most, a soft glow of the palette behind
-// │  本鱼已经在 DSH Go 里陪你半个小时啦~ │  titleLarge · centred
+// │         ( 终端标志与星点 )         │  192 at most, a soft glow of the palette behind
+// │            ( 使用时长标题 )        │  titleLarge · centred
 // │   这是一个免费开源的项目，如果它……   │  bodyMedium · onSurfaceVariant
 // │      拜托你啦~ 这真的很重要！！      │  bodyMedium w600 · primary
 // │ ┌──────────────────────────────┐ │
@@ -26,6 +26,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/l10n.dart';
 import '../../state/star_prompt.dart';
 import '../common/app_dialog.dart';
+import '../shell/brand_mark.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 
@@ -93,7 +94,7 @@ class StarPromptDialog extends StatelessWidget {
   /// Which ask this is (0: the first; [StarPromptRules.asks]): its words.
   final int ask;
 
-  /// The one-month ask (StarPromptRules.monthUntil): its sticker and words.
+  /// The one-month ask (StarPromptRules.monthUntil): its vector badge and words.
   final bool month;
 
   /// The ask's two lines under the title: why, and the plea. Past the last,
@@ -106,18 +107,12 @@ class StarPromptDialog extends StatelessWidget {
     _ => (l10n.starPromptBody5, l10n.starPromptPlea5),
   };
 
-  /// The picture: 576 px, the 192 dp it is drawn at most, at 3×.
-  static const asset = 'assets/star/star_whale.webp';
-
-  /// The one-month sticker: 720 px, its 240 dp at 3× (it carries words, so
-  /// it is drawn larger).
-  static const monthAsset = 'assets/star/star_month1.webp';
+  /// Keep the one-month picture's existing, larger square in the layout.
   static const monthPictureMax = 240.0;
 
-  /// The one-month sticker's words are Chinese: other languages keep the
-  /// whale girl with her star.
-  static String monthAssetFor(BuildContext context) =>
-      Localizations.localeOf(context).languageCode == 'zh' ? monthAsset : asset;
+  /// Keep the original language branch: Chinese gets the one-month badge;
+  /// other languages keep the base terminal-and-stars vector composition.
+  static bool showMonthBadge(BuildContext context) => Localizations.localeOf(context).languageCode == 'zh';
 
   /// The picture's side: 30 % of the height the dialog may take, within these.
   static const pictureMax = 192.0;
@@ -155,7 +150,7 @@ class StarPromptDialog extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Center(
-                  child: StarPicture(side: side, asset: month ? monthAssetFor(context) : asset),
+                  child: StarPicture(side: side, month: month && showMonthBadge(context)),
                 ),
                 const SizedBox(height: 14),
                 Semantics(
@@ -265,15 +260,15 @@ class BalancedText extends StatelessWidget {
   }
 }
 
-/// The whale girl and her star on a soft glow of the palette, [side] square,
-/// never cropped. She rises in with a little bob; with animations off she is
-/// simply there.
+/// The terminal brand mark and vector stars on a soft palette glow, [side]
+/// square, with an optional one-month badge. The decoration rises in with a
+/// little bob; with animations off it is simply there, excluded from semantics.
 class StarPicture extends StatelessWidget {
-  const StarPicture({super.key, required this.side, this.asset = StarPromptDialog.asset});
+  const StarPicture({super.key, required this.side, this.month = false});
 
   final double side;
 
-  final String asset;
+  final bool month;
 
   /// The bob's length.
   static const entrance = Duration(milliseconds: 560);
@@ -282,20 +277,82 @@ class StarPicture extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final glow = scheme.primary.withValues(alpha: Theme.of(context).brightness == Brightness.dark ? 0.2 : 0.12);
-    final picture = SizedBox.square(
-      key: const ValueKey('star-picture'),
-      dimension: side,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(colors: [glow, glow.withValues(alpha: 0)], stops: const [0.3, 1]),
+    // Keep the larger one-month layout square, but cap the vector art at 192 dp.
+    final artSide = side.clamp(0.0, StarPromptDialog.pictureMax);
+    final picture = ExcludeSemantics(
+      child: SizedBox.square(
+        key: const ValueKey('star-picture'),
+        dimension: side,
+        child: Center(
+          child: SizedBox.square(
+            dimension: artSide,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(colors: [glow, glow.withValues(alpha: 0)], stops: const [0.3, 1]),
+                  ),
+                ),
+                Center(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: scheme.primaryContainer.withValues(alpha: 0.75),
+                      borderRadius: BorderRadius.circular(artSide * 0.16),
+                      border: Border.all(color: scheme.primary.withValues(alpha: 0.16)),
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.all(artSide * 0.07),
+                      child: BrandMark(size: artSide * 0.46, color: scheme.primary),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: artSide * 0.08,
+                  top: artSide * 0.18,
+                  child: Icon(AppIcons.favoriteActive, size: artSide * 0.14, color: scheme.tertiary),
+                ),
+                Positioned(
+                  right: artSide * 0.1,
+                  top: artSide * 0.1,
+                  child: Icon(AppIcons.favoriteActive, size: artSide * 0.18, color: scheme.primary),
+                ),
+                Positioned(
+                  left: artSide * 0.17,
+                  bottom: artSide * 0.13,
+                  child: Icon(AppIcons.favoriteActive, size: artSide * 0.09, color: scheme.secondary),
+                ),
+                Positioned(
+                  right: artSide * 0.15,
+                  bottom: artSide * 0.18,
+                  child: month
+                      ? Container(
+                          width: artSide * 0.23,
+                          height: artSide * 0.23,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: scheme.tertiaryContainer,
+                            border: Border.all(color: scheme.tertiary.withValues(alpha: 0.3)),
+                          ),
+                          child: Text(
+                            '1',
+                            textScaler: TextScaler.noScaling,
+                            style: TextStyle(
+                              color: scheme.onTertiaryContainer,
+                              fontSize: artSide * 0.14,
+                              fontWeight: FontWeight.w700,
+                              height: 1,
+                            ),
+                          ),
+                        )
+                      : Icon(AppIcons.favoriteActive, size: artSide * 0.13, color: scheme.tertiary),
+                ),
+              ],
             ),
           ),
-          Image.asset(asset, fit: BoxFit.contain, excludeFromSemantics: true),
-        ],
+        ),
       ),
     );
     if (AppMotion.reduced(context)) return picture;

@@ -4,6 +4,7 @@
 //
 //   flutter test --update-goldens test/settings/launch_screen_section_test.dart
 
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -95,12 +96,8 @@ void main() {
 
   Future<void> pump(WidgetTester tester, {CustomLaunch? stored, Brightness brightness = Brightness.light}) async {
     SharedPreferences.setMockInitialValues({
-      if (stored != null)
-        CustomLaunch.prefsKey:
-            '{"kind":"${stored.kind.name}","path":"${stored.path}",'
-            '"width":${stored.width},"height":${stored.height},"fit":"${stored.fit.name}",'
-            '"backdrop":"${stored.backdrop.name}","on":${stored.on}${stored.edge == null ? '' : ',"edge":${stored.edge}'}'
-            '${stored.poster == null ? '' : ',"poster":"${stored.poster}"'}${stored.audio ? ',"audio":true' : ''}}',
+      // jsonEncode, so a Windows path's backslashes come out as valid JSON.
+      if (stored != null) CustomLaunch.prefsKey: jsonEncode(stored.toJson()),
     });
     usePhoneSurface(tester);
     await tester.pumpWidget(

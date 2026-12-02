@@ -2,7 +2,6 @@
 
 import 'package:dsh_app/ui/chat/chat_list.dart' show StatusBarTop;
 import 'package:dsh_app/ui/chat/chat_screen.dart';
-import 'package:dsh_app/ui/chat/widgets/whale_tail.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,7 +11,6 @@ import 'support/sample_chat.dart';
 void main() {
   setUpAll(() async {
     await loadTestFonts();
-    await WhaleSprites.load();
   });
 
   Future<void> open(WidgetTester tester) async {

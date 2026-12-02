@@ -356,26 +356,6 @@ def launch():
     return finish(room(mix, 0.22, 1.5), -14, 4.75)
 
 
-def mode_work():
-    # Back to work: air drawn in over the wave's wind-up, then a crisp A6 + D7 as it goes (480 ms).
-    mix = silence(1.4)
-    place(mix, pan(breath(0.5, 0.46, 1500, 7000) * 0.07, 0.0), 0.0)
-    place(mix, pan(glass(NOTE["A6"], 0.9, 0.16) * 0.7 + glass(NOTE["D7"], 0.9, 0.12) * 0.45, 0.0), 0.48)
-    return finish(room(mix, 0.2, 0.9), -14, 1.2)
-
-
-def mode_companion():
-    # Into 伙伴小屋: a warm breath, then a heartbeat — D5 (480 ms), A4 softer (630 ms) —
-    # with a faint F#6 above it.
-    mix = silence(1.8)
-    place(mix, pan(pad([NOTE["D4"], NOTE["F#4"], NOTE["A4"]], 1.0, 0.45, 0.9) * 0.18, 0.0), 0.0)
-    place(mix, pan(breath(0.5, 0.45, 300, 1800) * 0.05, 0.0), 0.0)
-    place(mix, pan(glass(NOTE["D5"], 1.4, 0.45) * 0.8, -0.1), 0.48)
-    place(mix, pan(glass(NOTE["A4"], 1.4, 0.5) * 0.55, 0.1), 0.63)
-    place(mix, pan(glass(NOTE["F#6"], 1.2, 0.5) * 0.12, 0.3), 0.66)
-    return finish(room(mix, 0.28, 1.4), -14, 1.7)
-
-
 def switch(on):
     # A switch on: a small bright tick that lifts, E6 wood then A6 glass 30 ms on, one beat to the
     # hand. Off: the same tick lower and duller, A5 wood then E5 felt.
@@ -430,8 +410,6 @@ SOUNDS = {
     "mic_on": lambda: mic(True),
     "mic_off": lambda: mic(False),
     "launch": launch,
-    "mode_work": mode_work,
-    "mode_companion": mode_companion,
     "switch_on": lambda: switch(True),
     "switch_off": lambda: switch(False),
     "press": press,

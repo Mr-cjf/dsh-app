@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:dsh_app/companion/companion_voice.dart';
 import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/secrets/secure_storage.dart';
 import 'package:dsh_app/speech/speech_settings.dart';
+import 'package:dsh_app/speech/voice_playback.dart' show companionVoiceClientProvider;
 import 'package:dsh_app/state/android_features.dart';
 import 'package:dsh_app/ui/settings/index/settings_pages.dart';
 import 'package:dsh_app/ui/settings/settings_widgets.dart';
@@ -11,6 +11,7 @@ import 'package:dsh_app/ui/speech/speech_voice_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -47,7 +48,8 @@ void main() {
     await pumpReading(tester);
 
     expect(find.byType(SpeechVoicePage), findsOneWidget);
-    expect(find.text(zh.speechVoiceTitle), findsOneWidget);
+    // AppPage draws its title twice: the large header and the folded bar.
+    expect(find.text(zh.speechVoiceTitle), findsWidgets);
     for (final name in ['deepseek', 'system', 'preset', 'openai', 'custom']) {
       expect(source(name), findsOneWidget);
     }

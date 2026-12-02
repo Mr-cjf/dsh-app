@@ -382,6 +382,7 @@ class RemoteAccount {
     this.compactHistory = false,
     this.directTimeout = const Duration(seconds: 8),
     this.iceServersTimeout = const Duration(seconds: 10),
+    this.noiseFactory,
   }) : serverUrl = normalizeServerUrl(serverUrl ?? defaultRemoteServer),
        _secrets = secrets,
        _socketConnector = socketConnector {
@@ -432,6 +433,14 @@ class RemoteAccount {
   /// Budget for each connection's fresh STUN/TURN credential request,
   /// separate from the DataChannel negotiation deadline.
   final Duration iceServersTimeout;
+
+  /// Creates each connection's Noise session. `null` keeps the pure Dart
+  /// implementation ([DartNoiseSessionFactory]); a native factory is injected
+  /// once, after native initialisation, and applies from the next connection.
+  /// One implementation is fixed per connection: an authentication failure
+  /// never switches implementations inside that connection, and Host pinning
+  /// stays in [_checkPin].
+  final NoiseSessionFactory? noiseFactory;
   late final RemoteServerApi api;
   final SecretStore _secrets;
   final ControlSocketConnector? _socketConnector;
@@ -1166,6 +1175,7 @@ class RemoteAccount {
     void Function(RemoteConnectionState state)? onState,
     HostTrustPrompt? confirmNewHost,
     MuxOptions muxOptions = const MuxOptions(),
+    MuxReadyState? readyState,
     Duration timeout = const Duration(seconds: 30),
     Duration healthInterval = const Duration(seconds: 25),
     Duration healthTimeout = const Duration(seconds: 10),
@@ -1184,7 +1194,7 @@ class RemoteAccount {
       healthTimeout: healthTimeout,
       tracer: tracer,
     );
-    final client = DshClient.withCarrier(carrier, muxOptions: muxOptions);
+    final client = DshClient.withCarrier(carrier, muxOptions: muxOptions, readyState: readyState);
     final active = _ActiveConnection(client, carrier);
     _active = active;
     active.stateSub = carrier.states.listen((state) {
@@ -1301,6 +1311,7 @@ class RemoteAccount {
       clientPublicKey: identity.publicKey,
       hostDeviceId: host.id,
       hostIdentityKey: hostKey,
+      noiseFactory: noiseFactory,
     );
     if (isCancelled()) {
       await channel.close();

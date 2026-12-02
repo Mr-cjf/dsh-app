@@ -9,8 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../l10n/l10n.dart';
 import '../../share_code/namespace_labels.dart';
 import '../../share_code/profile_export.dart';
+import '../../share_code/rust_share_codec.dart';
 import '../../share_code/share_code_state.dart';
-import '../../share_code/share_codec.dart';
 import '../../share_code/share_link.dart';
 import '../../share_code/share_models.dart';
 import '../../share_code/share_net.dart';
@@ -65,6 +65,27 @@ class ProfileShareSheet extends ConsumerStatefulWidget {
 class _ProfileShareSheetState extends ConsumerState<ProfileShareSheet> {
   Set<String>? _selected;
   bool _building = false;
+  String? _sizedKey;
+  int? _chars;
+
+  /// Measures the link the current selection makes, once per selection: the
+  /// code is made by the share codec, and its final length decides QR or file.
+  void _measure(ProfileShare share, String key) {
+    if (_sizedKey == key) return;
+    _sizedKey = key;
+    _chars = null;
+    unawaited(() async {
+      int chars;
+      try {
+        final code = await RustShareCodec.instance.encodePayload(share);
+        chars = ShareLink.inline(ShareKind.profile, code).webLink.length;
+      } catch (_) {
+        chars = maxInlineLinkChars + 1;
+      }
+      if (!mounted || _sizedKey != key) return;
+      setState(() => _chars = chars);
+    }());
+  }
 
   Future<void> _next(ProfileExportSource source, Set<String> selected) async {
     if (_building) return;
@@ -92,7 +113,9 @@ class _ProfileShareSheetState extends ConsumerState<ProfileShareSheet> {
       case AsyncData(value: final s?) when s.items.isNotEmpty:
         final selected = _selected ??= s.defaultSelection;
         final share = s.build(selected, now: DateTime.utc(2026));
-        final bytes = share.isEmpty ? 0 : ShareLink.inline(ShareKind.profile, encodeShareCode(share)).webLink.length;
+        final key = (selected.toList()..sort()).join('\u0000');
+        if (!share.isEmpty) _measure(share, key);
+        final bytes = share.isEmpty ? 0 : (_sizedKey == key ? _chars : null);
         body = ScrollEdgeFade(
           child: ListView(
             padding: const EdgeInsets.only(bottom: 12),
@@ -133,7 +156,7 @@ class _ProfileShareSheetState extends ConsumerState<ProfileShareSheet> {
                 child: Text(
                   share.isEmpty
                       ? l10n.pluginsNothingSelected
-                      : bytes <= maxInlineLinkChars
+                      : bytes == null || bytes <= maxInlineLinkChars
                       ? l10n.pluginsSelectedQrCount(selected.length)
                       : l10n.pluginsSelectedFileCount(selected.length),
                   key: const ValueKey('share-profile-summary'),

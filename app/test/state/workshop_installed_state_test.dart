@@ -112,7 +112,9 @@ void main() {
       expect(rows[0].localIssue, 'workshop_pet_not_a_pack');
       expect(rows[0].installedWithdrawn, isTrue);
       expect(rows[0].updateAvailable, isTrue);
-      expect(rows[1].remoteUnavailable, 'workshop_companion_disabled');
+      // Companion uploads are gone, so a disabled catalog omits the entry; an
+      // installed companion then projects as unlisted rather than feature-disabled.
+      expect(rows[1].remoteUnavailable, 'workshop_not_found');
       expect(rows[2].remoteUnavailable, 'workshop_other_origin');
       expect(rows[2].publicEntry, isNull);
       expect(rows.take(3).every((row) => row.canUninstall), isTrue);

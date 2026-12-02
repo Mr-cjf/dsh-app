@@ -1,5 +1,7 @@
 # M3-1b 补充：发布遗留物与实际消费者
 
+> 历史设计文档：所描述的 runtime/ohos 与 HAP 原生产物已不在本仓库，路径仅作当时记录。
+
 ## 可成立的结论
 
 固定本次 DSH 版本时，会话发现先以规范日志名筛选，再读选中的文件；本地附件按明确引用构造路径。`.dsh-ohos-publish-*.tmp` 普通文件不会成为已审会话枚举器的日志候选，也没有在已审本地附件服务中发现自动枚举目录拾取这些文件的入口。
@@ -50,7 +52,7 @@ JIT+显式 OH marker 与严格 `--jitless`/O0/openharmony 仿真各跑三场景�
 
 ## 复跑与未覆盖项
 
-在已安装精确 OH DSH 补丁链、准备好 34 Linux linked 夹具的仓库中：
+在已安装精确 OH DSH 补丁链、准备好 34 Linux linked 夹具的仓库中（下文 `runtime/ohos/sim/` 的 preload/marker 路径已随 `runtime/ohos/` 移除，仅作当时记录）：
 
 ```sh
 python3 -B runtime/tests/ohos/publication-scanners.py \

@@ -155,9 +155,15 @@ class PetSettingsPage extends ConsumerWidget {
   /// Who made the chosen pet, as its pack says (docs/design/pets.md §9), and
   /// how to bring your own.
   static String _source(L10n l10n, String id, PetPack? pack) {
-    final made = !isUserPet(id)
-        ? l10n.botsPetSource
-        : [?pack?.author, ?pack?.license].where((s) => s.trim().isNotEmpty).join(' · ');
+    // The pack declares its maker, built-in and imported alike; only a pack
+    // without an author falls back to the engine-wide line.
+    final author = pack?.author?.trim() ?? '';
+    var made = '';
+    if (author.isNotEmpty) {
+      made = [author, ?pack?.license].where((s) => s.trim().isNotEmpty).join(' · ');
+    } else if (!isUserPet(id)) {
+      made = l10n.botsPetSource;
+    }
     return [if (made.isNotEmpty) made, l10n.botsPetImportHint].join('\n');
   }
 

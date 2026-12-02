@@ -1,7 +1,7 @@
 // The activity pill above the composer (light + dark): every state it can be
 // in, its brand mark at each speed level, and its behaviour (long-press stats,
-// copy rotation, level changes waiting for the loop, reduced motion, the
-// compaction state coming from the run pulse).
+// copy rotation, level changes waiting for the loop, the compaction state
+// coming from the run pulse).
 // Regenerate with
 // `flutter test --update-goldens test/chat/activity_strip_golden_test.dart`.
 
@@ -10,7 +10,6 @@ import 'package:dsh_app/ui/chat/activity_copy.dart';
 import 'package:dsh_app/ui/chat/run_info.dart';
 import 'package:dsh_app/ui/chat/widgets/activity_strip.dart';
 import 'package:dsh_app/ui/chat/widgets/live_clock.dart';
-import 'package:dsh_app/ui/chat/widgets/whale_tail.dart';
 import 'package:dsh_app/ui/shell/brand_mark.dart';
 import 'package:dsh_app/ui/theme/theme.dart';
 import 'package:dsh_client/dsh_client.dart';
@@ -106,7 +105,6 @@ Future<void> pumpSheet(
 void main() {
   setUpAll(() async {
     await loadTestFonts();
-    await WhaleSprites.load();
   });
 
   setUp(() => runClock = () => now);
@@ -135,7 +133,6 @@ void main() {
       final mark = find.byType(BrandMark);
       expect(mark, findsOneWidget);
       expect(tester.getSize(mark).height, 20);
-      expect(find.byType(WhaleTail), findsNothing);
     });
 
     testWidgets('the copy holds for its window, then moves on', (tester) async {
@@ -200,77 +197,6 @@ void main() {
       expect(find.text('修复登录按钮的重复提交'), findsOneWidget);
       await tester.tap(find.byType(ActivityStrip));
       expect(taps, 1);
-    });
-
-    testWidgets('it never stops while running: speed eases, forms blend', (tester) async {
-      var level = 1;
-      late StateSetter set;
-      await pumpSheet(tester, [
-        StatefulBuilder(
-          builder: (context, setState) {
-            set = setState;
-            return WhaleTail(level: level, color: deepSeekBlue);
-          },
-        ),
-      ]);
-      WhaleTailState whale() => tester.state(find.byType(WhaleTail));
-
-      // No tokens (a long tool call): a slow swim, not a still frame.
-      final start = whale().frame;
-      for (var i = 0; i < 20; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      expect(whale().shownForm, 2);
-      expect(whale().frame, isNot(start), reason: 'still swimming');
-      expect(whale().rate, moreOrLessEquals(0.5, epsilon: 0.01));
-
-      // Faster: the speed eases up instead of jumping.
-      set(() => level = 2);
-      await tester.pump(const Duration(milliseconds: 16));
-      await tester.pump(const Duration(milliseconds: 16));
-      expect(whale().rate, inExclusiveRange(0.5, 0.6));
-      for (var i = 0; i < 20; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      expect(whale().rate, moreOrLessEquals(1, epsilon: 0.01));
-
-      // Another form at once, cross-faded with the old one.
-      set(() => level = 4);
-      await tester.pump(const Duration(milliseconds: 16));
-      expect(whale().shownForm, 4);
-
-      // Waiting for the person: the slowest swim, still moving.
-      set(() => level = 0);
-      for (var i = 0; i < 30; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      expect(whale().shownForm, 2);
-      expect(whale().rate, moreOrLessEquals(0.3, epsilon: 0.01));
-      expect(tester.binding.hasScheduledFrame, isTrue, reason: 'ticking');
-    });
-
-    testWidgets('still: the still frame, no ticker', (tester) async {
-      await pumpSheet(tester, [const WhaleTail(still: true, color: deepSeekBlue)]);
-      await tester.pump(const Duration(milliseconds: 100));
-      final whale = tester.state<WhaleTailState>(find.byType(WhaleTail));
-      expect(whale.shownForm, 1);
-      expect(tester.binding.hasScheduledFrame, isFalse);
-    });
-
-    testWidgets('reduced motion: the still frame, no ticker', (tester) async {
-      tester.view.devicePixelRatio = 2;
-      tester.view.physicalSize = const Size(780, 400);
-      addTearDown(tester.view.reset);
-      await tester.pumpWidget(
-        MediaQuery(
-          data: const MediaQueryData(disableAnimations: true),
-          child: Center(child: WhaleTail(level: 4, color: deepSeekBlue)),
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 100));
-      final whale = tester.state<WhaleTailState>(find.byType(WhaleTail));
-      expect(whale.shownForm, 1);
-      expect(tester.binding.hasScheduledFrame, isFalse);
     });
 
     testWidgets('the slot: speed level and compaction from the pulse', (tester) async {

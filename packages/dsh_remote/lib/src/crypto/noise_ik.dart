@@ -240,6 +240,61 @@ class _SymmetricState {
 
 enum NoiseRole { initiator, responder }
 
+/// The Noise session surface `SecureChannel` drives: exactly the handshake
+/// writes/reads, transport encrypt/decrypt, both nonce counters, completion
+/// and teardown. Nothing else crosses the boundary, so an alternative
+/// implementation (e.g. native Rust) only has to provide these members.
+abstract interface class NoiseSession {
+  /// Whether both handshake messages have been exchanged.
+  bool get complete;
+
+  /// Nonce of the next message this side sends (0 after the handshake).
+  int get sendingCounter;
+
+  /// Nonce the next received message must carry.
+  int get receivingCounter;
+
+  /// Writes the next handshake message (message 1 for the initiator).
+  Uint8List writeHandshake([List<int> payload]);
+
+  /// Reads the peer's handshake message and returns its payload.
+  Uint8List readHandshake(List<int> message);
+
+  /// Encrypts one transport message.
+  Uint8List encrypt(List<int> plaintext);
+
+  /// Decrypts the next transport message; failures destroy the session.
+  Uint8List decrypt(List<int> ciphertext);
+
+  /// Wipes keys and makes further calls fail.
+  void destroy();
+}
+
+/// Creates the client (initiator) end of a connection's Noise session.
+///
+/// `SecureChannel` needs this factory to be synchronous: the handshake runs on
+/// the synchronous path and nonce order must not be interrupted by an await.
+///
+/// Constraints for injected implementations:
+/// * The default stays [DartNoiseSessionFactory]. A native (Rust) factory may
+///   only be injected by the App layer, synchronously, after it confirmed that
+///   native initialisation has completed.
+/// * One implementation per connection: an authentication failure must not
+///   switch implementations and retry inside the same connection.
+/// * Pinning and Host identity checks remain solely in
+///   `RemoteAccount._checkPin` (`lib/src/account/remote_account.dart`). An
+///   injected implementation stores no pins and must not infer key changes; a
+///   key change keeps failing closed in `RemoteAccount` until the user
+///   re-trusts the Host.
+abstract interface class NoiseSessionFactory {
+  NoiseSession createInitiator({
+    required String localPrivateKey,
+    required String localPublicKey,
+    required String remotePublicKey,
+    required Uint8List prologue,
+  });
+}
+
 /// A narrow DSH Remote Noise session: only the fixed v1 IK suite, and the
 /// remote static key must equal the locally pinned one before transport
 /// messages can be used.
@@ -253,7 +308,7 @@ enum NoiseRole { initiator, responder }
 /// ```
 /// The client is the initiator, the Host the responder; both handshake
 /// payloads are empty in production.
-class NoiseIkSession {
+class NoiseIkSession implements NoiseSession {
   NoiseIkSession({
     required this.role,
     required String localPrivateKey,
@@ -478,6 +533,26 @@ class NoiseIkSession {
     }
     return key;
   }
+}
+
+/// The default (pure Dart) [NoiseSessionFactory]; behaviour is identical to
+/// constructing [NoiseIkSession] directly with [NoiseRole.initiator].
+class DartNoiseSessionFactory implements NoiseSessionFactory {
+  const DartNoiseSessionFactory();
+
+  @override
+  NoiseSession createInitiator({
+    required String localPrivateKey,
+    required String localPublicKey,
+    required String remotePublicKey,
+    required Uint8List prologue,
+  }) => NoiseIkSession(
+    role: NoiseRole.initiator,
+    localPrivateKey: localPrivateKey,
+    localPublicKey: localPublicKey,
+    remotePublicKey: remotePublicKey,
+    prologue: prologue,
+  );
 }
 
 /// UTF-8 `DSH-REMOTE\0v=1\0connection=<id>\0host=<id>\0client=<id>`: binds

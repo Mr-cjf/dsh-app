@@ -275,7 +275,7 @@ void main() {
     ('installedUntrustedReceiptIssue', installedUntrustedReceiptIssue, 'workshop_install_record', null),
     ('installedUntrustedCompanionRecoveryIssue', installedUntrustedCompanionRecoveryIssue, 'workshop_readers_busy', null),
     ('installedRemoteWithdrawn', installedRemoteWithdrawn, null, 'workshop_version_withdrawn'),
-    ('installedCompanionDisabled', installedCompanionDisabled, null, 'workshop_companion_disabled'),
+    ('installedCompanionUnlisted', installedCompanionUnlisted, null, 'workshop_not_found'),
     ('installedOtherOrigin', installedOtherOrigin, null, 'workshop_other_origin'),
     ('installedRestrictedNewVersion', installedRestrictedNewVersion, null, 'workshop_min_app'),
     ('installedWithdrawnOldVersionHasUpdate', installedWithdrawnOldVersionHasUpdate, 'workshop_pet_not_a_pack', null),

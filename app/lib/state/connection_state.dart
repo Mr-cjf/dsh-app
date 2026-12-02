@@ -19,6 +19,7 @@ import 'hosts_state.dart';
 import 'permission_default_repair.dart';
 import 'provider_backend.dart';
 import 'provider_keys.dart';
+import 'rust_mux_bridge.dart';
 import 'settings_state.dart';
 
 /// A connected DSH host: the on-device engine, an SSH host or a relay device.
@@ -57,9 +58,15 @@ typedef LocalClientConnector = Future<DshClient> Function({required Uri baseUri,
 
 /// [DshClient.connect]; tests swap it to decide when a connect finishes.
 final localClientConnectorProvider = Provider<LocalClientConnector>(
-  (ref) =>
-      ({required baseUri, required token}) =>
-          DshClient.connect(baseUri: baseUri, token: token, backgroundLists: true, startMux: false),
+  (ref) => ({required baseUri, required token}) async {
+    return DshClient.connect(
+      baseUri: baseUri,
+      token: token,
+      backgroundLists: true,
+      startMux: false,
+      readyState: await newMuxReadyState(),
+    );
+  },
 );
 
 /// Connects to the local `dsh web` once the native runtime reports it running.

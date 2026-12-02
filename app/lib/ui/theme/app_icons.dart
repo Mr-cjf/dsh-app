@@ -375,12 +375,6 @@ abstract final class AppIcons {
   static const tool = DshGlyphs.wrench;
   static const tip = DshGlyphs.lightbulb;
 
-  /// 伙伴小屋: she now and then asks you to rest with her (companion_page.dart).
-  static const companionInvite = DshGlyphs.chatTeardropText;
-
-  /// 伙伴小屋: her words read aloud (companion_voice.dart). Not the microphone: that is the person's voice.
-  static const companionVoice = DshGlyphs.musicNote;
-
   /// 朗读: a reply read aloud (speech/read_aloud.dart); also the loudspeaker during a call.
   static const readAloud = DshGlyphs.speakerHigh;
 
@@ -402,7 +396,7 @@ abstract final class AppIcons {
   /// 「问 AI」: a question about the app for the agent (ui/common/ask_ai.dart).
   static const askAi = DshGlyphs.sparkle;
 
-  /// 「给 dsh-go 点个 star」: the project on GitHub (ui/star/).
+  /// 「给 DSH App 点个 star」: the project on GitHub (ui/star/).
   static const starProject = DshGlyphs.star;
   static const important = DshGlyphs.sealWarning;
   static const theme = DshGlyphs.palette;
@@ -417,9 +411,6 @@ abstract final class AppIcons {
 
   /// 设置 › 宠物.
   static const pet = DshGlyphs.smiley;
-
-  /// The drawer's key to 模式.
-  static const modes = DshGlyphs.stack;
 
   /// 设置 › 隐私与分享.
   static const privacy = DshGlyphs.lockKey;

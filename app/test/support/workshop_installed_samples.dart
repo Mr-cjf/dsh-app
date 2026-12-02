@@ -33,7 +33,9 @@ Future<WorkshopInstalledListState> installedRemoteWithdrawn() {
   return _installedRows([row], catalog: _sampleCatalog(entries: [], withdrawn: [row]));
 }
 
-Future<WorkshopInstalledListState> installedCompanionDisabled() => _installedRows([
+/// Companion uploads are gone: a disabled catalog omits the entry, so this
+/// installed companion projects as unlisted rather than feature-disabled.
+Future<WorkshopInstalledListState> installedCompanionUnlisted() => _installedRows([
   workshopSampleInstalled(kind: 'companion', id: 'cloud-traveller'),
 ], catalog: _sampleCatalog(entries: [], companion: false));
 

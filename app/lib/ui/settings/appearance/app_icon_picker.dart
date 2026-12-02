@@ -88,7 +88,7 @@ class AppIconPicker extends ConsumerWidget {
   Future<void> _select(BuildContext context, WidgetRef ref, AppIcon icon) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.maybeOf(context);
-    // HarmonyOS refuses for good under a custom theme or in an app twin.
+    // HarmonyOS has no launcher-icon plugin, so a switch always fails there.
     final failed = ref.read(operatingSystemProvider) == 'ohos'
         ? l10n.harmonyIconChangeFailed
         : l10n.pluginsIconChangeFailed;
