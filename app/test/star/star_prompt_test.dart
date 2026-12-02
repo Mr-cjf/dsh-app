@@ -34,6 +34,7 @@ import 'package:dsh_app/ui/shell/brand_mark.dart';
 import 'package:dsh_app/ui/shell/root_gate.dart';
 import 'package:dsh_app/ui/star/star_prompt_dialog.dart';
 import 'package:dsh_app/ui/star/star_prompt_host.dart';
+import 'package:dsh_app/ui/theme/app_icons.dart';
 import 'package:dsh_app/ui/theme/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
@@ -290,7 +291,7 @@ void _expectVectorPicture(WidgetTester tester, {required bool month}) {
   final picture = _key('star-picture');
   expect(find.descendant(of: picture, matching: find.byType(Image)), findsNothing);
   expect(find.descendant(of: picture, matching: find.byType(BrandMark)), findsOneWidget);
-  expect(find.descendant(of: picture, matching: find.byIcon(Icons.star)), findsWidgets);
+  expect(find.descendant(of: picture, matching: find.byIcon(AppIcons.favoriteActive)), findsWidgets);
   expect(find.descendant(of: picture, matching: find.text('1')), month ? findsOneWidget : findsNothing);
   expect(find.ancestor(of: picture, matching: find.byType(ExcludeSemantics)), findsWidgets);
 }
