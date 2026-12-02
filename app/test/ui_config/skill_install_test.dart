@@ -117,7 +117,7 @@ void main() {
       expect(r.exitCode, 0, reason: '${r.stderr}');
       expect(r.stdout, contains('DSHAPP skill=installed'));
       expectInstalled(Directory('${home.path}/dsh/skills/dsh-go-ui'));
-    });
+    }, skip: Platform.isWindows ? 'needs /bin/sh' : false);
 
     test('without DSH_HOME it uses ~/.dsh, and leaves a folder the person took over', () async {
       final env = {'HOME': home.path, 'PATH': '/usr/bin:/bin'};
@@ -132,7 +132,7 @@ void main() {
       final r = await sh(uiSkillShellScript(bundle), env);
       expect(r.stdout, contains('DSHAPP skill=user-owned'));
       expect(File('${dir.path}/schema.json').readAsStringSync(), '{}');
-    });
+    }, skip: Platform.isWindows ? 'needs /bin/sh' : false);
 
     test('the message for other hosts carries the working files', () {
       final prompt = uiSkillInstallPrompt(bundle);
