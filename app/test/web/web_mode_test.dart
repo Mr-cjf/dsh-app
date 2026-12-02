@@ -394,13 +394,21 @@ void main() {
     });
 
     testWidgets('a pet screenshot reaches the web composer as an unsent image', (tester) async {
-      final slot = Directory.systemTemp.createTempSync('dsh-web-screenshot');
+      // 桌面跑用例时, 截图路径要按手机的样子交给 launcher: 绝对 POSIX 路径.
+      // Windows 的临时目录可能在另一个盘, 所以父目录用 cwd 保证同盘.
+      final parent = Platform.isWindows ? Directory.current : Directory.systemTemp;
+      final slot = parent.createTempSync('dsh-web-screenshot');
       addTearDown(() {
         if (slot.existsSync()) slot.deleteSync(recursive: true);
       });
       final image = File('${slot.path}/screenshot.png')..writeAsBytesSync(tinyPng);
+      final screenshotPath = Platform.isWindows
+          ? image.path.replaceAll('\\', '/').replaceFirst(RegExp(r'^[A-Za-z]:'), '')
+          : image.path;
       await _pumpHome(tester, _windows.first, session: 's1');
-      await _entries.push({'kind': 'screenshot', 'path': image.path});
+      expect(screenshotPath, startsWith('/'));
+      expect(File(screenshotPath).readAsBytesSync(), tinyPng);
+      await _entries.push({'kind': 'screenshot', 'path': screenshotPath});
       for (var i = 0; i < 40 && _composeCalls().isEmpty; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
         await pumpFrames(tester, 2);

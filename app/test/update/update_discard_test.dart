@@ -134,7 +134,7 @@ void main() {
         ..write('complete error body');
       unawaited(request.response.close());
     });
-    final client = HttpClient();
+    final client = HttpClient()..maxConnectionsPerHost = 1;
     try {
       final uri = Uri.parse('http://127.0.0.1:${server.port}/missing');
       final original = await (await client.getUrl(uri)).close();
