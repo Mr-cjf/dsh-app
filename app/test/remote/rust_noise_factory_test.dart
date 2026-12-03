@@ -1,6 +1,7 @@
 // The Rust Noise factory without FFI: the native gate that never falls back to
 // Dart, key decoding, the synchronous handshake surface, BigInt counter
-// narrowing, the error vocabulary, and the "a closed core keeps failing" rule.
+// narrowing, the error vocabulary, the "a closed core keeps failing" rule, and
+// the permanent terminal state a failure outside that vocabulary leaves behind.
 //
 //   flutter test test/remote/rust_noise_factory_test.dart
 
@@ -122,6 +123,16 @@ RustNoiseSessionFactory _factory({
   opener: opener,
   initialized: () => initialized,
 );
+
+/// Captures what a call threw, keeping the instance and the stack.
+({Object error, StackTrace stack}) _captureSync(void Function() action) {
+  try {
+    action();
+  } on Object catch (error, stack) {
+    return (error: error, stack: stack);
+  }
+  throw StateError('expected the action to fail');
+}
 
 void main() {
   test('throws NOISE_UNAVAILABLE when the native core is unavailable', () {
@@ -284,7 +295,9 @@ void main() {
     session.destroy();
     handle.closeFailure = null;
     session.destroy();
-    expect(handle.closeCalls, 2);
+    // The core is closed at most once per session, even when destroy is
+    // called again after the first close reported NOISE_DESTROYED.
+    expect(handle.closeCalls, 1);
 
     final failing = _FakeHandle()
       ..closeFailure = const NoiseSessionError('NOISE_HANDSHAKE_ORDER', 'out of order');
@@ -339,5 +352,84 @@ void main() {
       expect(mapped.code, entry.value, reason: entry.key.name);
       expect(mapped.message, isNotEmpty, reason: entry.key.name);
     }
+  });
+
+  test('an unexpected failure retires the session, closes the core once and keeps its own stack', () {
+    final failure = StateError('FRB panic outside the Noise vocabulary');
+    final handle = _FakeHandle(ready: true)..decryptFailure = failure;
+    final session = RustNoiseSession(handle);
+
+    final caught = _captureSync(() => session.decrypt(const [1]));
+
+    // The caller sees the error it hit, not a translation and not a teardown
+    // error: same instance, same stack, still a StateError.
+    expect(identical(caught.error, failure), isTrue);
+    expect(caught.error, isA<StateError>());
+    expect(caught.stack.toString(), contains('_FakeHandle.decrypt'));
+    expect(handle.closeCalls, 1);
+
+    // Every later call fails locally; the core is not touched again.
+    for (final action in <void Function()>[
+      () => session.complete,
+      () => session.sendingCounter,
+      () => session.receivingCounter,
+      () => session.writeHandshake(),
+      () => session.readHandshake(const [1]),
+      () => session.encrypt(const [1]),
+      () => session.decrypt(const [1]),
+    ]) {
+      expect(
+        action,
+        throwsA(isA<NoiseSessionError>().having((error) => error.code, 'code', 'NOISE_DESTROYED')),
+      );
+    }
+    // Not one of those calls reached the core again.
+    expect(handle.calls, isEmpty);
+    expect(handle.closeCalls, 1);
+  });
+
+  test('an unexpected failure with a failing close still keeps the original error', () {
+    final failure = ArgumentError('FRB panic while encrypting');
+    final handle = _FakeHandle(ready: true)..encryptFailure = failure;
+    handle.closeFailure = StateError('FRB panic while closing');
+    final session = RustNoiseSession(handle);
+
+    expect(
+      () => session.encrypt(const [1]),
+      throwsA(same(failure)),
+    );
+    expect(handle.closeCalls, 1);
+
+    // The teardown failure is not surfaced again and does not un-retire.
+    expect(
+      () => session.encrypt(const [1]),
+      throwsA(isA<NoiseSessionError>().having((error) => error.code, 'code', 'NOISE_DESTROYED')),
+    );
+    expect(handle.closeCalls, 1);
+  });
+
+  test('destroy stays idempotent after an unexpected failure retired the session', () {
+    final handle = _FakeHandle(ready: true)..decryptFailure = StateError('FRB panic');
+    final session = RustNoiseSession(handle);
+
+    expect(() => session.decrypt(const [1]), throwsA(isA<StateError>()));
+    session.destroy();
+    session.destroy();
+
+    expect(handle.closeCalls, 1);
+  });
+
+  test('a known NoiseSessionError keeps its exact mapping and does not retire locally', () {
+    final handle = _FakeHandle(ready: true)
+      ..decryptFailure = const NoiseSessionError('NOISE_DECRYPT_FAILED', 'bad tag');
+    final session = RustNoiseSession(handle);
+
+    expect(
+      () => session.decrypt(const [1]),
+      throwsA(isA<NoiseSessionError>().having((error) => error.code, 'code', 'NOISE_DECRYPT_FAILED')),
+    );
+    // The core owns that failure: no adapter-side close, no local retirement
+    // beyond what the core reports.
+    expect(handle.closeCalls, 0);
   });
 }

@@ -22,9 +22,10 @@
 // `null`/`DartNoiseSessionFactory` themselves.
 //
 // The failure is a [NoiseSessionError] rather than a [StateError] because
-// `SecureChannel.establish` only closes the already-open transport when the
-// factory throws [NoiseSessionError]; any other type would leak the socket and
-// downgrade to the generic `CONNECTION_FAILED` retry path.
+// `NOISE_UNAVAILABLE` is part of the vocabulary the caller already presents.
+// `SecureChannel.establish` also closes the transport when the factory throws
+// anything else, but such an error keeps its own type and stack and is
+// rethrown unchanged.
 //
 // # Differences from the Dart implementation
 //
@@ -43,11 +44,18 @@
 // # Failure semantics
 //
 // A Rust protocol failure closes the session (state machine
-// `Handshake -> Transport -> Closed`). The adapter only translates errors: it
-// keeps no state of its own, so every later call still reaches the closed core
+// `Handshake -> Transport -> Closed`). The adapter translates those errors and
+// keeps no state for them, so every later call still reaches the closed core
 // and surfaces `NOISE_DESTROYED` instead of pretending the session is usable.
+//
+// A failure outside that vocabulary - an FRB panic or a Rust error that is not
+// a `NoiseIkError` - cannot be attributed to one call, so the adapter marks the
+// handle permanently terminal, tries to close the core once, and rethrows the
+// original error and stack unchanged. Later calls fail locally with
+// `NOISE_DESTROYED`; they never touch the core again.
+//
 // `close` is idempotent; [RustNoiseSession.destroy] swallows only
-// `NOISE_DESTROYED`.
+// `NOISE_DESTROYED` and never runs a second close.
 //
 // # Identity pinning
 //
@@ -281,40 +289,82 @@ class RustNoiseSessionFactory implements NoiseSessionFactory {
   }
 }
 
-/// [NoiseSession] over a [RustNoiseSessionHandle]; no state of its own, so a
-/// closed core keeps failing every call.
+/// [NoiseSession] over a [RustNoiseSessionHandle].
+///
+/// A [NoiseSessionError] is the protocol talking: it passes through and the
+/// core itself has already moved to `Closed`. Anything else (an FRB panic, a
+/// binding failure) leaves the core's state unknown, so the session becomes
+/// permanently terminal: the core is closed once, the original error keeps its
+/// own type and stack, and every later call fails locally with
+/// `NOISE_DESTROYED` without touching the core again.
 class RustNoiseSession implements NoiseSession {
   RustNoiseSession(this._handle);
 
   final RustNoiseSessionHandle _handle;
 
-  @override
-  bool get complete => _handle.isReady();
+  static const NoiseSessionError _terminalError = NoiseSessionError(
+    'NOISE_DESTROYED',
+    'The Noise session is closed.',
+  );
+
+  bool _terminal = false;
+  bool _closeAttempted = false;
+
+  T _call<T>(T Function() body) {
+    if (_terminal) throw _terminalError;
+    try {
+      return body();
+    } on NoiseSessionError {
+      rethrow;
+    } on Object catch (error, stack) {
+      _retire();
+      Error.throwWithStackTrace(error, stack);
+    }
+  }
+
+  /// Marks the session unusable and tries to close the core once. A failing
+  /// close cannot replace the error that retired the session.
+  void _retire() {
+    if (_terminal) return;
+    _terminal = true;
+    if (_closeAttempted) return;
+    _closeAttempted = true;
+    try {
+      _handle.close();
+    } on Object {
+      // The caller sees the failure that retired the session, not this one.
+    }
+  }
 
   @override
-  int get sendingCounter => _narrowCounter(_handle.sendCounter());
+  bool get complete => _call(_handle.isReady);
 
   @override
-  int get receivingCounter => _narrowCounter(_handle.receiveCounter());
+  int get sendingCounter => _narrowCounter(_call(_handle.sendCounter));
+
+  @override
+  int get receivingCounter => _narrowCounter(_call(_handle.receiveCounter));
 
   /// The optional payload keeps the [NoiseSession] signature; its default is
   /// empty, like the Dart implementation (`noise_ik.dart:361`).
   @override
-  Uint8List writeHandshake([List<int> payload = const []]) => _handle.writeHandshake(payload);
+  Uint8List writeHandshake([List<int> payload = const []]) => _call(() => _handle.writeHandshake(payload));
 
   /// Returns the peer payload Rust decrypted, not the message as read: the
   /// Dart implementation returns the same value (`noise_ik.dart:394-430`).
   @override
-  Uint8List readHandshake(List<int> message) => _handle.readHandshake(message);
+  Uint8List readHandshake(List<int> message) => _call(() => _handle.readHandshake(message));
 
   @override
-  Uint8List encrypt(List<int> plaintext) => _handle.encrypt(plaintext);
+  Uint8List encrypt(List<int> plaintext) => _call(() => _handle.encrypt(plaintext));
 
   @override
-  Uint8List decrypt(List<int> ciphertext) => _handle.decrypt(ciphertext);
+  Uint8List decrypt(List<int> ciphertext) => _call(() => _handle.decrypt(ciphertext));
 
   @override
   void destroy() {
+    if (_closeAttempted) return;
+    _closeAttempted = true;
     try {
       _handle.close();
     } on NoiseSessionError catch (error) {

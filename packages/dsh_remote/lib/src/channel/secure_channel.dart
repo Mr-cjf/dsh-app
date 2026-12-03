@@ -49,6 +49,14 @@ class SecureChannelException implements Exception {
 class SecureChannel {
   SecureChannel._(this._transport, this._noise);
 
+  /// Creates and handshakes the channel, taking ownership of [transport].
+  ///
+  /// Any failure before the returned channel is handed out - a device-id or
+  /// factory failure, a handshake timeout, a transport error, or an error
+  /// outside the Noise vocabulary - closes the transport (the Noise session is
+  /// closed too once it exists), and the caller never receives a channel it
+  /// must clean up. A failure inside the vocabulary keeps its translation; any
+  /// other error is rethrown with its own type and stack.
   static Future<SecureChannel> establish({
     required SecureHandshakeTransport transport,
     required String clientDeviceId,
@@ -61,7 +69,7 @@ class SecureChannel {
   }) async {
     final info = transport.info;
     if (info.localDeviceId != clientDeviceId || info.remoteDeviceId != hostDeviceId) {
-      await transport.close();
+      await _closeTransportQuietly(transport);
       throw const SecureChannelException(
         'SECURE_CHANNEL_FAILED',
         'The relay connection is bound to an unexpected device.',
@@ -77,12 +85,28 @@ class SecureChannel {
         prologue: createNoisePrologue(info.connectionId, hostDeviceId, clientDeviceId),
       );
     } on NoiseSessionError catch (error) {
-      await transport.close();
+      await _closeTransportQuietly(transport);
       throw SecureChannelException(error.code, error.message, retryable: false);
+    } on Object {
+      // The factory may fail outside the Noise vocabulary (for example an FRB
+      // panic). This channel still owns the open transport, so close it and
+      // rethrow the original error with its stack.
+      await _closeTransportQuietly(transport);
+      rethrow;
     }
     final channel = SecureChannel._(transport, noise);
     await channel._handshake(timeout);
     return channel;
+  }
+
+  /// Closes a transport whose channel was never handed out. The setup failure
+  /// is the one the caller sees; a failing close cannot replace it.
+  static Future<void> _closeTransportQuietly(SecureHandshakeTransport transport) async {
+    try {
+      await transport.close();
+    } on Object {
+      // Keep the failure that prevented the channel from being established.
+    }
   }
 
   final SecureHandshakeTransport _transport;
@@ -96,6 +120,16 @@ class SecureChannel {
   SecureChannelClosed? _closedReason;
   bool _closed = false;
   Future<void> _sendTail = Future.value();
+  Future<void>? _transportClose;
+  Object? _cleanupError;
+  StackTrace? _cleanupStack;
+  // Fixed by the first terminal transition. True only when a healthy channel
+  // was closed by [close] without a [reason]; then every no-reason close waits
+  // on the same transport close and rethrows the same first cleanup error. A
+  // close that joins a channel already retired by a protocol/transport failure
+  // (or that names its own [reason]) stays quiet, so cleanup never replaces the
+  // failure that owns the report. A later primary failure cannot rewrite it.
+  bool _reportCleanupOnClose = false;
 
   RemoteTransportMode get mode => _transport.mode;
 
@@ -115,15 +149,24 @@ class SecureChannel {
     final done = _handshakeDone = Completer<void>();
     // listen may synchronously replay closure before the awaited send starts.
     done.future.ignore();
-    _transport.listen(onData: _onData, onHandshake: _onHandshakeMessage, onClosed: _onTransportClosed);
-    if (done.isCompleted) return done.future;
     try {
+      _transport.listen(onData: _onData, onHandshake: _onHandshakeMessage, onClosed: _onTransportClosed);
+      // listen may replay the terminal closure synchronously. Every path that
+      // completes [done] fails the channel first, so awaiting the completed
+      // future here only rethrows the same error through the branches below
+      // without a second teardown.
+      if (done.isCompleted) return await done.future;
       await _transport.sendHandshake(1, _noise.writeHandshake());
       await done.future.timeout(timeout);
     } on TimeoutException {
       _fail(const SecureChannelClosed('SECURE_CHANNEL_FAILED', 'Noise IK handshake timed out.'));
       throw const SecureChannelException('SECURE_CHANNEL_FAILED', 'Noise IK handshake timed out.');
-    } on SecureChannelException {
+    } on SecureChannelException catch (error) {
+      // The completed-future path is normally already failed by its producer
+      // (transport closure or a rejected handshake message). A transport that
+      // throws this type directly still gets the same teardown first, and the
+      // error is rethrown unchanged.
+      _fail(_closedReason ?? SecureChannelClosed(error.code, error.message, retryable: error.retryable));
       rethrow;
     } on RemoteTransportException catch (error) {
       _fail(SecureChannelClosed(error.code, error.message, retryable: error.retryable));
@@ -132,6 +175,13 @@ class SecureChannel {
       final reason = SecureChannelClosed(error.code, error.message, retryable: false);
       _fail(reason);
       throw SecureChannelException(error.code, error.message, retryable: false);
+    } on Object catch (error, stack) {
+      // Outside the Noise vocabulary (FRB panic behind a native session, a
+      // transport that throws instead of returning a failed future). The
+      // channel owns the session it just created and the transport, so tear
+      // both down and rethrow the original error unchanged.
+      _fail(SecureChannelClosed('SECURE_CHANNEL_FAILED', 'Noise IK handshake failed: $error'));
+      Error.throwWithStackTrace(error, stack);
     }
   }
 
@@ -155,6 +205,12 @@ class SecureChannel {
       final retryable = code != 'PEER_IDENTITY_MISMATCH';
       _fail(SecureChannelClosed(code, error.message, retryable: retryable));
       done.completeError(SecureChannelException(code, error.message, retryable: retryable));
+    } on Object catch (error, stack) {
+      // A native session can fail outside the Noise vocabulary (for example an
+      // FRB panic). Fail the channel like any other handshake error, but hand
+      // the awaiting establish the original error and stack unchanged.
+      _fail(SecureChannelClosed('SECURE_CHANNEL_FAILED', 'Noise IK handshake failed: $error'));
+      done.completeError(error, stack);
     }
   }
 
@@ -236,23 +292,131 @@ class SecureChannel {
     }
   }
 
+  /// Fails the channel once. Every teardown step runs even if another throws;
+  /// the first cleanup failure is kept for an explicit [close] to report, so a
+  /// protocol failure is never replaced by a teardown error.
   void _fail(SecureChannelClosed reason) {
     if (_closed) return;
     _closed = true;
     _closedReason = reason;
-    _noise.destroy();
-    _incoming.reset();
-    _outgoing.reset();
-    unawaited(_transport.close());
-    _onClosed?.call(reason);
+    _destroyNoise();
+    _resetOutgoing();
+    _resetIncoming();
+    // Close the transport once per channel. The failure is recorded rather
+    // than thrown, so a receiver callback or a later close cannot turn it into
+    // an unhandled asynchronous error; [close] awaits the same future when it
+    // is the caller that retired the channel.
+    unawaited(_beginTransportClose());
+    _notifyClosed(reason);
   }
 
-  /// Closes the channel before notifying receivers, retaining an optional
-  /// local protocol failure instead of reporting it as a client shutdown.
+  /// Starts the one transport close, or returns the one already running.
+  ///
+  /// The shared future is stored before [SecureHandshakeTransport.close] runs:
+  /// a transport whose close calls back into this channel leaves a joinable
+  /// completion boundary rather than a null one. The close itself never fails
+  /// this future; its error is recorded for an explicit [close] to report.
+  Future<void> _beginTransportClose() {
+    final existing = _transportClose;
+    if (existing != null) return existing;
+    final completer = Completer<void>();
+    _transportClose = completer.future;
+    unawaited(_closeTransport().whenComplete(completer.complete));
+    return completer.future;
+  }
+
+  void _recordCleanupError(Object error, StackTrace stack) {
+    if (_cleanupError != null) return;
+    _cleanupError = error;
+    _cleanupStack = stack;
+  }
+
+  void _destroyNoise() {
+    try {
+      _noise.destroy();
+    } on Object catch (error, stack) {
+      _recordCleanupError(error, stack);
+    }
+  }
+
+  void _resetIncoming() {
+    try {
+      _incoming.reset();
+    } on Object catch (error, stack) {
+      _recordCleanupError(error, stack);
+    }
+  }
+
+  void _resetOutgoing() {
+    try {
+      _outgoing.reset();
+    } on Object catch (error, stack) {
+      _recordCleanupError(error, stack);
+    }
+  }
+
+  /// Closes the relay transport at most once per channel lifetime.
+  Future<void> _closeTransport() async {
+    try {
+      await _transport.close();
+    } on Object catch (error, stack) {
+      _recordCleanupError(error, stack);
+    }
+  }
+
+  void _notifyClosed(SecureChannelClosed reason) {
+    final handler = _onClosed;
+    if (handler == null) return;
+    try {
+      handler(reason);
+    } on Object catch (error, stack) {
+      // A receiver callback cannot interrupt the teardown of the others.
+      _recordCleanupError(error, stack);
+    }
+  }
+
+  /// Closes the channel, retaining an optional local protocol failure instead
+  /// of reporting it as a client shutdown.
+  ///
+  /// A cleanup failure (such as a transport that refuses to close) is reported
+  /// only to callers of a channel whose terminal transition was a healthy
+  /// no-reason close. That policy is fixed by the first transition:
+  ///
+  /// * A healthy channel closed here without [reason] marks the channel as
+  ///   cleanup-reporting, and every concurrent or repeated no-reason close
+  ///   joins the one transport close and rethrows the same first cleanup error
+  ///   (with its original stack). An explicit [reason] on one call stays quiet
+  ///   and never changes the policy the other callers already see.
+  /// * A channel already retired by a protocol/transport failure (via [_fail])
+  ///   is cleanup-quiet: [close] still waits for the same transport close, but
+  ///   does not throw the cleanup error, so `rpc.close()` and its `unawaited`
+  ///   caller never surface a teardown error in place of the real failure. A
+  ///   late primary failure after a healthy close is ignored by [_fail] and
+  ///   cannot rewrite this policy.
+  ///
+  /// A repeated or concurrent close joins the one transport close started by
+  /// the first one instead of returning before the transport is gone, so every
+  /// external caller observes the same completion boundary. It never awaits a
+  /// close it is itself running: the shared future is the transport close, not
+  /// the whole teardown, so a caller inside the terminal callback cannot
+  /// deadlock on its own notification.
   Future<void> close({SecureChannelClosed? reason}) async {
-    if (_closed) return;
-    _fail(
-      reason ?? const SecureChannelClosed('CLIENT_CLOSED', 'The client closed the secure channel.', retryable: false),
-    );
+    if (!_closed) {
+      // Fix the report policy before the transition so concurrent callers read
+      // a settled value rather than guessing from [_closed].
+      if (reason == null) _reportCleanupOnClose = true;
+      _fail(
+        reason ?? const SecureChannelClosed('CLIENT_CLOSED', 'The client closed the secure channel.', retryable: false),
+      );
+    }
+    // [_fail] starts the transport close before it notifies, so this is the
+    // single close every external caller waits on.
+    await _beginTransportClose();
+    if (reason != null) return;
+    if (!_reportCleanupOnClose) return;
+    final cleanupError = _cleanupError;
+    if (cleanupError != null) {
+      Error.throwWithStackTrace(cleanupError, _cleanupStack ?? StackTrace.current);
+    }
   }
 }
