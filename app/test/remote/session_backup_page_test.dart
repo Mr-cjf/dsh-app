@@ -135,6 +135,9 @@ class _Carrier implements remote.RemoteTunnelCarrier {
   Stream<remote.RemoteConnectionState> get states => const Stream.empty();
 
   @override
+  bool get supportsUplink => false;
+
+  @override
   Future<void> close() async {
     await session?.close();
   }

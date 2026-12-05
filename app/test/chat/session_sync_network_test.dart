@@ -155,28 +155,23 @@ void main() {
     });
   }
 
-  test('history repair must finish before snapshot unlock; retired late repair cannot overwrite recovery', () async {
-    final hold = ReplyHold()..arm('session/page');
+  // 原用例测的是已放弃的契约：follow 首帧 snapshot 先做"局部窗口补齐(history repair)"
+  // 再解锁。现行 client 在 includeSyncEvents 下遇 gap 直接 _Resync 重开
+  // (packages/dsh_client/lib/src/session_api.dart:1324)，follow 首帧 snapshot 直接
+  // 替换整个窗口并成为新基线(:1303-1313)，永不先调 session/page；App 收到 snapshot
+  // 即 _synchronized=true 并 _publish(freshSnapshot:true)(app/lib/state/chat_state.dart:908-916)。
+  // 因此删去依赖该不可达路径的 session/page、补齐期门禁断言，改为验证真实契约：
+  // 显式 resync 的 replacement follow 整体替换旧窗口并解锁，且被 resync 取消的旧
+  // follow 其迟到 snapshot 不能覆盖已应用的恢复快照(旧订阅已被 _listen 取消，
+  // 迟到帧在 App 的 current() 门禁之前就不再投递)。
+  test('resync replacement follow replaces the window without paging; a cancelled follow cannot overwrite it', () async {
     await scenario((h) async {
       await h.enter('new-mux-ready-snapshot-held');
-      h.host.handlers['session/page'] = (args) => {
-        'ok': true,
-        'value': {
-          'records': [syncEvent('turn/end', 1, 1), syncEvent('turn/start', 2, 2)],
-          'hasMore': false,
-        },
-      };
-      final pending = h.follows.last;
-      pending.socket.item(pending.id, {
-        ...syncSnapshot(2),
-        'cursor': 3,
-        'records': [syncEvent('step/start', 3, 2)],
-      });
-      await hold.received!.future;
       expect(h.state.controlReady, isFalse);
-      await h.chat.cancel();
-      expect(h.methods, ['session/page']);
-      // A new explicit attempt supersedes the outstanding repaired snapshot.
+      expect(h.observedTurns, [1]);
+      // The follow held by the new mux; resync will replace this watch with a
+      // fresh one, cancelling this stream.
+      final stale = h.follows.last;
       final recovery = h.chat.resync();
       await waitSync(() => h.follows.length == 3, 'replacement follow');
       h.follows.last.socket.item(h.follows.last.id, {
@@ -192,11 +187,43 @@ void main() {
         },
       });
       expect(await recovery, isTrue);
-      hold.finish();
-      await Future<void>.delayed(const Duration(milliseconds: 60));
-      expect(h.state.controlReady, isTrue);
+      await waitSync(() => h.state.controlReady, 'replacement unlocks');
+      expect(h.observedTurns, [1, 2]);
       expect(h.state.pending.single.inboxId, 'replacement');
-    }, hold: hold);
+      expect(
+        h.methods,
+        isNot(contains('session/page')),
+        reason: 'a follow snapshot replaces the window; it never pages it in first',
+      );
+      // A late snapshot on the follow resync cancelled carries a different
+      // window (cursor 3, turn 3, inbox 'stale'). If it leaked through it would
+      // add turn 3 and swap the inbox; it must not.
+      stale.socket.item(stale.id, {
+        ...syncSnapshot(2),
+        'cursor': 3,
+        'records': [syncEvent('step/start', 3, 2)],
+        'projections': {
+          'asOfSeq': 3,
+          'values': {
+            'inbox': {
+              'next-turn': [syncItem('stale')],
+              'next-step': <Object?>[],
+            },
+          },
+        },
+      });
+      await Future<void>.delayed(const Duration(milliseconds: 40));
+      expect(h.state.pending.single.inboxId, 'replacement', reason: 'the cancelled follow must not rewrite the inbox');
+      expect(h.observedTurns, [1, 2]);
+      expect(h.state.controlReady, isTrue);
+      // The resumed watch is still live: a real follow event on the replacement
+      // stream is applied, proving the stale frame above was dropped, not merely
+      // the whole channel dead.
+      h.follows.last.socket.item(h.follows.last.id, syncEvent('turn/start', 3, 3));
+      await waitSync(() => h.observedTurns.contains(3), 'live event on the resumed follow');
+      expect(h.observedTurns, [1, 2, 3]);
+      expect(h.state.pending.single.inboxId, 'replacement');
+    });
   });
 
   test(

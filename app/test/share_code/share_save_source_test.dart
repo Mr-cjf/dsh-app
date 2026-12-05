@@ -66,19 +66,38 @@ void main() {
       ),
     );
     usePhoneSurface(tester);
+    final saveKey = find.byKey(const ValueKey('share-code-save'));
+    // The tap must leave runAsync: pointer down/up is fake-clock work. Encode is
+    // async, so pump until its key enables, tap through the fake clock, then step
+    // the real file round-trip on the real clock, pumping the fake continuations.
+    Future<void> tapAndSettleUntil(Completer<void> gate, String reason) async {
+      for (var i = 0; i < 100 && !tester.widget<Pressable>(saveKey).enabled; i++) {
+        await tester.pump();
+      }
+      expect(tester.widget<Pressable>(saveKey).enabled, isTrue, reason: 'the save key never enabled');
+      await tester.tap(saveKey);
+      await tester.pump();
+      for (var i = 0; i < 500 && !gate.isCompleted; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
+        await tester.pump();
+      }
+      expect(gate.isCompleted, isTrue, reason: reason);
+    }
+
     await show('first');
-    await tester.runAsync(() async {
-      await tester.tap(find.byKey(const ValueKey('share-code-save')));
-      await entered.future;
-    });
+    // The first native save parks on [release]; only starting it is real work here.
+    await tapAndSettleUntil(entered, 'the first native save never started');
     // Disposing/reopening resets the page-local busy flag, as dismissible profile sheets do.
     await show('second');
-    await tester.runAsync(() async {
-      await tester.tap(find.byKey(const ValueKey('share-code-save')));
-      await secondDone.future;
-      release.complete();
-      await firstDone.future;
-    });
+    await tapAndSettleUntil(secondDone, 'the second native save never finished');
+    // The first native call is still parked. Release it only now: the finished
+    // second save must not have overwritten the source the first call reads.
+    release.complete();
+    for (var i = 0; i < 500 && !firstDone.isCompleted; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
+      await tester.pump();
+    }
+    expect(firstDone.isCompleted, isTrue, reason: 'the first native save never returned');
     await tester.pump();
     expect(names, ['dsh-go-profile-20261024.dshgo', 'dsh-go-profile-20261024.dshgo']);
     expect((decodeShareFile(firstContent!) as ProfileShare).skills.single.name, 'first');
@@ -113,7 +132,13 @@ void main() {
     // runner can take longer than any guess).
     final key = find.byKey(const ValueKey('share-code-save'));
     Future<void> save() async {
-      await tester.runAsync(() => tester.tap(key));
+      // Encode is async: pump until its key enables, then tap outside runAsync
+      // (pointer down/up runs on the fake clock).
+      for (var i = 0; i < 100 && !tester.widget<Pressable>(key).enabled; i++) {
+        await tester.pump();
+      }
+      expect(tester.widget<Pressable>(key).enabled, isTrue, reason: 'the save key never enabled');
+      await tester.tap(key);
       await tester.pump();
       for (var i = 0; i < 250 && !tester.widget<Pressable>(key).enabled; i++) {
         await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
