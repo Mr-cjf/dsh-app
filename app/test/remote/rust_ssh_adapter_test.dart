@@ -37,7 +37,6 @@ class _FakeRustApi implements RustSshApi {
   final calls = <String>[];
   final decisions = <HostKeyDecision>[];
   final events = <RustChannelEvent>[];
-  Object? beginFailure;
 
   static const request = HostKeyRequest(
     requestId: 1101,
@@ -49,15 +48,18 @@ class _FakeRustApi implements RustSshApi {
   int nextChannel = 7;
 
   @override
+  Future<RustCancel> newCancel() async => RustCancel();
+
+  @override
   Future<HostKeyRequest> beginHostKey({
     required String host,
     required int port,
     required Duration connectTimeout,
     required Duration handshakeTimeout,
+    required bool compress,
+    required RustCancel cancel,
   }) async {
     calls.add('beginHostKey');
-    final failure = beginFailure;
-    if (failure != null) throw failure;
     return request;
   }
 
@@ -67,13 +69,14 @@ class _FakeRustApi implements RustSshApi {
     required int port,
     required Duration connectTimeout,
     required Duration handshakeTimeout,
+    required RustCancel cancel,
   }) async {
     calls.add('probeHostKey');
     return const HostKeyInfo(keyType: 'ssh-ed25519', fingerprint: 'SHA256:test');
   }
 
   @override
-  Future<void> hostKeyDecision(HostKeyDecision decision) async {
+  Future<void> hostKeyDecision(HostKeyDecision decision, {required RustCancel cancel}) async {
     calls.add('hostKeyDecision');
     decisions.add(decision);
   }
@@ -84,23 +87,35 @@ class _FakeRustApi implements RustSshApi {
     required String username,
     required String password,
     required Duration timeout,
+    required RustCancel cancel,
   }) async {
     calls.add('authenticatePassword');
   }
 
   @override
-  Future<void> authenticatePublicKey({
-    required int sessionId,
-    required String username,
-    required String privateKeyPem,
-    String? passphrase,
-    required Duration timeout,
-  }) async {
-    calls.add('authenticatePublicKey');
+  Future<Object> preparePrivateKey({required String privateKeyPem, String? passphrase}) async {
+    calls.add('preparePrivateKey');
+    return _PreparedKey(privateKeyPem);
   }
 
   @override
-  Future<int> openExec({required int sessionId, required String command, required Duration timeout}) async {
+  Future<void> authenticatePreparedPublicKey({
+    required int sessionId,
+    required String username,
+    required Object key,
+    required Duration timeout,
+    required RustCancel cancel,
+  }) async {
+    calls.add('authenticatePreparedPublicKey');
+  }
+
+  @override
+  Future<int> openExec({
+    required int sessionId,
+    required String command,
+    required Duration timeout,
+    required RustCancel cancel,
+  }) async {
     calls.add('openExec');
     return nextChannel++;
   }
@@ -110,24 +125,57 @@ class _FakeRustApi implements RustSshApi {
     required int sessionId,
     required int channelId,
     int maxBytes = 64 * 1024,
+    required RustCancel cancel,
   }) async {
     calls.add('channelRead');
     return events.isEmpty ? const RustChannelEof() : events.removeAt(0);
   }
 
   @override
-  Future<void> channelWrite({required int sessionId, required int channelId, required List<int> data}) async {
-    calls.add('channelWrite');
+  int maxWriteBytes() => 32 * 1024;
+
+  @override
+  Future<Object> writeReserveWait({
+    required int sessionId,
+    required int channelId,
+    required int len,
+    required RustCancel cancel,
+  }) async {
+    calls.add('writeReserve');
+    return _WritePermit(channelId);
   }
 
   @override
-  Future<void> channelSendEof({required int sessionId, required int channelId}) async {
+  void writeSubmit({required Object permit, required List<int> data}) {
+    calls.add('writeSubmit');
+  }
+
+  @override
+  Future<void> writeWait({required Object permit, required RustCancel cancel}) async {
+    calls.add('writeWait');
+  }
+
+  @override
+  Future<void> channelSendEof({
+    required int sessionId,
+    required int channelId,
+    required RustCancel cancel,
+  }) async {
     calls.add('channelSendEof');
   }
 
   @override
-  Future<void> channelClose({required int sessionId, required int channelId}) async {
+  Future<void> channelClose({
+    required int sessionId,
+    required int channelId,
+    required RustCancel cancel,
+  }) async {
     calls.add('channelClose');
+  }
+
+  @override
+  void channelRelease({required int sessionId, required int channelId}) {
+    calls.add('channelRelease');
   }
 
   @override
@@ -137,20 +185,46 @@ class _FakeRustApi implements RustSshApi {
     required int targetPort,
     required String originHost,
     required Duration timeout,
+    required RustCancel cancel,
   }) async {
     calls.add('openDirectTcpip');
     return nextChannel++;
   }
 
   @override
-  Future<void> ping({required int sessionId, required Duration timeout}) async {
+  Future<void> ping({
+    required int sessionId,
+    required Duration timeout,
+    required RustCancel cancel,
+  }) async {
     calls.add('ping');
   }
 
   @override
-  Future<void> close({required int requestId}) async {
+  Future<void> waitSessionClosed({required int sessionId, required RustCancel cancel}) {
+    // Never completes: the tests drive teardown themselves.
+    return Completer<void>().future;
+  }
+
+  @override
+  Future<void> close({required int requestId, required RustCancel cancel}) async {
     calls.add('close');
   }
+
+  @override
+  void sessionRelease({required int sessionId}) {
+    calls.add('sessionRelease');
+  }
+}
+
+class _PreparedKey {
+  _PreparedKey(this.pem);
+  final String pem;
+}
+
+class _WritePermit {
+  _WritePermit(this.channelId);
+  final int channelId;
 }
 
 void main() {
@@ -234,8 +308,30 @@ void main() {
       expect(error.message, appL10n.remoteErrSshConnection);
       expect(error.retryable, isFalse);
     });
-  });
 
+    test('the write/read budget vocabulary stays an ordinary error', () {
+      final busy = mapRustSshError(rust.SshError.channelBusy(), params: _params());
+      expect(busy.kind, HostLinkErrorKind.other);
+      expect(busy.message, appL10n.remoteErrSshConnection);
+      expect(busy.retryable, isFalse);
+
+      final tooLarge = mapRustSshError(
+        rust.SshError.writeTooLarge(limit: BigInt.from(32 * 1024), requested: BigInt.from(64 * 1024)),
+        params: _params(),
+      );
+      expect(tooLarge.kind, HostLinkErrorKind.other);
+      expect(tooLarge.detail, contains('65536'));
+      expect(tooLarge.detail, contains('32768'));
+
+      final wouldBlock = mapRustSshError(rust.SshError.budgetWouldBlock(), params: _params());
+      expect(wouldBlock.kind, HostLinkErrorKind.other);
+      expect(wouldBlock.retryable, isFalse);
+
+      // None of them is a tunnel refusal; only the native variant is.
+      expect(isRustTunnelRefusal(rust.SshError.channelBusy()), isFalse);
+      expect(isRustTunnelRefusal(rust.SshError.budgetWouldBlock()), isFalse);
+    });
+  });
   group('RustSshTransport', () {
     test('host-key decision carries the kex id from begin', () async {
       final api = _FakeRustApi();
@@ -261,7 +357,7 @@ void main() {
       );
 
       expect(api.decisions.single.allow, isFalse);
-      expect(api.calls, ['beginHostKey', 'hostKeyDecision', 'close']);
+      expect(api.calls, ['beginHostKey', 'hostKeyDecision', 'close', 'sessionRelease']);
     });
 
     test('exec events collapse to one RemoteExecResult in stream order', () async {
@@ -323,6 +419,7 @@ void main() {
       transport.close();
       transport.close();
       await transport.done;
+      await pumpEventQueue();
 
       expect(transport.isClosed, isTrue);
       expect(api.calls.where((call) => call == 'close'), hasLength(1));
@@ -347,6 +444,8 @@ void main() {
           port: 22,
           connectTimeout: const Duration(seconds: 1),
           handshakeTimeout: const Duration(seconds: 1),
+          compress: true,
+          cancel: RustCancel(),
         ),
         throwsA(isA<HostLinkError>().having((e) => e.kind, 'kind', HostLinkErrorKind.unavailable)),
       );
