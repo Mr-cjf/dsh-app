@@ -1,0 +1,141 @@
+#!/bin/sh
+# puressh-server postinst: take over from openssh-server.
+set -e
+
+# Was SSH enabled at boot before we got here, as a service (20.04/22.04) or
+# through ssh.socket (24.04)? The enablement symlinks survive openssh-server's
+# removal. We start and enable ssh.service only in that case, so a host where
+# the administrator disabled SSH stays that way.
+ssh_wanted() {
+	[ -e /etc/systemd/system/multi-user.target.wants/ssh.service ] ||
+		[ -L /etc/systemd/system/multi-user.target.wants/ssh.service ] ||
+		[ -L /etc/systemd/system/sockets.target.wants/ssh.socket ] ||
+		[ -L /etc/systemd/system/sshd.service ]
+}
+
+# ssh.socket (24.04's default) is retired below and the daemon listens on its
+# own, from sshd_config. Restrictions an administrator put on the socket unit
+# are not carried over: say so, loudly, rather than drop them in silence.
+SOCKET_ETC=/etc/systemd/system
+warn_socket_overrides() {
+	found=
+	for f in "$SOCKET_ETC/ssh.socket" "$SOCKET_ETC"/ssh.socket.d/*.conf; do
+		# A masked unit is a link to /dev/null: not a regular file.
+		if [ ! -f "$f" ] || [ ! -r "$f" ]; then
+			continue
+		fi
+		lines=$(grep -E '^[[:space:]]*(ListenStream|BindToDevice|BindIPv6Only|IPAddressAllow|IPAddressDeny|MaxConnections|MaxConnectionsPerSource)[[:space:]]*=' "$f" 2>/dev/null) || continue
+		found="$found
+  $f:
+$(printf '%s\n' "$lines" | sed 's/^[[:space:]]*/      /')"
+	done
+	[ -n "$found" ] || return 0
+	cat >&2 <<MSG
+
+*****************************************************************************
+puressh-server: WARNING: local ssh.socket settings are NOT carried over.
+
+puressh's sshd does not use socket activation: ssh.socket is retired and
+ssh.service listens on its own, on what /etc/ssh/sshd_config says. These
+settings of the socket unit therefore no longer apply:
+$found
+
+Anything they restricted (addresses, ports, interfaces, source networks,
+connection limits) is no longer restricted by them. Express it in
+/etc/ssh/sshd_config (ListenAddress, Port) or in a firewall instead.
+*****************************************************************************
+
+MSG
+}
+
+if [ "$1" = "configure" ]; then
+	/usr/lib/puressh/sshd-prepare
+
+	# Check the configuration with the new daemon *before* touching the
+	# running one: if it is rejected, the SSH daemon that is running now
+	# keeps serving, so the machine stays reachable.
+	SSHD_OPTS=
+	[ -r /etc/default/ssh ] && . /etc/default/ssh
+	# shellcheck disable=SC2086
+	if ! check=$(/usr/sbin/sshd -t $SSHD_OPTS 2>&1); then
+		cat >&2 <<MSG
+
+puressh-server: /usr/sbin/sshd rejected the SSH configuration:
+
+$check
+
+The SSH daemon that was already running has NOT been stopped and keeps
+serving connections, but it will not come back after a restart or reboot.
+Fix the configuration (check with: sshd -t), then run:
+    dpkg --configure -a && systemctl restart ssh
+
+MSG
+		exit 1
+	fi
+
+	warn_socket_overrides || true
+
+	if [ -d /run/systemd/system ]; then
+		wanted=
+		ssh_wanted && wanted=1
+		# Stop the running daemon (OpenSSH's, or ours on upgrade) *before*
+		# systemd reloads unit files: stopping it under a replaced unit
+		# definition has crashed PID 1 (systemd 255, service_sigchld_event).
+		# KillMode=process: only the listener stops, open sessions survive.
+		# Other sshd processes are left alone: an orphaned one may well be an
+		# open session from before.
+		was_active=
+		systemctl stop ssh.socket >/dev/null 2>&1 || true
+		if systemctl -q is-active ssh.service 2>/dev/null; then
+			was_active=1
+			systemctl stop ssh.service || true
+		fi
+		# openssh-server's postrm masks ssh.service and ssh.socket on 20.04
+		# and 22.04; ssh.service is ours now.
+		deb-systemd-helper unmask ssh.service >/dev/null || true
+		deb-systemd-helper unmask ssh.socket >/dev/null || true
+		# Socket activation (24.04's default) is not used: our daemon
+		# listens on its own. Drop the leftover socket unit.
+		deb-systemd-helper purge ssh.socket >/dev/null 2>&1 || true
+		rm -f /etc/systemd/system/sockets.target.wants/ssh.socket
+		# 24.04's ssh.socket is RequiredBy=ssh.service: a leftover link
+		# would make our ssh.service require a unit that no longer exists.
+		rm -f /etc/systemd/system/ssh.service.requires/ssh.socket
+		rmdir /etc/systemd/system/ssh.service.requires 2>/dev/null || true
+		# From 26.04 on, openssh-server's sshd-keygen.service (host keys on
+		# first boot) is also wanted by ssh.socket.
+		rm -f /etc/systemd/system/ssh.socket.wants/sshd-keygen.service
+		rmdir /etc/systemd/system/ssh.socket.wants 2>/dev/null || true
+		systemctl daemon-reload || true
+
+		# Our sshd-keygen.service (26.04 on) takes over openssh-server's,
+		# enabled unless an administrator disabled it, as debhelper does.
+		if [ -e /usr/lib/systemd/system/sshd-keygen.service ]; then
+			deb-systemd-helper unmask sshd-keygen.service >/dev/null || true
+			if deb-systemd-helper --quiet was-enabled sshd-keygen.service; then
+				deb-systemd-helper enable sshd-keygen.service >/dev/null || true
+			else
+				deb-systemd-helper update-state sshd-keygen.service >/dev/null || true
+			fi
+		fi
+
+		if [ -n "$wanted" ]; then
+			# SSH was enabled before: keep it enabled.
+			deb-systemd-helper enable ssh.service >/dev/null || true
+			systemctl -q is-enabled ssh.service 2>/dev/null ||
+				systemctl enable ssh.service
+		elif [ -z "$2" ] && ! deb-systemd-helper debian-installed ssh.service; then
+			# First install on a host that never had an SSH server
+			# package: enable it, as openssh-server would.
+			deb-systemd-helper enable ssh.service >/dev/null || true
+		else
+			# An administrator disabled SSH: respect that.
+			deb-systemd-helper update-state ssh.service >/dev/null || true
+		fi
+		if [ -n "$was_active" ] || systemctl -q is-enabled ssh.service 2>/dev/null; then
+			systemctl start ssh.service
+		fi
+	fi
+fi
+
+exit 0

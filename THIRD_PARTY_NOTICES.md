@@ -79,6 +79,12 @@ used under the MIT License with the author's permission.
 - 本仓库位置：`packages/dartssh2/`；保留包内原始 `LICENSE`，Flutter 按本地依赖收集许可。
 - 本地改动：增加认证后启用的 `zlib@openssh.com` 压缩、关闭选项、重协商时的压缩流切换及对应测试；不修改密码算法。来源归档校验与维护说明见包内说明。
 
+### puressh（MIT，已修改）
+
+- 来源：puressh 0.2.9（crate 归档 SHA-256 `f01cf7f3c71453d6a4621225bea4633860aa7d94a23e420c4487e6b098e90eb5`），上游 https://github.com/KarpelesLab/puressh，`.cargo_vcs_info.json` 记录的 git sha1 为 `93cb44b6dd871f332f83a5149ad5e3545efee4b1`；版权人 Copyright (c) 2026 Karpelès Lab Inc.。
+- 本仓库位置：`app/rust/vendor/puressh-0.2.9/`；保留包内原始 `LICENSE`（MIT）。
+- 本地改动：延迟压缩只在认证后启用、NEWKEYS 收发分半安装与传输侧切换顺序、增量 `handle_input_one`，共 5 个文件；逐条补丁与来源校验见包内 `VENDORED.md`、`PATCHES.md`。不修改密码算法与密钥交换套件。
+
 ### DeepSeek Harness（MIT）
 
 | 项 | 内容 |
