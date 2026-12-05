@@ -16,6 +16,7 @@ import 'errors.dart';
 import 'json.dart';
 import 'models.dart';
 import 'mux.dart';
+import 'mux_machine.dart';
 import 'rpc.dart';
 import 'rpc_envelope.dart';
 import 'workspace_upload.dart';
@@ -178,12 +179,14 @@ class DshClient {
     DshConnection connection, {
     MuxOptions muxOptions = const MuxOptions(),
     MuxReadyState? readyState,
+    MuxMachineFactory? machineFactory,
     bool backgroundSessionLists = false,
     bool backgroundLists = false,
   }) : this.withCarrier(
          DshHttpCarrier(connection),
          muxOptions: muxOptions,
          readyState: readyState,
+         machineFactory: machineFactory,
          backgroundSessionLists: backgroundSessionLists,
          backgroundLists: backgroundLists,
        );
@@ -191,15 +194,23 @@ class DshClient {
   /// Any carrier. Nothing connects until the first call or [DshMux.ready].
   ///
   /// [readyState] gives this client's mux its own ready-generation bookkeeping;
-  /// omit it for the default pure-Dart state.
+  /// omit it for the default pure-Dart state. [machineFactory] injects a
+  /// protocol machine instead of the Dart reference implementation; it cannot
+  /// be combined with [readyState].
   DshClient.withCarrier(
     this.carrier, {
     MuxOptions muxOptions = const MuxOptions(),
     MuxReadyState? readyState,
+    MuxMachineFactory? machineFactory,
     this.backgroundSessionLists = false,
     this.backgroundLists = false,
   }) : rpc = DshRpc(carrier),
-       mux = DshMux(carrier, options: muxOptions, readyState: readyState);
+       mux = DshMux(
+         carrier,
+         options: muxOptions,
+         readyState: readyState,
+         machineFactory: machineFactory,
+       );
 
   /// Builds a connection, logs in when a token is given (otherwise uses
   /// [cookie]) and waits for the first ready mux generation.
@@ -213,6 +224,7 @@ class DshClient {
     String? hostHeader,
     MuxOptions muxOptions = const MuxOptions(),
     MuxReadyState? readyState,
+    MuxMachineFactory? machineFactory,
     DshTracer? tracer,
     bool backgroundSessionLists = false,
     bool backgroundLists = false,
@@ -233,6 +245,7 @@ class DshClient {
       connection,
       muxOptions: muxOptions,
       readyState: readyState,
+      machineFactory: machineFactory,
       backgroundSessionLists: backgroundSessionLists,
       backgroundLists: backgroundLists,
     );
@@ -256,10 +269,16 @@ class DshClient {
     DshCarrier carrier, {
     MuxOptions muxOptions = const MuxOptions(),
     MuxReadyState? readyState,
+    MuxMachineFactory? machineFactory,
     bool startMux = true,
     Duration readyTimeout = const Duration(seconds: 30),
   }) async {
-    final client = DshClient.withCarrier(carrier, muxOptions: muxOptions, readyState: readyState);
+    final client = DshClient.withCarrier(
+      carrier,
+      muxOptions: muxOptions,
+      readyState: readyState,
+      machineFactory: machineFactory,
+    );
     try {
       if (startMux) await client.mux.ready(timeout: readyTimeout);
       return client;
