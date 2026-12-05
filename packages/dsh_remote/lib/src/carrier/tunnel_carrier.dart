@@ -366,7 +366,9 @@ class RemoteTunnelCarrier extends DshCarrier implements WorkspaceUploadCarrier {
       throw _toDshException(error.failure);
     }
     if (_closed) {
-      unawaited(session.close());
+      // This session was discarded before it was installed; nothing awaits its
+      // teardown, so absorb a cleanup failure instead of leaking it unhandled.
+      unawaited(session.close().then((_) {}, onError: (Object _) {}));
       throw const DshClosedException('remote carrier closed');
     }
     _session = session;
@@ -430,7 +432,7 @@ class RemoteTunnelCarrier extends DshCarrier implements WorkspaceUploadCarrier {
       mux.reconnect();
     } else {
       final session = _session;
-      if (session != null) unawaited(_closeSession(session));
+      if (session != null) _retireSession(session);
     }
   }
 
@@ -440,6 +442,15 @@ class RemoteTunnelCarrier extends DshCarrier implements WorkspaceUploadCarrier {
       _health?.cancel();
     }
     await session.close();
+  }
+
+  /// Retires a session from a background path that nobody awaits (a manual
+  /// reconnect without a mux, or the Host dropping its streams). The teardown
+  /// must still run, but its cleanup failure has no receiver here, so it is
+  /// absorbed instead of surfacing as an unhandled asynchronous error. Callers
+  /// that await [_closeSession] keep reporting its failure.
+  void _retireSession(RemoteHostSession session) {
+    unawaited(_closeSession(session).then((_) {}, onError: (Object _) {}));
   }
 
   static DshException _toDshException(RemoteFailure failure) => failure.retryable
@@ -947,7 +958,7 @@ class _TunnelLink implements DshMuxLink {
           case 'peer-disconnected':
             // The Host tore down this connection's streams: treat as loss.
             _lose(const DshCarrierLostException('remote Host disconnected the stream'), null);
-            unawaited(_carrier._closeSession(_session));
+            _carrier._retireSession(_session);
           default: // completed, cancelled
             _emit({'type': 'end', 'streamId': streamId});
         }

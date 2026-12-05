@@ -1176,11 +1176,19 @@ class RemoteAccount {
     HostTrustPrompt? confirmNewHost,
     MuxOptions muxOptions = const MuxOptions(),
     MuxReadyState? readyState,
+    MuxMachineFactory? machineFactory,
     Duration timeout = const Duration(seconds: 30),
     Duration healthInterval = const Duration(seconds: 25),
     Duration healthTimeout = const Duration(seconds: 10),
     DshTracer? tracer,
   }) async {
+    if (readyState != null && machineFactory != null) {
+      throw ArgumentError.value(
+        machineFactory,
+        'machineFactory',
+        'cannot be combined with readyState: a native MuxMachine owns generation numbers',
+      );
+    }
     final historyMode = _HistoryMode(compactHistory);
     await _restore();
     final previous = _active;
@@ -1194,7 +1202,12 @@ class RemoteAccount {
       healthTimeout: healthTimeout,
       tracer: tracer,
     );
-    final client = DshClient.withCarrier(carrier, muxOptions: muxOptions, readyState: readyState);
+    final client = DshClient.withCarrier(
+      carrier,
+      muxOptions: muxOptions,
+      readyState: readyState,
+      machineFactory: machineFactory,
+    );
     final active = _ActiveConnection(client, carrier);
     _active = active;
     active.stateSub = carrier.states.listen((state) {
@@ -1338,9 +1351,15 @@ class RemoteAccount {
 
     // Until the carrier installs this session, its close must retire Noise/lease
     // even while a capability RPC is pending. The finally releases this handoff.
+    // No caller awaits this retirement, so a cleanup failure of the healthy
+    // close is absorbed here instead of escaping as an unhandled async error.
+    void retire() {
+      unawaited(rpc.close().then<void>((_) {}, onError: (Object _) {}));
+    }
+
     final ownerSub = ownerStates.listen((state) {
-      if (state.phase == RemoteConnectionPhase.closed) unawaited(rpc.close());
-    }, onDone: () => unawaited(rpc.close()));
+      if (state.phase == RemoteConnectionPhase.closed) retire();
+    }, onDone: retire);
     // 4. Capability probe: the first RPC must be harness.transport.describe.
     var probingCapabilities = true;
     try {
