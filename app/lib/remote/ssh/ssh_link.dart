@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:dsh_client/dsh_client.dart';
 
 import '../../l10n/l10n.dart';
-import '../../state/rust_mux_bridge.dart';
+import '../../state/rust_mux_machine.dart';
 import '../link_status.dart';
 import 'local_forward.dart';
 import 'remote_bootstrap.dart';
@@ -41,7 +41,7 @@ Future<DshClient> _defaultConnector({
     baseUri: baseUri,
     token: token,
     hostHeader: hostHeader,
-    readyState: await newMuxReadyState(),
+    machineFactory: await newRustMuxMachineFactory(),
   );
 }
 

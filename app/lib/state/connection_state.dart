@@ -8,10 +8,12 @@ import '../l10n/l10n.dart';
 import '../remote/link_status.dart';
 import '../remote/network_watch.dart';
 import '../remote/relay/relay_backend.dart';
+import '../remote/ssh/rust_ssh_transport.dart';
 import '../remote/ssh/ssh_link.dart';
 import '../remote/ssh/ssh_transport.dart';
 import '../runtime/runtime_bridge.dart';
 import '../runtime/container_paths.dart';
+import '../rust_core/rust_core_bootstrap.dart';
 import 'workspaces_state.dart';
 import '../runtime/runtime_state.dart';
 import '../usage/usage_stats.dart';
@@ -19,7 +21,7 @@ import 'hosts_state.dart';
 import 'permission_default_repair.dart';
 import 'provider_backend.dart';
 import 'provider_keys.dart';
-import 'rust_mux_bridge.dart';
+import 'rust_mux_machine.dart';
 import 'settings_state.dart';
 
 /// A connected DSH host: the on-device engine, an SSH host or a relay device.
@@ -64,7 +66,7 @@ final localClientConnectorProvider = Provider<LocalClientConnector>(
       token: token,
       backgroundLists: true,
       startMux: false,
-      readyState: await newMuxReadyState(),
+      machineFactory: await newRustMuxMachineFactory(),
     );
   },
 );
@@ -183,8 +185,19 @@ final localConnectionProvider = AsyncNotifierProvider<LocalConnectionController,
 /// Network changes and app resumes; remote links re-check on each.
 final networkKicksProvider = Provider<Stream<void>>((ref) => networkKicks());
 
-/// Opens SSH connections (dartssh2); tests swap in a fake server.
-final sshTransportFactoryProvider = Provider<SshTransportFactory>((ref) => DartSshTransport.connect);
+/// Opens SSH connections: the Rust core on Android, dartssh2 elsewhere (and in
+/// tests, which swap in a fake server). A failed core start is rethrown to the
+/// caller — it does not fall back to Dart, so one connection never mixes two
+/// implementations.
+final sshTransportFactoryProvider = Provider<SshTransportFactory>((ref) {
+  if (RustCoreBootstrap.instance.nativeAvailable) {
+    return (params, verifyHostKey) async {
+      await RustCoreBootstrap.instance.ensureInitialized();
+      return RustSshTransport.connect(params: params, verifyHostKey: verifyHostKey);
+    };
+  }
+  return DartSshTransport.connect;
+});
 
 /// Builds the link for one remote host. Overridable so tests can inject fake
 /// transports.

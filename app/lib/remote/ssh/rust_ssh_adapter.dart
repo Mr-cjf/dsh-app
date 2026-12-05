@@ -4,6 +4,11 @@
 // declared here, so tests replace one small interface and never touch FFI.
 // Generated ids are `BigInt` and generated timeouts are milliseconds; both are
 // converted at this boundary so the transport keeps plain `int`/`Duration`.
+//
+// Every wait takes the connection's [RustCancel]: one token flips every blocked
+// read, write wait, ping and close at once. The generated opaque handles
+// (`SshPreparedKey`, `SshWritePermit`) are passed back as opaque `Object`s; the
+// transport never inspects them.
 
 import 'dart:async';
 import 'dart:typed_data';
@@ -54,6 +59,29 @@ class HostKeyDecision {
   final int requestId;
   final int kexId;
   final bool allow;
+}
+
+/// The cancellation token shared by every wait of one connection.
+///
+/// One handle is passed to each call; [cancel] flips them all, synchronously and
+/// idempotently. It is a thin wrapper so the transport and its tests never need
+/// the generated opaque type: the FRB implementation supplies [handle], a fake
+/// supplies none and only tracks the flag.
+class RustCancel {
+  RustCancel({native.SshCancel? token}) : _token = token;
+
+  final native.SshCancel? _token;
+  bool _cancelled = false;
+
+  /// The generated handle. Only [FrbRustSshApi] reaches this.
+  native.SshCancel get handle => _token!;
+
+  void cancel() {
+    _cancelled = true;
+    _token?.cancel();
+  }
+
+  bool get isCancelled => _cancelled || (_token?.isCancelled() ?? false);
 }
 
 /// Tracks the kex id of the connection attempt in flight.
@@ -137,14 +165,23 @@ RustChannelEvent mapRustChannelEvent(native.ChannelEvent event) => switch (event
 /// The slice of the generated SSH bindings the transport uses.
 ///
 /// Tests implement this instead of starting the bridge; [FrbRustSshApi] is the
-/// production implementation.
+/// production implementation. Prepared keys and write permits cross as opaque
+/// `Object` handles: the transport only hands them back unchanged.
 abstract interface class RustSshApi {
+  /// A fresh cancellation token. Use one per connection for the session-level
+  /// waits, and one per channel so that destroying a channel cancels only its
+  /// own read/write and never the whole connection. Async because the native
+  /// token is an opaque handle that needs the bridge initialized first.
+  Future<RustCancel> newCancel();
+
   /// Connects, runs the key exchange, and stops at the server's host key.
   Future<HostKeyRequest> beginHostKey({
     required String host,
     required int port,
     required Duration connectTimeout,
     required Duration handshakeTimeout,
+    required bool compress,
+    required RustCancel cancel,
   });
 
   /// Reads the server's host key and drops the connection without authenticating.
@@ -153,35 +190,71 @@ abstract interface class RustSshApi {
     required int port,
     required Duration connectTimeout,
     required Duration handshakeTimeout,
+    required RustCancel cancel,
   });
 
   /// Answers the host-key prompt; [HostKeyDecision.allow] false closes the attempt.
-  Future<void> hostKeyDecision(HostKeyDecision decision);
+  Future<void> hostKeyDecision(HostKeyDecision decision, {required RustCancel cancel});
 
   Future<void> authenticatePassword({
     required int sessionId,
     required String username,
     required String password,
     required Duration timeout,
+    required RustCancel cancel,
   });
 
-  Future<void> authenticatePublicKey({
+  /// Parses (and decrypts) a private key before any connection is opened.
+  Future<Object> preparePrivateKey({required String privateKeyPem, String? passphrase});
+
+  /// Authenticates with the signer [preparePrivateKey] produced. Single use.
+  Future<void> authenticatePreparedPublicKey({
     required int sessionId,
     required String username,
-    required String privateKeyPem,
-    String? passphrase,
+    required Object key,
     required Duration timeout,
+    required RustCancel cancel,
   });
 
-  Future<int> openExec({required int sessionId, required String command, required Duration timeout});
+  Future<int> openExec({
+    required int sessionId,
+    required String command,
+    required Duration timeout,
+    required RustCancel cancel,
+  });
 
-  Future<RustChannelEvent> channelRead({required int sessionId, required int channelId, int maxBytes = _maxReadBytes});
+  Future<RustChannelEvent> channelRead({
+    required int sessionId,
+    required int channelId,
+    int maxBytes = _maxReadBytes,
+    required RustCancel cancel,
+  });
 
-  Future<void> channelWrite({required int sessionId, required int channelId, required List<int> data});
+  /// Bytes one [writeReserveWait] block may carry.
+  int maxWriteBytes();
 
-  Future<void> channelSendEof({required int sessionId, required int channelId});
+  /// Takes write budget for one block, waiting for room on [cancel].
+  Future<Object> writeReserveWait({
+    required int sessionId,
+    required int channelId,
+    required int len,
+    required RustCancel cancel,
+  });
 
-  Future<void> channelClose({required int sessionId, required int channelId});
+  /// Hands the reserved block over exactly once. A permit never submitted is
+  /// released by the Rust side when the caller drops it.
+  void writeSubmit({required Object permit, required List<int> data});
+
+  Future<void> writeWait({required Object permit, required RustCancel cancel});
+
+  Future<void> channelSendEof({required int sessionId, required int channelId, required RustCancel cancel});
+
+  /// Closes a channel. A [cancel] that is already flipped only withdraws the
+  /// wait; the close command is still queued, so the channel closes anyway.
+  Future<void> channelClose({required int sessionId, required int channelId, required RustCancel cancel});
+
+  /// Drops the channel from the registry. Synchronous and final.
+  void channelRelease({required int sessionId, required int channelId});
 
   Future<int> openDirectTcpip({
     required int sessionId,
@@ -189,12 +262,20 @@ abstract interface class RustSshApi {
     required int targetPort,
     required String originHost,
     required Duration timeout,
+    required RustCancel cancel,
   });
 
-  Future<void> ping({required int sessionId, required Duration timeout});
+  Future<void> ping({required int sessionId, required Duration timeout, required RustCancel cancel});
 
-  /// Closes a session; idempotent.
-  Future<void> close({required int requestId});
+  /// Waits until the session publishes its terminal cause (a dropped link, a
+  /// cancelled token, or a close). Repeated waits report the same cause.
+  Future<void> waitSessionClosed({required int sessionId, required RustCancel cancel});
+
+  /// Closes a session; idempotent. Does not free the id: see [sessionRelease].
+  Future<void> close({required int requestId, required RustCancel cancel});
+
+  /// Removes a session from the registry. Synchronous and final.
+  void sessionRelease({required int sessionId});
 }
 
 /// [RustSshApi] over the generated flutter_rust_bridge bindings.
@@ -211,18 +292,28 @@ class FrbRustSshApi implements RustSshApi {
   }
 
   @override
+  Future<RustCancel> newCancel() async {
+    await _ready();
+    return RustCancel(token: native.SshCancel());
+  }
+
+  @override
   Future<HostKeyRequest> beginHostKey({
     required String host,
     required int port,
     required Duration connectTimeout,
     required Duration handshakeTimeout,
+    required bool compress,
+    required RustCancel cancel,
   }) async {
     await _ready();
-    final request = await native.sshBeginHostKey(
+    final request = await native.sshBeginHostKeyWith(
       host: host,
       port: port,
       connectTimeoutMs: rustTimeoutMs(connectTimeout),
       handshakeTimeoutMs: rustTimeoutMs(handshakeTimeout),
+      compress: compress,
+      cancel: cancel.handle,
     );
     return HostKeyRequest(
       requestId: rustIdToInt(request.requestId),
@@ -238,6 +329,7 @@ class FrbRustSshApi implements RustSshApi {
     required int port,
     required Duration connectTimeout,
     required Duration handshakeTimeout,
+    required RustCancel cancel,
   }) async {
     await _ready();
     final info = await native.sshProbeHostKey(
@@ -245,17 +337,19 @@ class FrbRustSshApi implements RustSshApi {
       port: port,
       connectTimeoutMs: rustTimeoutMs(connectTimeout),
       handshakeTimeoutMs: rustTimeoutMs(handshakeTimeout),
+      cancel: cancel.handle,
     );
     return HostKeyInfo(keyType: info.keyType, fingerprint: info.fingerprint);
   }
 
   @override
-  Future<void> hostKeyDecision(HostKeyDecision decision) async {
+  Future<void> hostKeyDecision(HostKeyDecision decision, {required RustCancel cancel}) async {
     await _ready();
     await native.sshHostKeyDecision(
       requestId: dartIdToBigInt(decision.requestId),
       kexId: dartIdToBigInt(decision.kexId),
       allow: decision.allow,
+      cancel: cancel.handle,
     );
   }
 
@@ -265,6 +359,7 @@ class FrbRustSshApi implements RustSshApi {
     required String username,
     required String password,
     required Duration timeout,
+    required RustCancel cancel,
   }) async {
     await _ready();
     await native.sshAuthenticatePassword(
@@ -272,34 +367,47 @@ class FrbRustSshApi implements RustSshApi {
       username: username,
       password: password,
       timeoutMs: rustTimeoutMs(timeout),
+      cancel: cancel.handle,
     );
   }
 
   @override
-  Future<void> authenticatePublicKey({
+  Future<Object> preparePrivateKey({required String privateKeyPem, String? passphrase}) async {
+    await _ready();
+    return native.sshPreparePrivateKey(privateKeyPem: privateKeyPem, passphrase: passphrase);
+  }
+
+  @override
+  Future<void> authenticatePreparedPublicKey({
     required int sessionId,
     required String username,
-    required String privateKeyPem,
-    String? passphrase,
+    required Object key,
     required Duration timeout,
+    required RustCancel cancel,
   }) async {
     await _ready();
-    await native.sshAuthenticatePublicKey(
+    await native.sshAuthenticatePreparedPublicKey(
       sessionId: dartIdToBigInt(sessionId),
       username: username,
-      privateKeyPem: privateKeyPem,
-      passphrase: passphrase,
+      key: key as native.SshPreparedKey,
       timeoutMs: rustTimeoutMs(timeout),
+      cancel: cancel.handle,
     );
   }
 
   @override
-  Future<int> openExec({required int sessionId, required String command, required Duration timeout}) async {
+  Future<int> openExec({
+    required int sessionId,
+    required String command,
+    required Duration timeout,
+    required RustCancel cancel,
+  }) async {
     await _ready();
     final channelId = await native.sshOpenExec(
       sessionId: dartIdToBigInt(sessionId),
       command: command,
       timeoutMs: rustTimeoutMs(timeout),
+      cancel: cancel.handle,
     );
     return rustIdToInt(channelId);
   }
@@ -309,36 +417,82 @@ class FrbRustSshApi implements RustSshApi {
     required int sessionId,
     required int channelId,
     int maxBytes = _maxReadBytes,
+    required RustCancel cancel,
   }) async {
     await _ready();
     final event = await native.sshChannelRead(
       sessionId: dartIdToBigInt(sessionId),
       channelId: dartIdToBigInt(channelId),
       maxBytes: maxBytes,
+      cancel: cancel.handle,
     );
     return mapRustChannelEvent(event);
   }
 
+  // The synchronous calls below run only after an awaited call has initialized
+  // the bridge, so they cannot be the first native call of a connection.
+
   @override
-  Future<void> channelWrite({required int sessionId, required int channelId, required List<int> data}) async {
+  int maxWriteBytes() => rustIdToInt(native.sshMaxWriteBytes());
+
+  @override
+  Future<Object> writeReserveWait({
+    required int sessionId,
+    required int channelId,
+    required int len,
+    required RustCancel cancel,
+  }) async {
     await _ready();
-    await native.sshChannelWrite(
+    return native.sshWriteReserveWait(
       sessionId: dartIdToBigInt(sessionId),
       channelId: dartIdToBigInt(channelId),
-      data: data,
+      len: BigInt.from(len),
+      cancel: cancel.handle,
     );
   }
 
   @override
-  Future<void> channelSendEof({required int sessionId, required int channelId}) async {
-    await _ready();
-    await native.sshChannelSendEof(sessionId: dartIdToBigInt(sessionId), channelId: dartIdToBigInt(channelId));
+  void writeSubmit({required Object permit, required List<int> data}) {
+    native.sshWriteSubmit(permit: permit as native.SshWritePermit, data: data);
   }
 
   @override
-  Future<void> channelClose({required int sessionId, required int channelId}) async {
+  Future<void> writeWait({required Object permit, required RustCancel cancel}) async {
     await _ready();
-    await native.sshChannelClose(sessionId: dartIdToBigInt(sessionId), channelId: dartIdToBigInt(channelId));
+    await native.sshWriteWait(permit: permit as native.SshWritePermit, cancel: cancel.handle);
+  }
+
+  @override
+  Future<void> channelSendEof({
+    required int sessionId,
+    required int channelId,
+    required RustCancel cancel,
+  }) async {
+    await _ready();
+    await native.sshChannelSendEof(
+      sessionId: dartIdToBigInt(sessionId),
+      channelId: dartIdToBigInt(channelId),
+      cancel: cancel.handle,
+    );
+  }
+
+  @override
+  Future<void> channelClose({
+    required int sessionId,
+    required int channelId,
+    required RustCancel cancel,
+  }) async {
+    await _ready();
+    await native.sshChannelClose(
+      sessionId: dartIdToBigInt(sessionId),
+      channelId: dartIdToBigInt(channelId),
+      cancel: cancel.handle,
+    );
+  }
+
+  @override
+  void channelRelease({required int sessionId, required int channelId}) {
+    native.sshChannelRelease(sessionId: dartIdToBigInt(sessionId), channelId: dartIdToBigInt(channelId));
   }
 
   @override
@@ -348,6 +502,7 @@ class FrbRustSshApi implements RustSshApi {
     required int targetPort,
     required String originHost,
     required Duration timeout,
+    required RustCancel cancel,
   }) async {
     await _ready();
     final channelId = await native.sshOpenDirectTcpip(
@@ -356,33 +511,50 @@ class FrbRustSshApi implements RustSshApi {
       targetPort: targetPort,
       originHost: originHost,
       timeoutMs: rustTimeoutMs(timeout),
+      cancel: cancel.handle,
     );
     return rustIdToInt(channelId);
   }
 
   @override
-  Future<void> ping({required int sessionId, required Duration timeout}) async {
+  Future<void> ping({
+    required int sessionId,
+    required Duration timeout,
+    required RustCancel cancel,
+  }) async {
     await _ready();
-    await native.sshPing(sessionId: dartIdToBigInt(sessionId), timeoutMs: rustTimeoutMs(timeout));
+    await native.sshPing(
+      sessionId: dartIdToBigInt(sessionId),
+      timeoutMs: rustTimeoutMs(timeout),
+      cancel: cancel.handle,
+    );
   }
 
   @override
-  Future<void> close({required int requestId}) async {
+  Future<void> waitSessionClosed({required int sessionId, required RustCancel cancel}) async {
     await _ready();
-    await native.sshClose(requestId: dartIdToBigInt(requestId));
+    await native.sshSessionWaitClosed(sessionId: dartIdToBigInt(sessionId), cancel: cancel.handle);
+  }
+
+  @override
+  Future<void> close({required int requestId, required RustCancel cancel}) async {
+    await _ready();
+    await native.sshClose(requestId: dartIdToBigInt(requestId), cancel: cancel.handle);
+  }
+
+  @override
+  void sessionRelease({required int sessionId}) {
+    native.sshSessionRelease(sessionId: dartIdToBigInt(sessionId));
   }
 }
 
 /// Whether [error] is the native report for a refused direct-tcpip open.
 ///
-/// `puressh` 0.2.9 discards the reason code of `SSH_MSG_CHANNEL_OPEN_FAILURE`,
-/// so a server refusing the destination and a genuine internal fault both
-/// arrive as `Internal`. Guessing a refusal from `Internal` would report a real
-/// fault as a refused tunnel, so only a confirmed refusal maps here.
-///
-/// The native data path never produces `TunnelRefused` today, so this is
-/// currently always false; it becomes reachable once the bindings expose the
-/// reason code. `Internal` stays a plain internal error meanwhile.
+/// The native side maps only `SSH_OPEN_CONNECT_FAILED` (reason 2) of a
+/// `direct-tcpip` open to `TunnelRefused`; every other reason keeps its own
+/// error and description (`app/rust/src/ssh/actor.rs`, `map_open_failure`).
+/// So a confirmed refusal is exactly this variant, and no other failure — in
+/// particular not `Internal` — may be reported as a refused tunnel.
 bool isRustTunnelRefusal(Object error) => error is native.SshError_TunnelRefused;
 
 /// Maps a native failure onto the link layer's vocabulary.
@@ -458,6 +630,21 @@ HostLinkError mapRustSshError(Object error, {required SshConnectParams params, S
         HostLinkErrorKind.unreachable,
         appL10n.remoteErrSshInterrupted,
         retryable: true,
+      ),
+      native.SshError_ChannelBusy() => HostLinkError(
+        HostLinkErrorKind.other,
+        appL10n.remoteErrSshConnection,
+        detail: 'channel is already being read',
+      ),
+      native.SshError_WriteTooLarge(:final limit, :final requested) => HostLinkError(
+        HostLinkErrorKind.other,
+        appL10n.remoteErrSshConnection,
+        detail: 'write of ${requested.toInt()} bytes exceeds ${limit.toInt()}',
+      ),
+      native.SshError_BudgetWouldBlock() => HostLinkError(
+        HostLinkErrorKind.other,
+        appL10n.remoteErrSshConnection,
+        detail: 'write budget is exhausted',
       ),
       native.SshError_Internal(:final field0) => HostLinkError(
         HostLinkErrorKind.other,

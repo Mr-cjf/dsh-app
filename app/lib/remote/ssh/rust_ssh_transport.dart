@@ -1,9 +1,17 @@
 // [SshTransport] and [RemoteBootstrapShell] over the Rust SSH core.
 //
-// Not selected by any provider yet: the default factory still builds
-// `DartSshTransport`. Tests inject a fake [RustSshApi], so nothing here touches
-// FFI; the wiring layer passes [FrbRustSshApi] (the default) once Rust is
-// chosen for production.
+// Selected by the connection-state SSH factory wherever the core runs
+// (`RustCoreBootstrap.nativeAvailable`, Android today); `DartSshTransport`
+// stays the fallback elsewhere. Tests inject a fake [RustSshApi], so nothing
+// here touches FFI; the wiring layer passes [FrbRustSshApi] (the default).
+//
+// Cancellation: every wait of one logical operation shares a single [RustCancel]
+// token. A connection has one for its session-level waits (kex, auth, ping, the
+// terminal wait) and every channel gets its own, so destroying one channel
+// cancels only its own read/write and never the connection. Cancelling is the
+// only cancellation path here: no `Future.timeout` is used to fake one, and the
+// native deadlines (connect/handshake/auth/open/ping) are the ones that bound
+// those calls.
 //
 // The known gaps of the current native surface are marked with
 // `TODO(rust-ssh-gap)` and each states what this side does instead. None of
@@ -15,7 +23,6 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import '../../l10n/l10n.dart';
-import '../../src/rust/ssh.dart' as native;
 import '../link_status.dart';
 import 'remote_shell.dart';
 import 'rust_ssh_adapter.dart';
@@ -34,21 +41,17 @@ class RustSshTransport implements SshTransport, RemoteBootstrapShell {
        _params = params,
        _verifyHostKey = verifyHostKey;
 
-  /// Opens the connection in the fixed order `beginHostKey -> verifyHostKey ->
-  /// hostKeyDecision -> authenticate`. The returned transport is authenticated;
-  /// any failure has already closed the native handle.
+  /// Opens the connection in the fixed order `preparePrivateKey -> beginHostKey
+  /// -> verifyHostKey -> hostKeyDecision -> authenticate`. The returned
+  /// transport is authenticated; any failure has already closed and released the
+  /// native handle.
   ///
-  /// The native transport always requests delayed `zlib@openssh.com`
-  /// compression: `AlgoOverrides.compression` is set to `Some(true)` in
-  /// `app/rust/src/ssh/transport.rs`, which advertises it ahead of `none` (a
-  /// server without zlib falls back) and activates it after authentication.
+  /// A private key is parsed before the socket is opened: [RustSshApi.preparePrivateKey]
+  /// runs on the FRB worker pool and produces the signer the authentication step
+  /// consumes, so the PEM is never parsed behind the connection.
   ///
-  /// [SshConnectParams.compression] still has no path into the native stack —
-  /// `beginHostKey` takes no compression flag — so a host whose compression is
-  /// turned off is still compressed over Rust.
-  ///
-  /// TODO(rust-ssh-gap): pass compression through once the native API (and its
-  /// generated bindings) exposes it.
+  /// [SshConnectParams.compression] is passed through as the native compression
+  /// flag, so a host that turns it off is no longer compressed over Rust.
   ///
   /// Pass [api] in tests; production uses [FrbRustSshApi].
   static Future<RustSshTransport> connect({
@@ -85,30 +88,42 @@ class RustSshTransport implements SshTransport, RemoteBootstrapShell {
   final _exec = <_ExecChannel>{};
   final _attempt = KexAttempt();
 
+  /// The session-level cancellation token, shared by the kex, auth, ping and the
+  /// terminal wait. Cancelled once on [close].
+  late RustCancel _cancel;
+
+  /// The signer [RustSshApi.preparePrivateKey] produced, when the auth method is
+  /// a private key. Consumed exactly once by authentication.
+  Object? _preparedKey;
+
   int? _requestId;
 
   bool _closed = false;
 
   Future<void> _start() async {
-    final begin = _api.beginHostKey(
-      host: _params.host,
-      port: _params.port,
-      connectTimeout: connectTimeout,
-      handshakeTimeout: handshakeTimeout,
-    );
+    _cancel = await _api.newCancel();
+
+    if (_params.auth == SshAuthMethod.privateKey) {
+      final passphrase = _params.secrets.passphrase;
+      try {
+        _preparedKey = await _api.preparePrivateKey(
+          privateKeyPem: _params.secrets.privateKey ?? '',
+          passphrase: passphrase == null || passphrase.isEmpty ? null : passphrase,
+        );
+      } catch (error) {
+        throw mapRustSshError(error, params: _params);
+      }
+    }
+
     final HostKeyRequest request;
     try {
-      request = await begin.timeout(connectTimeout + handshakeTimeout);
-    } on TimeoutException {
-      // This attempt stops waiting, but a native handle that resolves later
-      // still owns a session nobody will ever answer. Close it when it arrives
-      // instead of letting it outlive the attempt that abandoned it.
-      unawaited(begin.then((abandoned) => _closeRequest(abandoned.requestId), onError: (Object _) {}));
-      throw HostLinkError(
-        HostLinkErrorKind.unreachable,
-        appL10n.remoteErrSshHandshakeTimeout,
-        detail: 'after ${connectTimeout + handshakeTimeout}',
-        retryable: true,
+      request = await _api.beginHostKey(
+        host: _params.host,
+        port: _params.port,
+        connectTimeout: connectTimeout,
+        handshakeTimeout: handshakeTimeout,
+        compress: _params.compression,
+        cancel: _cancel,
       );
     } catch (error) {
       throw mapRustSshError(error, params: _params);
@@ -118,9 +133,9 @@ class RustSshTransport implements SshTransport, RemoteBootstrapShell {
     _attempt.begin(request.kexId);
 
     if (_closed) {
-      // The handle arrived after the transport was closed: nobody will answer
-      // this prompt, so release it instead of leaving a native session behind.
-      await _closeRequest(request.requestId);
+      // The token was cancelled by close() while the kex was in flight; the
+      // handle must not be authorized, so discard it.
+      await _discardSession(request.requestId);
       throw _interrupted();
     }
 
@@ -129,7 +144,7 @@ class RustSshTransport implements SshTransport, RemoteBootstrapShell {
     try {
       allowed = await _verifyHostKey(presented);
     } catch (error, stack) {
-      await _closeRequest(request.requestId);
+      await _discardSession(request.requestId);
       Error.throwWithStackTrace(error, stack);
     }
 
@@ -145,67 +160,72 @@ class RustSshTransport implements SshTransport, RemoteBootstrapShell {
     // A prompt answered after this attempt ended (close, a newer attempt) must
     // not authorize anything.
     if (!_attempt.consume(request.kexId)) {
-      await _closeRequest(request.requestId);
+      await _discardSession(request.requestId);
       throw _interrupted();
     }
 
     try {
-      await _api
-          .hostKeyDecision(
-            HostKeyDecision(requestId: request.requestId, kexId: request.kexId, allow: true),
-          )
-          .timeout(handshakeTimeout);
+      await _api.hostKeyDecision(
+        HostKeyDecision(requestId: request.requestId, kexId: request.kexId, allow: true),
+        cancel: _cancel,
+      );
     } catch (error) {
-      await _closeRequest(request.requestId);
+      await _discardSession(request.requestId);
       throw mapRustSshError(error, params: _params);
     }
 
     try {
-      await _authenticate(request.requestId).timeout(authTimeout);
-    } on TimeoutException {
-      await _closeRequest(request.requestId);
-      throw HostLinkError(
-        HostLinkErrorKind.unreachable,
-        appL10n.remoteErrSshHandshakeTimeout,
-        detail: 'authentication after $authTimeout',
-        retryable: true,
-      );
+      await _authenticate(request.requestId);
     } catch (error) {
-      await _closeRequest(request.requestId);
+      await _discardSession(request.requestId);
       throw mapRustSshError(error, params: _params);
     }
+
+    _watchSession(request.requestId);
   }
 
   Future<void> _rejectRequest(HostKeyRequest request) async {
     _attempt.end();
-    await Future.sync(
-      () => _api.hostKeyDecision(HostKeyDecision(requestId: request.requestId, kexId: request.kexId, allow: false)),
-    ).catchError((Object _) {});
-    await _closeRequest(request.requestId);
-  }
-
-  Future<void> _closeRequest(int requestId) {
-    _attempt.end();
-    return Future.sync(() => _api.close(requestId: requestId)).catchError((Object _) {});
+    try {
+      await _api.hostKeyDecision(
+        HostKeyDecision(requestId: request.requestId, kexId: request.kexId, allow: false),
+        cancel: _cancel,
+      );
+    } catch (_) {}
+    await _discardSession(request.requestId);
   }
 
   Future<void> _authenticate(int sessionId) {
-    final secrets = _params.secrets;
     if (_params.auth == SshAuthMethod.privateKey) {
-      final passphrase = secrets.passphrase;
-      return _api.authenticatePublicKey(
+      final key = _preparedKey;
+      if (key == null) {
+        // Unreachable: _start prepares the key before this session exists.
+        throw HostLinkError(HostLinkErrorKind.badPrivateKey, appL10n.remoteErrKeyUnreadable);
+      }
+      return _api.authenticatePreparedPublicKey(
         sessionId: sessionId,
         username: _params.username,
-        privateKeyPem: secrets.privateKey ?? '',
-        passphrase: passphrase == null || passphrase.isEmpty ? null : passphrase,
+        key: key,
         timeout: authTimeout,
+        cancel: _cancel,
       );
     }
     return _api.authenticatePassword(
       sessionId: sessionId,
       username: _params.username,
-      password: secrets.password ?? '',
+      password: _params.secrets.password ?? '',
       timeout: authTimeout,
+      cancel: _cancel,
+    );
+  }
+
+  /// Waits for the session terminal cause and tears the transport down when it
+  /// arrives. The wait shares the session token, so our own [close] also ends it.
+  void _watchSession(int sessionId) {
+    unawaited(
+      _api
+          .waitSessionClosed(sessionId: sessionId, cancel: _cancel)
+          .then((_) => _shutdown(), onError: (Object _) => _shutdown()),
     );
   }
 
@@ -219,12 +239,17 @@ class RustSshTransport implements SshTransport, RemoteBootstrapShell {
     return _runCommand(command: _bootstrapCommand(script, marker), timeout: timeout, marker: marker);
   }
 
-  /// One command deadline covers the channel open too. A timeout destroys only
-  /// this channel; the session stays usable (and a late open is closed).
-  Future<RemoteExecResult> _runCommand({required String command, required Duration timeout, String? marker}) {
+  /// One command deadline covers the channel open too. A timeout cancels the
+  /// command's token and destroys only this channel; the session stays usable.
+  Future<RemoteExecResult> _runCommand({
+    required String command,
+    required Duration timeout,
+    String? marker,
+  }) async {
     final sessionId = _requestId;
-    if (sessionId == null || _closed) return Future.error(_interrupted());
+    if (sessionId == null || _closed) throw _interrupted();
 
+    final cancel = await _api.newCancel();
     final out = _CommandOutput(marker: marker, stream: 'stdout');
     final err = _CommandOutput(marker: marker, stream: 'stderr');
     final result = Completer<RemoteExecResult>();
@@ -254,6 +279,8 @@ class RustSshTransport implements SshTransport, RemoteBootstrapShell {
       if (settled) return;
       settled = true;
       timer.cancel();
+      // Abort an open still in flight and any parked read, then close the channel.
+      cancel.cancel();
       out.finish();
       err.finish();
       stopChannel();
@@ -269,10 +296,9 @@ class RustSshTransport implements SshTransport, RemoteBootstrapShell {
       );
     }
 
-    // TODO(rust-ssh-gap): the native read has no deadline (puressh 0.2.9 has no
-    // non-blocking channel read). This timer can only settle the Dart future
-    // and close the channel; the parked native read returns once the channel
-    // closes, so a silent channel holds one native call open until then.
+    // The native channel read has no deadline of its own; the timer settles the
+    // Dart future and cancels the token, which is what makes the parked read
+    // return.
     timer = Timer(timeout, () {
       fail(
         HostLinkError(
@@ -286,7 +312,7 @@ class RustSshTransport implements SshTransport, RemoteBootstrapShell {
     });
 
     unawaited(
-      Future.sync(() => _api.openExec(sessionId: sessionId, command: command, timeout: timeout))
+      Future.sync(() => _api.openExec(sessionId: sessionId, command: command, timeout: timeout, cancel: cancel))
           .then((channelId) {
             if (settled || _closed) {
               _closeChannelQuietly(sessionId, channelId);
@@ -298,6 +324,7 @@ class RustSshTransport implements SshTransport, RemoteBootstrapShell {
               api: _api,
               sessionId: sessionId,
               channelId: channelId,
+              cancel: cancel,
               onData: (bool isStderr, Uint8List bytes) {
                 if (settled) return;
                 (isStderr ? err : out).addBytes(bytes);
@@ -339,6 +366,7 @@ class RustSshTransport implements SshTransport, RemoteBootstrapShell {
   Future<TunnelChannel> openTunnel(String host, int port) async {
     final sessionId = _requestId;
     if (sessionId == null || _closed) throw _interrupted();
+    final cancel = await _api.newCancel();
     final int channelId;
     try {
       channelId = await _api.openDirectTcpip(
@@ -347,16 +375,13 @@ class RustSshTransport implements SshTransport, RemoteBootstrapShell {
         targetPort: port,
         originHost: '127.0.0.1',
         timeout: connectTimeout,
+        cancel: cancel,
       );
     } catch (error) {
-      // puressh 0.2.9 drops the reason code of a refused CHANNEL_OPEN: a
-      // refused direct-tcpip open arrives as `Internal` carrying the fixed
-      // message `map_open_error` writes in app/rust/src/ssh/channel.rs. That
-      // exact text is the only refusal signal available; re-check it when
-      // puressh is upgraded, or this detection silently stops matching.
-      if (error is native.SshError_Internal && error.field0.startsWith(_channelOpenFailure)) {
-        throw TunnelRefused(error);
-      }
+      cancel.cancel();
+      // Only the native TunnelRefused (a direct-tcpip CHANNEL_OPEN the server
+      // answered with reason 2) is a refusal. Every other reason keeps its own
+      // error and must not be reported as a refused tunnel.
       if (isRustTunnelRefusal(error)) throw TunnelRefused(error);
       rethrow;
     }
@@ -364,7 +389,7 @@ class RustSshTransport implements SshTransport, RemoteBootstrapShell {
       _closeChannelQuietly(sessionId, channelId);
       throw _interrupted();
     }
-    final channel = _RustTunnelChannel(_api, sessionId, channelId);
+    final channel = _RustTunnelChannel(_api, sessionId, channelId, cancel);
     _tunnels.add(channel);
     unawaited(channel.done.whenComplete(() => _tunnels.remove(channel)));
     return channel;
@@ -374,13 +399,9 @@ class RustSshTransport implements SshTransport, RemoteBootstrapShell {
   Future<void> ping({Duration timeout = const Duration(seconds: 10)}) async {
     final sessionId = _requestId;
     if (sessionId == null || _closed) throw _interrupted();
-    await _api.ping(sessionId: sessionId, timeout: timeout).timeout(timeout);
+    await _api.ping(sessionId: sessionId, timeout: timeout, cancel: _cancel);
   }
 
-  // TODO(rust-ssh-gap): the session reports a dropped link only through a
-  // failing call; there is no passive termination notification. `done` thus
-  // completes on close() only, and a dead link is noticed by the next ping or
-  // channel call. Fix needs a native event stream.
   @override
   Future<void> get done => _done.future;
 
@@ -388,7 +409,11 @@ class RustSshTransport implements SshTransport, RemoteBootstrapShell {
   bool get isClosed => _closed;
 
   @override
-  void close() {
+  void close() => _shutdown();
+
+  /// The single teardown path: our own [close] and the native terminal wait both
+  /// land here. Idempotent.
+  void _shutdown() {
     if (_closed) return;
     _closed = true;
     _attempt.end();
@@ -403,19 +428,43 @@ class RustSshTransport implements SshTransport, RemoteBootstrapShell {
       exec.destroy(_interrupted());
     }
     _exec.clear();
+    // Flip the shared token: every parked session read/wait returns at once.
+    _cancel.cancel();
     final requestId = _requestId;
-    if (requestId != null) {
-      unawaited(Future.sync(() => _api.close(requestId: requestId)).catchError((Object _) {}));
-    }
+    if (requestId != null) unawaited(_releaseSession(requestId));
     if (!_done.isCompleted) _done.complete();
   }
 
+  /// Closes the session and frees its id. [RustSshApi.close] only publishes the
+  /// terminal cause; [RustSshApi.sessionRelease] is the sole path that drops the
+  /// registry entry, so both run here.
+  Future<void> _releaseSession(int requestId) async {
+    try {
+      // A fresh token: [_cancel] is already flipped on shutdown, and a
+      // cancelled wait would return before the actor published its terminal
+      // cause. The teardown still runs either way, but waiting here keeps the
+      // release ordered after it.
+      final closeCancel = await _api.newCancel();
+      await _api.close(requestId: requestId, cancel: closeCancel);
+    } catch (_) {
+      // Already gone or the wait was withdrawn: the teardown still ran.
+    }
+    _api.sessionRelease(sessionId: requestId);
+  }
+
+  /// Closes a handshake-stage session (before authentication) and frees its id.
+  Future<void> _discardSession(int requestId) => _releaseSession(requestId);
+
   void _closeChannelQuietly(int sessionId, int channelId) {
-    unawaited(
-      Future.sync(
-        () => _api.channelClose(sessionId: sessionId, channelId: channelId),
-      ).catchError((Object _) {}),
-    );
+    unawaited(() async {
+      // Fresh token: a token cancelled because the open was abandoned must not
+      // withdraw the close before it reaches the actor.
+      try {
+        final closeCancel = await _api.newCancel();
+        await _api.channelClose(sessionId: sessionId, channelId: channelId, cancel: closeCancel);
+      } catch (_) {}
+      _api.channelRelease(sessionId: sessionId, channelId: channelId);
+    }());
   }
 }
 
@@ -425,6 +474,7 @@ class _ExecChannel {
     required RustSshApi api,
     required int sessionId,
     required int channelId,
+    required RustCancel cancel,
     required void Function(bool isStderr, Uint8List bytes) onData,
     required void Function(int status) onExit,
     required void Function() onEof,
@@ -434,6 +484,7 @@ class _ExecChannel {
   }) : _api = api,
        _sessionId = sessionId,
        _channelId = channelId,
+       _cancel = cancel,
        _onData = onData,
        _onExit = onExit,
        _onEof = onEof,
@@ -444,6 +495,7 @@ class _ExecChannel {
   final RustSshApi _api;
   final int _sessionId;
   final int _channelId;
+  final RustCancel _cancel;
   final void Function(bool isStderr, Uint8List bytes) _onData;
   final void Function(int status) _onExit;
   final void Function() _onEof;
@@ -463,6 +515,8 @@ class _ExecChannel {
   void destroy([Object? cause]) {
     if (_destroyed) return;
     _destroyed = true;
+    // Wake the parked read so the channel can be closed and released.
+    _cancel.cancel();
     _closeNative();
     _finish();
     if (cause != null) _onError(cause, StackTrace.current);
@@ -471,12 +525,11 @@ class _ExecChannel {
   Future<void> _pump() async {
     try {
       while (!_destroyed) {
-        // TODO(rust-ssh-gap): the native read returns stdout until stdout ends
-        // and drains stderr only after that, so bytes of the two streams cannot
-        // be interleaved in real time. Order within each stream is kept; a
-        // program that blocks on stderr while stdout is full is not solvable
-        // here. Fix needs a native select over both streams.
-        final event = await _api.channelRead(sessionId: _sessionId, channelId: _channelId);
+        final event = await _api.channelRead(
+          sessionId: _sessionId,
+          channelId: _channelId,
+          cancel: _cancel,
+        );
         if (_destroyed) return;
         switch (event) {
           case RustChannelStdout(:final data):
@@ -503,11 +556,16 @@ class _ExecChannel {
   void _closeNative() {
     if (_closedNatively) return;
     _closedNatively = true;
-    unawaited(
-      Future.sync(
-        () => _api.channelClose(sessionId: _sessionId, channelId: _channelId),
-      ).catchError((Object _) {}),
-    );
+    unawaited(() async {
+      // A fresh token: the channel's own token is already cancelled on teardown,
+      // and a cancelled wait would let the release jump ahead of the queued
+      // close, dropping the channel without telling the peer.
+      try {
+        final closeCancel = await _api.newCancel();
+        await _api.channelClose(sessionId: _sessionId, channelId: _channelId, cancel: closeCancel);
+      } catch (_) {}
+      _api.channelRelease(sessionId: _sessionId, channelId: _channelId);
+    }());
   }
 
   void _finish() {
@@ -518,9 +576,10 @@ class _ExecChannel {
 }
 
 /// One direct-tcpip channel: one read task, one single-subscription byte
-/// stream, ordered writes, and half-close.
+/// stream, ordered writes split into `maxWriteBytes` blocks, and half-close.
 class _RustTunnelChannel implements TunnelChannel {
-  _RustTunnelChannel(this._api, this._sessionId, this._channelId) {
+  _RustTunnelChannel(this._api, this._sessionId, this._channelId, this._cancel) {
+    _maxWrite = _api.maxWriteBytes();
     _writeSub = _write.stream.listen(_enqueue, onError: _writeError, onDone: _enqueueEof, cancelOnError: false);
     unawaited(_pump());
   }
@@ -528,6 +587,9 @@ class _RustTunnelChannel implements TunnelChannel {
   final RustSshApi _api;
   final int _sessionId;
   final int _channelId;
+  final RustCancel _cancel;
+
+  late final int _maxWrite;
 
   final _out = StreamController<Uint8List>();
   final _write = StreamController<List<int>>();
@@ -552,8 +614,11 @@ class _RustTunnelChannel implements TunnelChannel {
   Future<void> _pump() async {
     try {
       while (!_destroyed) {
-        // Same native read as an exec channel: see the TODO in _ExecChannel.
-        final event = await _api.channelRead(sessionId: _sessionId, channelId: _channelId);
+        final event = await _api.channelRead(
+          sessionId: _sessionId,
+          channelId: _channelId,
+          cancel: _cancel,
+        );
         if (_destroyed) return;
         switch (event) {
           case RustChannelStdout(:final data):
@@ -586,11 +651,33 @@ class _RustTunnelChannel implements TunnelChannel {
   void _enqueue(List<int> data) {
     final bytes = Uint8List.fromList(data);
     _writeChain = _writeChain
-        .then((_) async {
-          if (_destroyed) return;
-          await _api.channelWrite(sessionId: _sessionId, channelId: _channelId, data: bytes);
-        })
+        .then((_) => _writeBlock(bytes))
         .catchError((Object error, StackTrace stack) => _fail(error, stack));
+  }
+
+  /// Reserve -> submit -> wait per block, split so no block exceeds the native
+  /// maximum. A permit that is never submitted is dropped and the Rust side
+  /// releases its budget.
+  Future<void> _writeBlock(Uint8List bytes) async {
+    if (_destroyed) return;
+    var offset = 0;
+    while (offset < bytes.length) {
+      if (_destroyed) return;
+      final end = min(offset + _maxWrite, bytes.length);
+      final chunk = Uint8List.sublistView(bytes, offset, end);
+      final permit = await _api.writeReserveWait(
+        sessionId: _sessionId,
+        channelId: _channelId,
+        len: chunk.length,
+        cancel: _cancel,
+      );
+      // Destroyed between reserve and submit: do not submit, just drop the
+      // permit; the Rust side returns the reserved budget.
+      if (_destroyed) return;
+      _api.writeSubmit(permit: permit, data: chunk);
+      await _api.writeWait(permit: permit, cancel: _cancel);
+      offset = end;
+    }
   }
 
   void _enqueueEof() {
@@ -598,7 +685,7 @@ class _RustTunnelChannel implements TunnelChannel {
         .then((_) async {
           if (_destroyed || _eofSent) return;
           _eofSent = true;
-          await _api.channelSendEof(sessionId: _sessionId, channelId: _channelId);
+          await _api.channelSendEof(sessionId: _sessionId, channelId: _channelId, cancel: _cancel);
         })
         .catchError((Object error, StackTrace stack) => _fail(error, stack));
   }
@@ -619,6 +706,8 @@ class _RustTunnelChannel implements TunnelChannel {
   void _fail(Object error, StackTrace stack) {
     if (_destroyed) return;
     if (!_out.isClosed) _out.addError(error, stack);
+    _destroyed = true;
+    _cancel.cancel();
     _finishRead();
     _stopWrites();
     _closeNative();
@@ -629,6 +718,8 @@ class _RustTunnelChannel implements TunnelChannel {
   void destroy() {
     if (_destroyed) return;
     _destroyed = true;
+    // Wake the parked read and any write wait, then close and release.
+    _cancel.cancel();
     _finishRead();
     _stopWrites();
     _closeNative();
@@ -638,11 +729,16 @@ class _RustTunnelChannel implements TunnelChannel {
   void _closeNative() {
     if (_closedNatively) return;
     _closedNatively = true;
-    unawaited(
-      Future.sync(
-        () => _api.channelClose(sessionId: _sessionId, channelId: _channelId),
-      ).catchError((Object _) {}),
-    );
+    unawaited(() async {
+      // Fresh token: the channel's own token is already cancelled on teardown,
+      // and a cancelled wait would let the release jump ahead of the queued
+      // close, dropping the channel without telling the peer.
+      try {
+        final closeCancel = await _api.newCancel();
+        await _api.channelClose(sessionId: _sessionId, channelId: _channelId, cancel: closeCancel);
+      } catch (_) {}
+      _api.channelRelease(sessionId: _sessionId, channelId: _channelId);
+    }());
   }
 
   void _finish() {
@@ -741,13 +837,6 @@ void _checkCredentials(SshConnectParams params) {
     throw HostLinkError(HostLinkErrorKind.authFailed, appL10n.remoteErrPasswordMissing);
   }
 }
-
-/// The fixed text `map_open_error` in `app/rust/src/ssh/channel.rs` attaches to
-/// every failed CHANNEL_OPEN under puressh 0.2.9. It is a stable constant of
-/// that file, not a guess; a puressh upgrade that exposes the reason code must
-/// revisit the match in [RustSshTransport.openTunnel].
-const String _channelOpenFailure =
-    "channel open failed; puressh 0.2.9 does not expose the server's reason code";
 
 HostLinkError _interrupted() =>
     HostLinkError(HostLinkErrorKind.unreachable, appL10n.remoteErrSshInterrupted, retryable: true);

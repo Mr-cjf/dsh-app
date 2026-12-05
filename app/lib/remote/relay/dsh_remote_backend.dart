@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../l10n/l10n.dart';
 import '../../secrets/secure_storage.dart';
-import '../../state/rust_mux_bridge.dart';
+import '../../state/rust_mux_machine.dart';
 import '../link_status.dart';
 import '../secret_store.dart';
 import 'relay_backend.dart';
@@ -275,12 +275,11 @@ class DshRemoteRelayBackend implements RelayBackend, RelayNetworkBackend, RelayP
     }
     final loadCompactHistory = _loadCompactHistory;
     if (loadCompactHistory != null) account.compactHistory = await loadCompactHistory();
-    // A fresh ledger per mux connection; Dart when the Rust core is unavailable.
-    final readyState = await newMuxReadyState();
+    // A fresh machine per mux connection; Dart when the Rust core is unavailable.
     return account.connectHost(
       target,
       muxOptions: _muxOptions,
-      readyState: readyState,
+      machineFactory: await newRustMuxMachineFactory(),
       timeout: const Duration(seconds: 45),
       confirmNewHost: (h) async => approves(h.id, h.fingerprint),
       onState: onState == null
