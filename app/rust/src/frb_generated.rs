@@ -27,8 +27,10 @@
 
 // Section: imports
 
+use crate::api::mux_machine_api::*;
 use crate::api::mux_ready_api::*;
 use crate::api::noise_ik_api::*;
+use crate::api::ssh_api::*;
 use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
 use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
 use flutter_rust_bridge::{Handler, IntoIntoDart};
@@ -41,7 +43,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1479266298;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -172617162;
 
 // Section: executor
 
@@ -49,6 +51,238 @@ flutter_rust_bridge::frb_generated_default_handler!();
 
 // Section: wire_funcs
 
+fn wire__crate__api__mux_machine_api__MuxMachineBridge_dispose_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "MuxMachineBridge_dispose",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<MuxMachineBridge>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let mut api_that_guard = None;
+                let decode_indices_ =
+                    flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                            &api_that, 0, true,
+                        ),
+                    ]);
+                for i in decode_indices_ {
+                    match i {
+                        0 => api_that_guard = Some(api_that.lockable_decode_sync_ref_mut()),
+                        _ => unreachable!(),
+                    }
+                }
+                let mut api_that_guard = api_that_guard.unwrap();
+                let output_ok = Ok::<_, ()>({
+                    crate::api::mux_machine_api::MuxMachineBridge::dispose(&mut *api_that_guard);
+                })?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__mux_machine_api__MuxMachineBridge_is_generation_current_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "MuxMachineBridge_is_generation_current",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<MuxMachineBridge>,
+            >>::sse_decode(&mut deserializer);
+            let api_number = <u64>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let mut api_that_guard = None;
+                let decode_indices_ =
+                    flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                            &api_that, 0, false,
+                        ),
+                    ]);
+                for i in decode_indices_ {
+                    match i {
+                        0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                        _ => unreachable!(),
+                    }
+                }
+                let api_that_guard = api_that_guard.unwrap();
+                let output_ok = Ok::<_, ()>(
+                    crate::api::mux_machine_api::MuxMachineBridge::is_generation_current(
+                        &*api_that_guard,
+                        api_number,
+                    ),
+                )?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__mux_machine_api__MuxMachineBridge_new_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "MuxMachineBridge_new",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_config =
+                <crate::api::mux_machine_api::ApiMuxConfig>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, crate::api::mux_machine_api::ApiMuxBridgeError>((move || {
+                let output_ok = crate::api::mux_machine_api::MuxMachineBridge::new(api_config)?;
+                std::result::Result::Ok(output_ok)
+            })(
+            ))
+        },
+    )
+}
+fn wire__crate__api__mux_machine_api__MuxMachineBridge_projection_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "MuxMachineBridge_projection",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<MuxMachineBridge>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let mut api_that_guard = None;
+                let decode_indices_ =
+                    flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                            &api_that, 0, false,
+                        ),
+                    ]);
+                for i in decode_indices_ {
+                    match i {
+                        0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                        _ => unreachable!(),
+                    }
+                }
+                let api_that_guard = api_that_guard.unwrap();
+                let output_ok = Ok::<_, ()>(
+                    crate::api::mux_machine_api::MuxMachineBridge::projection(&*api_that_guard),
+                )?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__mux_machine_api__MuxMachineBridge_step_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "MuxMachineBridge_step",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<MuxMachineBridge>,
+            >>::sse_decode(&mut deserializer);
+            let api_input =
+                <crate::api::mux_machine_api::ApiMuxInput>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, crate::api::mux_machine_api::ApiMuxBridgeError>((move || {
+                let mut api_that_guard = None;
+                let decode_indices_ =
+                    flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                            &api_that, 0, true,
+                        ),
+                    ]);
+                for i in decode_indices_ {
+                    match i {
+                        0 => api_that_guard = Some(api_that.lockable_decode_sync_ref_mut()),
+                        _ => unreachable!(),
+                    }
+                }
+                let mut api_that_guard = api_that_guard.unwrap();
+                let output_ok = crate::api::mux_machine_api::MuxMachineBridge::step(
+                    &mut *api_that_guard,
+                    api_input,
+                )?;
+                std::result::Result::Ok(output_ok)
+            })(
+            ))
+        },
+    )
+}
 fn wire__crate__api__mux_ready_api__MuxReadyBridge_clear_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -749,6 +983,163 @@ fn wire__crate__api__noise_ik_api__NoiseIkSession_write_handshake_impl(
         },
     )
 }
+fn wire__crate__api__ssh_api__SshCancel_cancel_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "SshCancel_cancel",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let mut api_that_guard = None;
+                let decode_indices_ =
+                    flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                            &api_that, 0, false,
+                        ),
+                    ]);
+                for i in decode_indices_ {
+                    match i {
+                        0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                        _ => unreachable!(),
+                    }
+                }
+                let api_that_guard = api_that_guard.unwrap();
+                let output_ok = Ok::<_, ()>({
+                    crate::api::ssh_api::SshCancel::cancel(&*api_that_guard);
+                })?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__ssh_api__SshCancel_default_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "SshCancel_default",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok = Ok::<_, ()>(crate::api::ssh_api::SshCancel::default())?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__ssh_api__SshCancel_is_cancelled_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "SshCancel_is_cancelled",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let mut api_that_guard = None;
+                let decode_indices_ =
+                    flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                            &api_that, 0, false,
+                        ),
+                    ]);
+                for i in decode_indices_ {
+                    match i {
+                        0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                        _ => unreachable!(),
+                    }
+                }
+                let api_that_guard = api_that_guard.unwrap();
+                let output_ok = Ok::<_, ()>(crate::api::ssh_api::SshCancel::is_cancelled(
+                    &*api_that_guard,
+                ))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__ssh_api__SshCancel_new_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "SshCancel_new",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::ssh_api::SshCancel::new())?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
 fn wire__crate__api__backup_store_api__backup_store_delete_blob_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -1189,7 +1580,7 @@ fn wire__crate__api__ssh_api__ssh_authenticate_password_impl(
     rust_vec_len_: i32,
     data_len_: i32,
 ) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
             debug_name: "ssh_authenticate_password",
             port: Some(port_),
@@ -1209,30 +1600,57 @@ fn wire__crate__api__ssh_api__ssh_authenticate_password_impl(
             let api_username = <String>::sse_decode(&mut deserializer);
             let api_password = <String>::sse_decode(&mut deserializer);
             let api_timeout_ms = <u64>::sse_decode(&mut deserializer);
+            let api_cancel = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>,
+            >>::sse_decode(&mut deserializer);
             deserializer.end();
-            move |context| {
-                transform_result_sse::<_, crate::ssh::SshError>((move || {
-                    let output_ok = crate::api::ssh_api::ssh_authenticate_password(
-                        api_session_id,
-                        api_username,
-                        api_password,
-                        api_timeout_ms,
-                    )?;
-                    std::result::Result::Ok(output_ok)
-                })())
+            move |context| async move {
+                transform_result_sse::<_, crate::ssh::SshError>(
+                    (move || async move {
+                        let mut api_cancel_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_cancel,
+                                    0,
+                                    false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_cancel_guard =
+                                        Some(api_cancel.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_cancel_guard = api_cancel_guard.unwrap();
+                        let output_ok = crate::api::ssh_api::ssh_authenticate_password(
+                            api_session_id,
+                            api_username,
+                            api_password,
+                            api_timeout_ms,
+                            &*api_cancel_guard,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
             }
         },
     )
 }
-fn wire__crate__api__ssh_api__ssh_authenticate_public_key_impl(
+fn wire__crate__api__ssh_api__ssh_authenticate_prepared_public_key_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
 ) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "ssh_authenticate_public_key",
+            debug_name: "ssh_authenticate_prepared_public_key",
             port: Some(port_),
             mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
         },
@@ -1248,21 +1666,58 @@ fn wire__crate__api__ssh_api__ssh_authenticate_public_key_impl(
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_session_id = <u64>::sse_decode(&mut deserializer);
             let api_username = <String>::sse_decode(&mut deserializer);
-            let api_private_key_pem = <String>::sse_decode(&mut deserializer);
-            let api_passphrase = <Option<String>>::sse_decode(&mut deserializer);
+            let api_key = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshPreparedKey>,
+            >>::sse_decode(&mut deserializer);
             let api_timeout_ms = <u64>::sse_decode(&mut deserializer);
+            let api_cancel = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>,
+            >>::sse_decode(&mut deserializer);
             deserializer.end();
-            move |context| {
-                transform_result_sse::<_, crate::ssh::SshError>((move || {
-                    let output_ok = crate::api::ssh_api::ssh_authenticate_public_key(
-                        api_session_id,
-                        api_username,
-                        api_private_key_pem,
-                        api_passphrase,
-                        api_timeout_ms,
-                    )?;
-                    std::result::Result::Ok(output_ok)
-                })())
+            move |context| async move {
+                transform_result_sse::<_, crate::ssh::SshError>(
+                    (move || async move {
+                        let mut api_key_guard = None;
+                        let mut api_cancel_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![
+                                    flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                        &api_key, 0, false,
+                                    ),
+                                    flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                        &api_cancel,
+                                        1,
+                                        false,
+                                    ),
+                                ],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_key_guard = Some(api_key.lockable_decode_async_ref().await)
+                                }
+                                1 => {
+                                    api_cancel_guard =
+                                        Some(api_cancel.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_key_guard = api_key_guard.unwrap();
+                        let api_cancel_guard = api_cancel_guard.unwrap();
+                        let output_ok = crate::api::ssh_api::ssh_authenticate_prepared_public_key(
+                            api_session_id,
+                            api_username,
+                            &*api_key_guard,
+                            api_timeout_ms,
+                            &*api_cancel_guard,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
             }
         },
     )
@@ -1273,7 +1728,7 @@ fn wire__crate__api__ssh_api__ssh_begin_host_key_impl(
     rust_vec_len_: i32,
     data_len_: i32,
 ) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
             debug_name: "ssh_begin_host_key",
             port: Some(port_),
@@ -1293,17 +1748,114 @@ fn wire__crate__api__ssh_api__ssh_begin_host_key_impl(
             let api_port = <u16>::sse_decode(&mut deserializer);
             let api_connect_timeout_ms = <u64>::sse_decode(&mut deserializer);
             let api_handshake_timeout_ms = <u64>::sse_decode(&mut deserializer);
+            let api_cancel = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>,
+            >>::sse_decode(&mut deserializer);
             deserializer.end();
-            move |context| {
-                transform_result_sse::<_, crate::ssh::SshError>((move || {
-                    let output_ok = crate::api::ssh_api::ssh_begin_host_key(
-                        api_host,
-                        api_port,
-                        api_connect_timeout_ms,
-                        api_handshake_timeout_ms,
-                    )?;
-                    std::result::Result::Ok(output_ok)
-                })())
+            move |context| async move {
+                transform_result_sse::<_, crate::ssh::SshError>(
+                    (move || async move {
+                        let mut api_cancel_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_cancel,
+                                    0,
+                                    false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_cancel_guard =
+                                        Some(api_cancel.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_cancel_guard = api_cancel_guard.unwrap();
+                        let output_ok = crate::api::ssh_api::ssh_begin_host_key(
+                            api_host,
+                            api_port,
+                            api_connect_timeout_ms,
+                            api_handshake_timeout_ms,
+                            &*api_cancel_guard,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__ssh_api__ssh_begin_host_key_with_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ssh_begin_host_key_with",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_host = <String>::sse_decode(&mut deserializer);
+            let api_port = <u16>::sse_decode(&mut deserializer);
+            let api_connect_timeout_ms = <u64>::sse_decode(&mut deserializer);
+            let api_handshake_timeout_ms = <u64>::sse_decode(&mut deserializer);
+            let api_compress = <bool>::sse_decode(&mut deserializer);
+            let api_cancel = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::ssh::SshError>(
+                    (move || async move {
+                        let mut api_cancel_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_cancel,
+                                    0,
+                                    false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_cancel_guard =
+                                        Some(api_cancel.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_cancel_guard = api_cancel_guard.unwrap();
+                        let output_ok = crate::api::ssh_api::ssh_begin_host_key_with(
+                            api_host,
+                            api_port,
+                            api_connect_timeout_ms,
+                            api_handshake_timeout_ms,
+                            api_compress,
+                            &*api_cancel_guard,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
             }
         },
     )
@@ -1314,7 +1866,7 @@ fn wire__crate__api__ssh_api__ssh_channel_close_impl(
     rust_vec_len_: i32,
     data_len_: i32,
 ) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
             debug_name: "ssh_channel_close",
             port: Some(port_),
@@ -1332,13 +1884,42 @@ fn wire__crate__api__ssh_api__ssh_channel_close_impl(
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_session_id = <u64>::sse_decode(&mut deserializer);
             let api_channel_id = <u64>::sse_decode(&mut deserializer);
+            let api_cancel = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>,
+            >>::sse_decode(&mut deserializer);
             deserializer.end();
-            move |context| {
-                transform_result_sse::<_, crate::ssh::SshError>((move || {
-                    let output_ok =
-                        crate::api::ssh_api::ssh_channel_close(api_session_id, api_channel_id)?;
-                    std::result::Result::Ok(output_ok)
-                })())
+            move |context| async move {
+                transform_result_sse::<_, crate::ssh::SshError>(
+                    (move || async move {
+                        let mut api_cancel_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_cancel,
+                                    0,
+                                    false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_cancel_guard =
+                                        Some(api_cancel.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_cancel_guard = api_cancel_guard.unwrap();
+                        let output_ok = crate::api::ssh_api::ssh_channel_close(
+                            api_session_id,
+                            api_channel_id,
+                            &*api_cancel_guard,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
             }
         },
     )
@@ -1349,7 +1930,7 @@ fn wire__crate__api__ssh_api__ssh_channel_read_impl(
     rust_vec_len_: i32,
     data_len_: i32,
 ) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
             debug_name: "ssh_channel_read",
             port: Some(port_),
@@ -1368,17 +1949,77 @@ fn wire__crate__api__ssh_api__ssh_channel_read_impl(
             let api_session_id = <u64>::sse_decode(&mut deserializer);
             let api_channel_id = <u64>::sse_decode(&mut deserializer);
             let api_max_bytes = <u32>::sse_decode(&mut deserializer);
+            let api_cancel = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>,
+            >>::sse_decode(&mut deserializer);
             deserializer.end();
-            move |context| {
-                transform_result_sse::<_, crate::ssh::SshError>((move || {
-                    let output_ok = crate::api::ssh_api::ssh_channel_read(
-                        api_session_id,
-                        api_channel_id,
-                        api_max_bytes,
-                    )?;
-                    std::result::Result::Ok(output_ok)
-                })())
+            move |context| async move {
+                transform_result_sse::<_, crate::ssh::SshError>(
+                    (move || async move {
+                        let mut api_cancel_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_cancel,
+                                    0,
+                                    false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_cancel_guard =
+                                        Some(api_cancel.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_cancel_guard = api_cancel_guard.unwrap();
+                        let output_ok = crate::api::ssh_api::ssh_channel_read(
+                            api_session_id,
+                            api_channel_id,
+                            api_max_bytes,
+                            &*api_cancel_guard,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
             }
+        },
+    )
+}
+fn wire__crate__api__ssh_api__ssh_channel_release_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ssh_channel_release",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_session_id = <u64>::sse_decode(&mut deserializer);
+            let api_channel_id = <u64>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>({
+                    crate::api::ssh_api::ssh_channel_release(api_session_id, api_channel_id);
+                })?;
+                std::result::Result::Ok(output_ok)
+            })())
         },
     )
 }
@@ -1388,7 +2029,7 @@ fn wire__crate__api__ssh_api__ssh_channel_send_eof_impl(
     rust_vec_len_: i32,
     data_len_: i32,
 ) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
             debug_name: "ssh_channel_send_eof",
             port: Some(port_),
@@ -1406,26 +2047,55 @@ fn wire__crate__api__ssh_api__ssh_channel_send_eof_impl(
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_session_id = <u64>::sse_decode(&mut deserializer);
             let api_channel_id = <u64>::sse_decode(&mut deserializer);
+            let api_cancel = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>,
+            >>::sse_decode(&mut deserializer);
             deserializer.end();
-            move |context| {
-                transform_result_sse::<_, crate::ssh::SshError>((move || {
-                    let output_ok =
-                        crate::api::ssh_api::ssh_channel_send_eof(api_session_id, api_channel_id)?;
-                    std::result::Result::Ok(output_ok)
-                })())
+            move |context| async move {
+                transform_result_sse::<_, crate::ssh::SshError>(
+                    (move || async move {
+                        let mut api_cancel_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_cancel,
+                                    0,
+                                    false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_cancel_guard =
+                                        Some(api_cancel.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_cancel_guard = api_cancel_guard.unwrap();
+                        let output_ok = crate::api::ssh_api::ssh_channel_send_eof(
+                            api_session_id,
+                            api_channel_id,
+                            &*api_cancel_guard,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
             }
         },
     )
 }
-fn wire__crate__api__ssh_api__ssh_channel_write_impl(
+fn wire__crate__api__ssh_api__ssh_channel_wait_closed_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
 ) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
-            debug_name: "ssh_channel_write",
+            debug_name: "ssh_channel_wait_closed",
             port: Some(port_),
             mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
         },
@@ -1441,17 +2111,42 @@ fn wire__crate__api__ssh_api__ssh_channel_write_impl(
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_session_id = <u64>::sse_decode(&mut deserializer);
             let api_channel_id = <u64>::sse_decode(&mut deserializer);
-            let api_data = <Vec<u8>>::sse_decode(&mut deserializer);
+            let api_cancel = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>,
+            >>::sse_decode(&mut deserializer);
             deserializer.end();
-            move |context| {
-                transform_result_sse::<_, crate::ssh::SshError>((move || {
-                    let output_ok = crate::api::ssh_api::ssh_channel_write(
-                        api_session_id,
-                        api_channel_id,
-                        api_data,
-                    )?;
-                    std::result::Result::Ok(output_ok)
-                })())
+            move |context| async move {
+                transform_result_sse::<_, crate::ssh::SshError>(
+                    (move || async move {
+                        let mut api_cancel_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_cancel,
+                                    0,
+                                    false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_cancel_guard =
+                                        Some(api_cancel.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_cancel_guard = api_cancel_guard.unwrap();
+                        let output_ok = crate::api::ssh_api::ssh_channel_wait_closed(
+                            api_session_id,
+                            api_channel_id,
+                            &*api_cancel_guard,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
             }
         },
     )
@@ -1462,7 +2157,7 @@ fn wire__crate__api__ssh_api__ssh_close_impl(
     rust_vec_len_: i32,
     data_len_: i32,
 ) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
             debug_name: "ssh_close",
             port: Some(port_),
@@ -1479,12 +2174,39 @@ fn wire__crate__api__ssh_api__ssh_close_impl(
             let mut deserializer =
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_request_id = <u64>::sse_decode(&mut deserializer);
+            let api_cancel = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>,
+            >>::sse_decode(&mut deserializer);
             deserializer.end();
-            move |context| {
-                transform_result_sse::<_, crate::ssh::SshError>((move || {
-                    let output_ok = crate::api::ssh_api::ssh_close(api_request_id)?;
-                    std::result::Result::Ok(output_ok)
-                })())
+            move |context| async move {
+                transform_result_sse::<_, crate::ssh::SshError>(
+                    (move || async move {
+                        let mut api_cancel_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_cancel,
+                                    0,
+                                    false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_cancel_guard =
+                                        Some(api_cancel.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_cancel_guard = api_cancel_guard.unwrap();
+                        let output_ok =
+                            crate::api::ssh_api::ssh_close(api_request_id, &*api_cancel_guard)
+                                .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
             }
         },
     )
@@ -1495,7 +2217,7 @@ fn wire__crate__api__ssh_api__ssh_host_key_decision_impl(
     rust_vec_len_: i32,
     data_len_: i32,
 ) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
             debug_name: "ssh_host_key_decision",
             port: Some(port_),
@@ -1514,17 +2236,73 @@ fn wire__crate__api__ssh_api__ssh_host_key_decision_impl(
             let api_request_id = <u64>::sse_decode(&mut deserializer);
             let api_kex_id = <u64>::sse_decode(&mut deserializer);
             let api_allow = <bool>::sse_decode(&mut deserializer);
+            let api_cancel = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>,
+            >>::sse_decode(&mut deserializer);
             deserializer.end();
-            move |context| {
-                transform_result_sse::<_, crate::ssh::SshError>((move || {
-                    let output_ok = crate::api::ssh_api::ssh_host_key_decision(
-                        api_request_id,
-                        api_kex_id,
-                        api_allow,
-                    )?;
-                    std::result::Result::Ok(output_ok)
-                })())
+            move |context| async move {
+                transform_result_sse::<_, crate::ssh::SshError>(
+                    (move || async move {
+                        let mut api_cancel_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_cancel,
+                                    0,
+                                    false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_cancel_guard =
+                                        Some(api_cancel.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_cancel_guard = api_cancel_guard.unwrap();
+                        let output_ok = crate::api::ssh_api::ssh_host_key_decision(
+                            api_request_id,
+                            api_kex_id,
+                            api_allow,
+                            &*api_cancel_guard,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
             }
+        },
+    )
+}
+fn wire__crate__api__ssh_api__ssh_max_write_bytes_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ssh_max_write_bytes",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::ssh_api::ssh_max_write_bytes())?;
+                std::result::Result::Ok(output_ok)
+            })())
         },
     )
 }
@@ -1534,7 +2312,7 @@ fn wire__crate__api__ssh_api__ssh_open_direct_tcpip_impl(
     rust_vec_len_: i32,
     data_len_: i32,
 ) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
             debug_name: "ssh_open_direct_tcpip",
             port: Some(port_),
@@ -1555,18 +2333,45 @@ fn wire__crate__api__ssh_api__ssh_open_direct_tcpip_impl(
             let api_target_port = <u16>::sse_decode(&mut deserializer);
             let api_origin_host = <String>::sse_decode(&mut deserializer);
             let api_timeout_ms = <u64>::sse_decode(&mut deserializer);
+            let api_cancel = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>,
+            >>::sse_decode(&mut deserializer);
             deserializer.end();
-            move |context| {
-                transform_result_sse::<_, crate::ssh::SshError>((move || {
-                    let output_ok = crate::api::ssh_api::ssh_open_direct_tcpip(
-                        api_session_id,
-                        api_target_host,
-                        api_target_port,
-                        api_origin_host,
-                        api_timeout_ms,
-                    )?;
-                    std::result::Result::Ok(output_ok)
-                })())
+            move |context| async move {
+                transform_result_sse::<_, crate::ssh::SshError>(
+                    (move || async move {
+                        let mut api_cancel_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_cancel,
+                                    0,
+                                    false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_cancel_guard =
+                                        Some(api_cancel.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_cancel_guard = api_cancel_guard.unwrap();
+                        let output_ok = crate::api::ssh_api::ssh_open_direct_tcpip(
+                            api_session_id,
+                            api_target_host,
+                            api_target_port,
+                            api_origin_host,
+                            api_timeout_ms,
+                            &*api_cancel_guard,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
             }
         },
     )
@@ -1577,7 +2382,7 @@ fn wire__crate__api__ssh_api__ssh_open_exec_impl(
     rust_vec_len_: i32,
     data_len_: i32,
 ) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
             debug_name: "ssh_open_exec",
             port: Some(port_),
@@ -1596,16 +2401,43 @@ fn wire__crate__api__ssh_api__ssh_open_exec_impl(
             let api_session_id = <u64>::sse_decode(&mut deserializer);
             let api_command = <String>::sse_decode(&mut deserializer);
             let api_timeout_ms = <u64>::sse_decode(&mut deserializer);
+            let api_cancel = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>,
+            >>::sse_decode(&mut deserializer);
             deserializer.end();
-            move |context| {
-                transform_result_sse::<_, crate::ssh::SshError>((move || {
-                    let output_ok = crate::api::ssh_api::ssh_open_exec(
-                        api_session_id,
-                        api_command,
-                        api_timeout_ms,
-                    )?;
-                    std::result::Result::Ok(output_ok)
-                })())
+            move |context| async move {
+                transform_result_sse::<_, crate::ssh::SshError>(
+                    (move || async move {
+                        let mut api_cancel_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_cancel,
+                                    0,
+                                    false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_cancel_guard =
+                                        Some(api_cancel.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_cancel_guard = api_cancel_guard.unwrap();
+                        let output_ok = crate::api::ssh_api::ssh_open_exec(
+                            api_session_id,
+                            api_command,
+                            api_timeout_ms,
+                            &*api_cancel_guard,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
             }
         },
     )
@@ -1616,7 +2448,7 @@ fn wire__crate__api__ssh_api__ssh_ping_impl(
     rust_vec_len_: i32,
     data_len_: i32,
 ) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
             debug_name: "ssh_ping",
             port: Some(port_),
@@ -1634,10 +2466,77 @@ fn wire__crate__api__ssh_api__ssh_ping_impl(
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             let api_session_id = <u64>::sse_decode(&mut deserializer);
             let api_timeout_ms = <u64>::sse_decode(&mut deserializer);
+            let api_cancel = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::ssh::SshError>(
+                    (move || async move {
+                        let mut api_cancel_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_cancel,
+                                    0,
+                                    false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_cancel_guard =
+                                        Some(api_cancel.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_cancel_guard = api_cancel_guard.unwrap();
+                        let output_ok = crate::api::ssh_api::ssh_ping(
+                            api_session_id,
+                            api_timeout_ms,
+                            &*api_cancel_guard,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__ssh_api__ssh_prepare_private_key_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ssh_prepare_private_key",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_private_key_pem = <String>::sse_decode(&mut deserializer);
+            let api_passphrase = <Option<String>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::ssh::SshError>((move || {
-                    let output_ok = crate::api::ssh_api::ssh_ping(api_session_id, api_timeout_ms)?;
+                    let output_ok = crate::api::ssh_api::ssh_prepare_private_key(
+                        api_private_key_pem,
+                        api_passphrase,
+                    )?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -1650,7 +2549,7 @@ fn wire__crate__api__ssh_api__ssh_probe_host_key_impl(
     rust_vec_len_: i32,
     data_len_: i32,
 ) {
-    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
         flutter_rust_bridge::for_generated::TaskInfo {
             debug_name: "ssh_probe_host_key",
             port: Some(port_),
@@ -1670,17 +2569,437 @@ fn wire__crate__api__ssh_api__ssh_probe_host_key_impl(
             let api_port = <u16>::sse_decode(&mut deserializer);
             let api_connect_timeout_ms = <u64>::sse_decode(&mut deserializer);
             let api_handshake_timeout_ms = <u64>::sse_decode(&mut deserializer);
+            let api_cancel = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>,
+            >>::sse_decode(&mut deserializer);
             deserializer.end();
-            move |context| {
-                transform_result_sse::<_, crate::ssh::SshError>((move || {
-                    let output_ok = crate::api::ssh_api::ssh_probe_host_key(
-                        api_host,
-                        api_port,
-                        api_connect_timeout_ms,
-                        api_handshake_timeout_ms,
-                    )?;
-                    std::result::Result::Ok(output_ok)
-                })())
+            move |context| async move {
+                transform_result_sse::<_, crate::ssh::SshError>(
+                    (move || async move {
+                        let mut api_cancel_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_cancel,
+                                    0,
+                                    false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_cancel_guard =
+                                        Some(api_cancel.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_cancel_guard = api_cancel_guard.unwrap();
+                        let output_ok = crate::api::ssh_api::ssh_probe_host_key(
+                            api_host,
+                            api_port,
+                            api_connect_timeout_ms,
+                            api_handshake_timeout_ms,
+                            &*api_cancel_guard,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__ssh_api__ssh_probe_host_key_with_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ssh_probe_host_key_with",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_host = <String>::sse_decode(&mut deserializer);
+            let api_port = <u16>::sse_decode(&mut deserializer);
+            let api_connect_timeout_ms = <u64>::sse_decode(&mut deserializer);
+            let api_handshake_timeout_ms = <u64>::sse_decode(&mut deserializer);
+            let api_compress = <bool>::sse_decode(&mut deserializer);
+            let api_cancel = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::ssh::SshError>(
+                    (move || async move {
+                        let mut api_cancel_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_cancel,
+                                    0,
+                                    false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_cancel_guard =
+                                        Some(api_cancel.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_cancel_guard = api_cancel_guard.unwrap();
+                        let output_ok = crate::api::ssh_api::ssh_probe_host_key_with(
+                            api_host,
+                            api_port,
+                            api_connect_timeout_ms,
+                            api_handshake_timeout_ms,
+                            api_compress,
+                            &*api_cancel_guard,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__ssh_api__ssh_session_release_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ssh_session_release",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_session_id = <u64>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>({
+                    crate::api::ssh_api::ssh_session_release(api_session_id);
+                })?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__ssh_api__ssh_session_wait_closed_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ssh_session_wait_closed",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_session_id = <u64>::sse_decode(&mut deserializer);
+            let api_cancel = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::ssh::SshError>(
+                    (move || async move {
+                        let mut api_cancel_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_cancel,
+                                    0,
+                                    false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_cancel_guard =
+                                        Some(api_cancel.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_cancel_guard = api_cancel_guard.unwrap();
+                        let output_ok = crate::api::ssh_api::ssh_session_wait_closed(
+                            api_session_id,
+                            &*api_cancel_guard,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__ssh_api__ssh_write_reserve_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ssh_write_reserve",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_session_id = <u64>::sse_decode(&mut deserializer);
+            let api_channel_id = <u64>::sse_decode(&mut deserializer);
+            let api_len = <usize>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, crate::ssh::SshError>((move || {
+                let output_ok = crate::api::ssh_api::ssh_write_reserve(
+                    api_session_id,
+                    api_channel_id,
+                    api_len,
+                )?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__ssh_api__ssh_write_reserve_wait_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ssh_write_reserve_wait",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_session_id = <u64>::sse_decode(&mut deserializer);
+            let api_channel_id = <u64>::sse_decode(&mut deserializer);
+            let api_len = <usize>::sse_decode(&mut deserializer);
+            let api_cancel = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::ssh::SshError>(
+                    (move || async move {
+                        let mut api_cancel_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                    &api_cancel,
+                                    0,
+                                    false,
+                                )],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_cancel_guard =
+                                        Some(api_cancel.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_cancel_guard = api_cancel_guard.unwrap();
+                        let output_ok = crate::api::ssh_api::ssh_write_reserve_wait(
+                            api_session_id,
+                            api_channel_id,
+                            api_len,
+                            &*api_cancel_guard,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__ssh_api__ssh_write_submit_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ssh_write_submit",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_permit = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshWritePermit>,
+            >>::sse_decode(&mut deserializer);
+            let api_data = <Vec<u8>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, crate::ssh::SshError>((move || {
+                let mut api_permit_guard = None;
+                let decode_indices_ =
+                    flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                        flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                            &api_permit,
+                            0,
+                            false,
+                        ),
+                    ]);
+                for i in decode_indices_ {
+                    match i {
+                        0 => api_permit_guard = Some(api_permit.lockable_decode_sync_ref()),
+                        _ => unreachable!(),
+                    }
+                }
+                let api_permit_guard = api_permit_guard.unwrap();
+                let output_ok =
+                    crate::api::ssh_api::ssh_write_submit(&*api_permit_guard, api_data)?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__ssh_api__ssh_write_wait_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "ssh_write_wait",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_permit = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshWritePermit>,
+            >>::sse_decode(&mut deserializer);
+            let api_cancel = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, crate::ssh::SshError>(
+                    (move || async move {
+                        let mut api_permit_guard = None;
+                        let mut api_cancel_guard = None;
+                        let decode_indices_ =
+                            flutter_rust_bridge::for_generated::lockable_compute_decode_order(
+                                vec![
+                                    flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                        &api_permit,
+                                        0,
+                                        false,
+                                    ),
+                                    flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                        &api_cancel,
+                                        1,
+                                        false,
+                                    ),
+                                ],
+                            );
+                        for i in decode_indices_ {
+                            match i {
+                                0 => {
+                                    api_permit_guard =
+                                        Some(api_permit.lockable_decode_async_ref().await)
+                                }
+                                1 => {
+                                    api_cancel_guard =
+                                        Some(api_cancel.lockable_decode_async_ref().await)
+                                }
+                                _ => unreachable!(),
+                            }
+                        }
+                        let api_permit_guard = api_permit_guard.unwrap();
+                        let api_cancel_guard = api_cancel_guard.unwrap();
+                        let output_ok = crate::api::ssh_api::ssh_write_wait(
+                            &*api_permit_guard,
+                            &*api_cancel_guard,
+                        )
+                        .await?;
+                        std::result::Result::Ok(output_ok)
+                    })()
+                    .await,
+                )
             }
         },
     )
@@ -1689,13 +3008,35 @@ fn wire__crate__api__ssh_api__ssh_probe_host_key_impl(
 // Section: related_funcs
 
 flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
+    flutter_rust_bridge::for_generated::RustAutoOpaqueInner<MuxMachineBridge>
+);
+flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
     flutter_rust_bridge::for_generated::RustAutoOpaqueInner<MuxReadyBridge>
 );
 flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
     flutter_rust_bridge::for_generated::RustAutoOpaqueInner<NoiseIkSession>
 );
+flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
+    flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>
+);
+flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
+    flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshPreparedKey>
+);
+flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
+    flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshWritePermit>
+);
 
 // Section: dart2rust
+
+impl SseDecode for MuxMachineBridge {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <RustOpaqueMoi<
+            flutter_rust_bridge::for_generated::RustAutoOpaqueInner<MuxMachineBridge>,
+        >>::sse_decode(deserializer);
+        return flutter_rust_bridge::for_generated::rust_auto_opaque_decode_owned(inner);
+    }
+}
 
 impl SseDecode for MuxReadyBridge {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -1714,6 +3055,46 @@ impl SseDecode for NoiseIkSession {
             flutter_rust_bridge::for_generated::RustAutoOpaqueInner<NoiseIkSession>,
         >>::sse_decode(deserializer);
         return flutter_rust_bridge::for_generated::rust_auto_opaque_decode_owned(inner);
+    }
+}
+
+impl SseDecode for SshCancel {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <RustOpaqueMoi<
+            flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>,
+        >>::sse_decode(deserializer);
+        return flutter_rust_bridge::for_generated::rust_auto_opaque_decode_owned(inner);
+    }
+}
+
+impl SseDecode for SshPreparedKey {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <RustOpaqueMoi<
+            flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshPreparedKey>,
+        >>::sse_decode(deserializer);
+        return flutter_rust_bridge::for_generated::rust_auto_opaque_decode_owned(inner);
+    }
+}
+
+impl SseDecode for SshWritePermit {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <RustOpaqueMoi<
+            flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshWritePermit>,
+        >>::sse_decode(deserializer);
+        return flutter_rust_bridge::for_generated::rust_auto_opaque_decode_owned(inner);
+    }
+}
+
+impl SseDecode
+    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<MuxMachineBridge>>
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <usize>::sse_decode(deserializer);
+        return decode_rust_opaque_moi(inner);
     }
 }
 
@@ -1737,11 +3118,705 @@ impl SseDecode
     }
 }
 
+impl SseDecode
+    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>>
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <usize>::sse_decode(deserializer);
+        return decode_rust_opaque_moi(inner);
+    }
+}
+
+impl SseDecode
+    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshPreparedKey>>
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <usize>::sse_decode(deserializer);
+        return decode_rust_opaque_moi(inner);
+    }
+}
+
+impl SseDecode
+    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshWritePermit>>
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <usize>::sse_decode(deserializer);
+        return decode_rust_opaque_moi(inner);
+    }
+}
+
 impl SseDecode for String {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <Vec<u8>>::sse_decode(deserializer);
         return String::from_utf8(inner).unwrap();
+    }
+}
+
+impl SseDecode for crate::api::mux_machine_api::ApiMuxAction {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut tag_ = <i32>::sse_decode(deserializer);
+        match tag_ {
+            0 => {
+                let mut var_field0 =
+                    <crate::api::mux_machine_api::ApiMuxConnectionState>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxAction::PublishState(var_field0);
+            }
+            1 => {
+                let mut var_field0 =
+                    <crate::api::mux_machine_api::ApiMuxGenerationInfo>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxAction::CommitGeneration(var_field0);
+            }
+            2 => {
+                let mut var_field0 = <u64>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxAction::RevokeGeneration(var_field0);
+            }
+            3 => {
+                let mut var_waiter = <u64>::sse_decode(deserializer);
+                let mut var_generation =
+                    <crate::api::mux_machine_api::ApiMuxGenerationInfo>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxAction::CompleteWaiter {
+                    waiter: var_waiter,
+                    generation: var_generation,
+                };
+            }
+            4 => {
+                let mut var_waiter = <u64>::sse_decode(deserializer);
+                let mut var_error =
+                    <crate::api::mux_machine_api::ApiMuxError>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxAction::FailWaiter {
+                    waiter: var_waiter,
+                    error: var_error,
+                };
+            }
+            5 => {
+                let mut var_attempt = <u64>::sse_decode(deserializer);
+                let mut var_link = <u64>::sse_decode(deserializer);
+                let mut var_effect = <u64>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxAction::OpenLink {
+                    attempt: var_attempt,
+                    link: var_link,
+                    effect: var_effect,
+                };
+            }
+            6 => {
+                let mut var_link = <u64>::sse_decode(deserializer);
+                let mut var_effect = <u64>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxAction::StartLink {
+                    link: var_link,
+                    effect: var_effect,
+                };
+            }
+            7 => {
+                let mut var_link = <u64>::sse_decode(deserializer);
+                let mut var_stream = <String>::sse_decode(deserializer);
+                let mut var_effect = <u64>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxAction::OpenEvents {
+                    link: var_link,
+                    stream: var_stream,
+                    effect: var_effect,
+                };
+            }
+            8 => {
+                let mut var_link = <u64>::sse_decode(deserializer);
+                let mut var_effect = <u64>::sse_decode(deserializer);
+                let mut var_code = <u16>::sse_decode(deserializer);
+                let mut var_reason = <String>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxAction::CloseLink {
+                    link: var_link,
+                    effect: var_effect,
+                    code: var_code,
+                    reason: var_reason,
+                };
+            }
+            9 => {
+                let mut var_link = <u64>::sse_decode(deserializer);
+                let mut var_stream = <String>::sse_decode(deserializer);
+                let mut var_endpoint = <String>::sse_decode(deserializer);
+                let mut var_payload = <u64>::sse_decode(deserializer);
+                let mut var_effect = <u64>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxAction::OpenStream {
+                    link: var_link,
+                    stream: var_stream,
+                    endpoint: var_endpoint,
+                    payload: var_payload,
+                    effect: var_effect,
+                };
+            }
+            10 => {
+                let mut var_link = <u64>::sse_decode(deserializer);
+                let mut var_stream = <String>::sse_decode(deserializer);
+                let mut var_value = <u64>::sse_decode(deserializer);
+                let mut var_effect = <u64>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxAction::SendItem {
+                    link: var_link,
+                    stream: var_stream,
+                    value: var_value,
+                    effect: var_effect,
+                };
+            }
+            11 => {
+                let mut var_link = <u64>::sse_decode(deserializer);
+                let mut var_stream = <String>::sse_decode(deserializer);
+                let mut var_effect = <u64>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxAction::EndUplink {
+                    link: var_link,
+                    stream: var_stream,
+                    effect: var_effect,
+                };
+            }
+            12 => {
+                let mut var_link = <u64>::sse_decode(deserializer);
+                let mut var_stream = <String>::sse_decode(deserializer);
+                let mut var_effect = <u64>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxAction::CancelStream {
+                    link: var_link,
+                    stream: var_stream,
+                    effect: var_effect,
+                };
+            }
+            13 => {
+                let mut var_stream = <String>::sse_decode(deserializer);
+                let mut var_value =
+                    <crate::api::mux_machine_api::ApiMuxPayload>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxAction::DeliverItem {
+                    stream: var_stream,
+                    value: var_value,
+                };
+            }
+            14 => {
+                let mut var_field0 = <String>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxAction::FinishStream(var_field0);
+            }
+            15 => {
+                let mut var_stream = <String>::sse_decode(deserializer);
+                let mut var_error =
+                    <crate::api::mux_machine_api::ApiMuxError>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxAction::FailStream {
+                    stream: var_stream,
+                    error: var_error,
+                };
+            }
+            16 => {
+                let mut var_field0 = <u64>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxAction::SampleJitter(var_field0);
+            }
+            17 => {
+                let mut var_timer = <u64>::sse_decode(deserializer);
+                let mut var_deadlineMicros = <u64>::sse_decode(deserializer);
+                let mut var_purpose =
+                    <crate::api::mux_machine_api::ApiMuxTimerPurpose>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxAction::ArmTimer {
+                    timer: var_timer,
+                    deadline_micros: var_deadlineMicros,
+                    purpose: var_purpose,
+                };
+            }
+            18 => {
+                let mut var_field0 = <u64>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxAction::CancelTimer(var_field0);
+            }
+            19 => {
+                let mut var_info =
+                    <crate::api::mux_machine_api::ApiMuxGenerationInfo>::sse_decode(deserializer);
+                let mut var_ticket = <u64>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxAction::PublishGeneration {
+                    info: var_info,
+                    ticket: var_ticket,
+                };
+            }
+            20 => {
+                let mut var_event = <u64>::sse_decode(deserializer);
+                let mut var_generation = <Option<u64>>::sse_decode(deserializer);
+                let mut var_ticket = <u64>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxAction::PublishHostEvent {
+                    event: var_event,
+                    generation: var_generation,
+                    ticket: var_ticket,
+                };
+            }
+            21 => {
+                let mut var_field0 = <Vec<u64>>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxAction::ReleaseObjects(var_field0);
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+
+impl SseDecode for crate::api::mux_machine_api::ApiMuxBridgeError {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::mux_machine_api::ApiMuxBridgeError::EmptyRetryCaps,
+            1 => crate::api::mux_machine_api::ApiMuxBridgeError::Disposed,
+            _ => unreachable!("Invalid variant for ApiMuxBridgeError: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::mux_machine_api::ApiMuxConfig {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_readyTimeoutMicros = <u64>::sse_decode(deserializer);
+        let mut var_pingIntervalMicros = <u64>::sse_decode(deserializer);
+        let mut var_retryCapsMicros = <Vec<u64>>::sse_decode(deserializer);
+        let mut var_autoReconnect = <bool>::sse_decode(deserializer);
+        let mut var_supportsUplink = <bool>::sse_decode(deserializer);
+        return crate::api::mux_machine_api::ApiMuxConfig {
+            ready_timeout_micros: var_readyTimeoutMicros,
+            ping_interval_micros: var_pingIntervalMicros,
+            retry_caps_micros: var_retryCapsMicros,
+            auto_reconnect: var_autoReconnect,
+            supports_uplink: var_supportsUplink,
+        };
+    }
+}
+
+impl SseDecode for crate::api::mux_machine_api::ApiMuxConnectionState {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::mux_machine_api::ApiMuxConnectionState::Idle,
+            1 => crate::api::mux_machine_api::ApiMuxConnectionState::Connecting,
+            2 => crate::api::mux_machine_api::ApiMuxConnectionState::Connected,
+            3 => crate::api::mux_machine_api::ApiMuxConnectionState::Reconnecting,
+            4 => crate::api::mux_machine_api::ApiMuxConnectionState::Unauthorized,
+            5 => crate::api::mux_machine_api::ApiMuxConnectionState::Closed,
+            _ => unreachable!("Invalid variant for ApiMuxConnectionState: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::mux_machine_api::ApiMuxError {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_kind = <crate::api::mux_machine_api::ApiMuxErrorKind>::sse_decode(deserializer);
+        let mut var_message = <String>::sse_decode(deserializer);
+        let mut var_code = <Option<String>>::sse_decode(deserializer);
+        let mut var_httpStatus = <Option<u16>>::sse_decode(deserializer);
+        let mut var_details =
+            <crate::api::mux_machine_api::ApiMuxPayload>::sse_decode(deserializer);
+        let mut var_cause = <crate::api::mux_machine_api::ApiMuxPayload>::sse_decode(deserializer);
+        return crate::api::mux_machine_api::ApiMuxError {
+            kind: var_kind,
+            message: var_message,
+            code: var_code,
+            http_status: var_httpStatus,
+            details: var_details,
+            cause: var_cause,
+        };
+    }
+}
+
+impl SseDecode for crate::api::mux_machine_api::ApiMuxErrorKind {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::mux_machine_api::ApiMuxErrorKind::Closed,
+            1 => crate::api::mux_machine_api::ApiMuxErrorKind::Transport,
+            2 => crate::api::mux_machine_api::ApiMuxErrorKind::Protocol,
+            3 => crate::api::mux_machine_api::ApiMuxErrorKind::CarrierLost,
+            4 => crate::api::mux_machine_api::ApiMuxErrorKind::Remote,
+            5 => crate::api::mux_machine_api::ApiMuxErrorKind::Http,
+            6 => crate::api::mux_machine_api::ApiMuxErrorKind::Refused,
+            7 => crate::api::mux_machine_api::ApiMuxErrorKind::Unknown,
+            _ => unreachable!("Invalid variant for ApiMuxErrorKind: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::mux_machine_api::ApiMuxFrame {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut tag_ = <i32>::sse_decode(deserializer);
+        match tag_ {
+            0 => {
+                let mut var_field0 =
+                    <crate::api::mux_machine_api::ApiMuxPayload>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxFrame::Item(var_field0);
+            }
+            1 => {
+                return crate::api::mux_machine_api::ApiMuxFrame::End;
+            }
+            2 => {
+                let mut var_field0 =
+                    <crate::api::mux_machine_api::ApiMuxError>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxFrame::Error(var_field0);
+            }
+            3 => {
+                let mut var_field0 =
+                    <crate::api::mux_machine_api::ApiMuxHostEvent>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxFrame::Host(var_field0);
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+
+impl SseDecode for crate::api::mux_machine_api::ApiMuxGenerationInfo {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_number = <u64>::sse_decode(deserializer);
+        let mut var_clientId = <String>::sse_decode(deserializer);
+        let mut var_home = <String>::sse_decode(deserializer);
+        return crate::api::mux_machine_api::ApiMuxGenerationInfo {
+            number: var_number,
+            client_id: var_clientId,
+            home: var_home,
+        };
+    }
+}
+
+impl SseDecode for crate::api::mux_machine_api::ApiMuxHostEvent {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_eventRef = <u64>::sse_decode(deserializer);
+        let mut var_kind =
+            <crate::api::mux_machine_api::ApiMuxHostEventKind>::sse_decode(deserializer);
+        let mut var_requestId = <Option<String>>::sse_decode(deserializer);
+        let mut var_ready =
+            <Option<crate::api::mux_machine_api::ApiMuxReadyInfo>>::sse_decode(deserializer);
+        return crate::api::mux_machine_api::ApiMuxHostEvent {
+            event_ref: var_eventRef,
+            kind: var_kind,
+            request_id: var_requestId,
+            ready: var_ready,
+        };
+    }
+}
+
+impl SseDecode for crate::api::mux_machine_api::ApiMuxHostEventKind {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::mux_machine_api::ApiMuxHostEventKind::Ready,
+            1 => crate::api::mux_machine_api::ApiMuxHostEventKind::ApprovalRequest,
+            2 => crate::api::mux_machine_api::ApiMuxHostEventKind::UserQuestionRequest,
+            3 => crate::api::mux_machine_api::ApiMuxHostEventKind::RequestCancelled,
+            4 => crate::api::mux_machine_api::ApiMuxHostEventKind::PendingUnknown,
+            5 => crate::api::mux_machine_api::ApiMuxHostEventKind::Other,
+            _ => unreachable!("Invalid variant for ApiMuxHostEventKind: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::mux_machine_api::ApiMuxInput {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut tag_ = <i32>::sse_decode(deserializer);
+        match tag_ {
+            0 => {
+                let mut var_nowMicros = <u64>::sse_decode(deserializer);
+                let mut var_waiter = <u64>::sse_decode(deserializer);
+                let mut var_timeoutMicros = <Option<u64>>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxInput::ReadyRequested {
+                    now_micros: var_nowMicros,
+                    waiter: var_waiter,
+                    timeout_micros: var_timeoutMicros,
+                };
+            }
+            1 => {
+                let mut var_nowMicros = <u64>::sse_decode(deserializer);
+                let mut var_waiter = <u64>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxInput::WaiterTimedOut {
+                    now_micros: var_nowMicros,
+                    waiter: var_waiter,
+                };
+            }
+            2 => {
+                let mut var_nowMicros = <u64>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxInput::ReconnectRequested {
+                    now_micros: var_nowMicros,
+                };
+            }
+            3 => {
+                let mut var_nowMicros = <u64>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxInput::CloseRequested {
+                    now_micros: var_nowMicros,
+                };
+            }
+            4 => {
+                let mut var_nowMicros = <u64>::sse_decode(deserializer);
+                let mut var_stream = <String>::sse_decode(deserializer);
+                let mut var_endpoint = <String>::sse_decode(deserializer);
+                let mut var_payload = <u64>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxInput::OpenStreamRequested {
+                    now_micros: var_nowMicros,
+                    stream: var_stream,
+                    endpoint: var_endpoint,
+                    payload: var_payload,
+                };
+            }
+            5 => {
+                let mut var_nowMicros = <u64>::sse_decode(deserializer);
+                let mut var_stream = <String>::sse_decode(deserializer);
+                let mut var_value = <u64>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxInput::SendItemRequested {
+                    now_micros: var_nowMicros,
+                    stream: var_stream,
+                    value: var_value,
+                };
+            }
+            6 => {
+                let mut var_nowMicros = <u64>::sse_decode(deserializer);
+                let mut var_stream = <String>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxInput::EndUplinkRequested {
+                    now_micros: var_nowMicros,
+                    stream: var_stream,
+                };
+            }
+            7 => {
+                let mut var_nowMicros = <u64>::sse_decode(deserializer);
+                let mut var_stream = <String>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxInput::CancelStreamRequested {
+                    now_micros: var_nowMicros,
+                    stream: var_stream,
+                };
+            }
+            8 => {
+                let mut var_nowMicros = <u64>::sse_decode(deserializer);
+                let mut var_attempt = <u64>::sse_decode(deserializer);
+                let mut var_link = <u64>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxInput::LinkOpened {
+                    now_micros: var_nowMicros,
+                    attempt: var_attempt,
+                    link: var_link,
+                };
+            }
+            9 => {
+                let mut var_nowMicros = <u64>::sse_decode(deserializer);
+                let mut var_attempt = <u64>::sse_decode(deserializer);
+                let mut var_failure =
+                    <crate::api::mux_machine_api::ApiMuxError>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxInput::LinkOpenFailed {
+                    now_micros: var_nowMicros,
+                    attempt: var_attempt,
+                    failure: var_failure,
+                };
+            }
+            10 => {
+                let mut var_nowMicros = <u64>::sse_decode(deserializer);
+                let mut var_link = <u64>::sse_decode(deserializer);
+                let mut var_eventsStream = <String>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxInput::LinkStarted {
+                    now_micros: var_nowMicros,
+                    link: var_link,
+                    events_stream: var_eventsStream,
+                };
+            }
+            11 => {
+                let mut var_nowMicros = <u64>::sse_decode(deserializer);
+                let mut var_link = <u64>::sse_decode(deserializer);
+                let mut var_stream = <String>::sse_decode(deserializer);
+                let mut var_frame =
+                    <crate::api::mux_machine_api::ApiMuxFrame>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxInput::FrameReceived {
+                    now_micros: var_nowMicros,
+                    link: var_link,
+                    stream: var_stream,
+                    frame: var_frame,
+                };
+            }
+            12 => {
+                let mut var_nowMicros = <u64>::sse_decode(deserializer);
+                let mut var_link = <u64>::sse_decode(deserializer);
+                let mut var_failure =
+                    <crate::api::mux_machine_api::ApiMuxError>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxInput::LinkLost {
+                    now_micros: var_nowMicros,
+                    link: var_link,
+                    failure: var_failure,
+                };
+            }
+            13 => {
+                let mut var_nowMicros = <u64>::sse_decode(deserializer);
+                let mut var_timer = <u64>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxInput::TimerFired {
+                    now_micros: var_nowMicros,
+                    timer: var_timer,
+                };
+            }
+            14 => {
+                let mut var_nowMicros = <u64>::sse_decode(deserializer);
+                let mut var_jitter = <u64>::sse_decode(deserializer);
+                let mut var_sample = <f64>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxInput::JitterSampled {
+                    now_micros: var_nowMicros,
+                    jitter: var_jitter,
+                    sample: var_sample,
+                };
+            }
+            15 => {
+                let mut var_nowMicros = <u64>::sse_decode(deserializer);
+                let mut var_effect = <u64>::sse_decode(deserializer);
+                let mut var_status =
+                    <crate::api::mux_machine_api::ApiMuxIoStatus>::sse_decode(deserializer);
+                let mut var_failure =
+                    <Option<crate::api::mux_machine_api::ApiMuxError>>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxInput::IoOutcome {
+                    now_micros: var_nowMicros,
+                    effect: var_effect,
+                    status: var_status,
+                    failure: var_failure,
+                };
+            }
+            16 => {
+                let mut var_nowMicros = <u64>::sse_decode(deserializer);
+                let mut var_requestId = <String>::sse_decode(deserializer);
+                let mut var_cancelledEvent = <u64>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxInput::ResolvePendingRequest {
+                    now_micros: var_nowMicros,
+                    request_id: var_requestId,
+                    cancelled_event: var_cancelledEvent,
+                };
+            }
+            17 => {
+                let mut var_nowMicros = <u64>::sse_decode(deserializer);
+                let mut var_ticket = <u64>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxInput::ClaimAction {
+                    now_micros: var_nowMicros,
+                    ticket: var_ticket,
+                };
+            }
+            18 => {
+                let mut var_nowMicros = <u64>::sse_decode(deserializer);
+                let mut var_ticket = <u64>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxInput::ActionDone {
+                    now_micros: var_nowMicros,
+                    ticket: var_ticket,
+                };
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+
+impl SseDecode for crate::api::mux_machine_api::ApiMuxIoStatus {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::mux_machine_api::ApiMuxIoStatus::Ok,
+            1 => crate::api::mux_machine_api::ApiMuxIoStatus::Failed,
+            _ => unreachable!("Invalid variant for ApiMuxIoStatus: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::mux_machine_api::ApiMuxPayload {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut tag_ = <i32>::sse_decode(deserializer);
+        match tag_ {
+            0 => {
+                return crate::api::mux_machine_api::ApiMuxPayload::Absent;
+            }
+            1 => {
+                let mut var_field0 = <u64>::sse_decode(deserializer);
+                return crate::api::mux_machine_api::ApiMuxPayload::Ref(var_field0);
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+
+impl SseDecode for crate::api::mux_machine_api::ApiMuxProjection {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_phase =
+            <crate::api::mux_machine_api::ApiMuxConnectionState>::sse_decode(deserializer);
+        let mut var_currentGeneration =
+            <Option<crate::api::mux_machine_api::ApiMuxGenerationInfo>>::sse_decode(deserializer);
+        let mut var_lastReadyGenerationNumber = <u64>::sse_decode(deserializer);
+        let mut var_lastError =
+            <Option<crate::api::mux_machine_api::ApiMuxError>>::sse_decode(deserializer);
+        let mut var_pendingRequests = <Vec<String>>::sse_decode(deserializer);
+        let mut var_isClosed = <bool>::sse_decode(deserializer);
+        let mut var_isDisposed = <bool>::sse_decode(deserializer);
+        let mut var_waitersLen = <u64>::sse_decode(deserializer);
+        let mut var_pendingOpensLen = <u64>::sse_decode(deserializer);
+        return crate::api::mux_machine_api::ApiMuxProjection {
+            phase: var_phase,
+            current_generation: var_currentGeneration,
+            last_ready_generation_number: var_lastReadyGenerationNumber,
+            last_error: var_lastError,
+            pending_requests: var_pendingRequests,
+            is_closed: var_isClosed,
+            is_disposed: var_isDisposed,
+            waiters_len: var_waitersLen,
+            pending_opens_len: var_pendingOpensLen,
+        };
+    }
+}
+
+impl SseDecode for crate::api::mux_machine_api::ApiMuxReadyInfo {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_clientId = <String>::sse_decode(deserializer);
+        let mut var_home = <String>::sse_decode(deserializer);
+        return crate::api::mux_machine_api::ApiMuxReadyInfo {
+            client_id: var_clientId,
+            home: var_home,
+        };
+    }
+}
+
+impl SseDecode for crate::api::mux_machine_api::ApiMuxRejection {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::mux_machine_api::ApiMuxRejection::MuxClosed,
+            1 => crate::api::mux_machine_api::ApiMuxRejection::StreamClosed,
+            2 => crate::api::mux_machine_api::ApiMuxRejection::UnsupportedUplink,
+            _ => unreachable!("Invalid variant for ApiMuxRejection: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::mux_machine_api::ApiMuxTimerPurpose {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::mux_machine_api::ApiMuxTimerPurpose::ReadyTimeout,
+            1 => crate::api::mux_machine_api::ApiMuxTimerPurpose::RetryBackoff,
+            2 => crate::api::mux_machine_api::ApiMuxTimerPurpose::WaiterTimeout,
+            _ => unreachable!("Invalid variant for ApiMuxTimerPurpose: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::mux_machine_api::ApiMuxTurn {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_actions =
+            <Vec<crate::api::mux_machine_api::ApiMuxAction>>::sse_decode(deserializer);
+        let mut var_rejection =
+            <Option<crate::api::mux_machine_api::ApiMuxRejection>>::sse_decode(deserializer);
+        let mut var_claim = <Option<bool>>::sse_decode(deserializer);
+        return crate::api::mux_machine_api::ApiMuxTurn {
+            actions: var_actions,
+            rejection: var_rejection,
+            claim: var_claim,
+        };
     }
 }
 
@@ -1826,6 +3901,13 @@ impl SseDecode for crate::ssh::channel::ChannelEvent {
     }
 }
 
+impl SseDecode for f64 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_f64::<NativeEndian>().unwrap()
+    }
+}
+
 impl SseDecode for crate::api::noise_ik_api::HandshakeRead {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1899,6 +3981,44 @@ impl SseDecode for i32 {
     }
 }
 
+impl SseDecode for Vec<String> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<String>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::mux_machine_api::ApiMuxAction> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::mux_machine_api::ApiMuxAction>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<u64> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<u64>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<u8> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1941,6 +4061,58 @@ impl SseDecode for Option<String> {
     }
 }
 
+impl SseDecode for Option<crate::api::mux_machine_api::ApiMuxError> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::mux_machine_api::ApiMuxError>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::mux_machine_api::ApiMuxGenerationInfo> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(
+                <crate::api::mux_machine_api::ApiMuxGenerationInfo>::sse_decode(deserializer),
+            );
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::mux_machine_api::ApiMuxReadyInfo> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::mux_machine_api::ApiMuxReadyInfo>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::mux_machine_api::ApiMuxRejection> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::mux_machine_api::ApiMuxRejection>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::api::backup_store_api::BackupStoreFailure> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1954,6 +4126,17 @@ impl SseDecode for Option<crate::api::backup_store_api::BackupStoreFailure> {
     }
 }
 
+impl SseDecode for Option<bool> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<bool>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::api::hosted_share_api::HostedShareFailure> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -1961,6 +4144,39 @@ impl SseDecode for Option<crate::api::hosted_share_api::HostedShareFailure> {
             return Some(
                 <crate::api::hosted_share_api::HostedShareFailure>::sse_decode(deserializer),
             );
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<u16> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<u16>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<u32> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<u32>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<u64> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<u64>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -2049,6 +4265,20 @@ impl SseDecode for crate::ssh::SshError {
                 return crate::ssh::SshError::ChannelClosed;
             }
             14 => {
+                return crate::ssh::SshError::ChannelBusy;
+            }
+            15 => {
+                let mut var_limit = <usize>::sse_decode(deserializer);
+                let mut var_requested = <usize>::sse_decode(deserializer);
+                return crate::ssh::SshError::WriteTooLarge {
+                    limit: var_limit,
+                    requested: var_requested,
+                };
+            }
+            16 => {
+                return crate::ssh::SshError::BudgetWouldBlock;
+            }
+            17 => {
                 let mut var_field0 = <String>::sse_decode(deserializer);
                 return crate::ssh::SshError::Internal(var_field0);
             }
@@ -2056,6 +4286,14 @@ impl SseDecode for crate::ssh::SshError {
                 unimplemented!("");
             }
         }
+    }
+}
+
+impl SseDecode for crate::api::ssh_api::SshSessionTerminal {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_cause = <crate::ssh::SshError>::sse_decode(deserializer);
+        return crate::api::ssh_api::SshSessionTerminal { cause: var_cause };
     }
 }
 
@@ -2108,90 +4346,127 @@ fn pde_ffi_dispatcher_primary_impl(
 ) {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        16 => wire__crate__api__backup_store_api__backup_store_delete_blob_impl(
+        22 => wire__crate__api__ssh_api__SshCancel_default_impl(port, ptr, rust_vec_len, data_len),
+        25 => wire__crate__api__backup_store_api__backup_store_delete_blob_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        17 => wire__crate__api__backup_store_api__backup_store_read_blob_impl(
+        26 => wire__crate__api__backup_store_api__backup_store_read_blob_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        18 => wire__crate__api__backup_store_api__backup_store_read_catalog_impl(
+        27 => wire__crate__api__backup_store_api__backup_store_read_catalog_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        19 => wire__crate__api__backup_store_api__backup_store_write_blob_impl(
+        28 => wire__crate__api__backup_store_api__backup_store_write_blob_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        20 => wire__crate__api__backup_store_api__backup_store_write_catalog_impl(
+        29 => wire__crate__api__backup_store_api__backup_store_write_catalog_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        23 => wire__crate__api__hosted_share_api__hosted_share_open_impl(
+        32 => wire__crate__api__hosted_share_api__hosted_share_open_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        24 => wire__crate__api__hosted_share_api__hosted_share_seal_impl(
+        33 => wire__crate__api__hosted_share_api__hosted_share_seal_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        25 => wire__crate__api__core_api__init_app_impl(port, ptr, rust_vec_len, data_len),
-        26 => wire__crate__api__share_code_api__share_code_decode_impl(
+        34 => wire__crate__api__core_api__init_app_impl(port, ptr, rust_vec_len, data_len),
+        35 => wire__crate__api__share_code_api__share_code_decode_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        27 => wire__crate__api__share_code_api__share_code_encode_impl(
+        36 => wire__crate__api__share_code_api__share_code_encode_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        28 => wire__crate__api__ssh_api__ssh_authenticate_password_impl(
+        37 => wire__crate__api__ssh_api__ssh_authenticate_password_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        29 => wire__crate__api__ssh_api__ssh_authenticate_public_key_impl(
+        38 => wire__crate__api__ssh_api__ssh_authenticate_prepared_public_key_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        30 => wire__crate__api__ssh_api__ssh_begin_host_key_impl(port, ptr, rust_vec_len, data_len),
-        31 => wire__crate__api__ssh_api__ssh_channel_close_impl(port, ptr, rust_vec_len, data_len),
-        32 => wire__crate__api__ssh_api__ssh_channel_read_impl(port, ptr, rust_vec_len, data_len),
-        33 => {
+        39 => wire__crate__api__ssh_api__ssh_begin_host_key_impl(port, ptr, rust_vec_len, data_len),
+        40 => wire__crate__api__ssh_api__ssh_begin_host_key_with_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        41 => wire__crate__api__ssh_api__ssh_channel_close_impl(port, ptr, rust_vec_len, data_len),
+        42 => wire__crate__api__ssh_api__ssh_channel_read_impl(port, ptr, rust_vec_len, data_len),
+        44 => {
             wire__crate__api__ssh_api__ssh_channel_send_eof_impl(port, ptr, rust_vec_len, data_len)
         }
-        34 => wire__crate__api__ssh_api__ssh_channel_write_impl(port, ptr, rust_vec_len, data_len),
-        35 => wire__crate__api__ssh_api__ssh_close_impl(port, ptr, rust_vec_len, data_len),
-        36 => {
+        45 => wire__crate__api__ssh_api__ssh_channel_wait_closed_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        46 => wire__crate__api__ssh_api__ssh_close_impl(port, ptr, rust_vec_len, data_len),
+        47 => {
             wire__crate__api__ssh_api__ssh_host_key_decision_impl(port, ptr, rust_vec_len, data_len)
         }
-        37 => {
+        49 => {
             wire__crate__api__ssh_api__ssh_open_direct_tcpip_impl(port, ptr, rust_vec_len, data_len)
         }
-        38 => wire__crate__api__ssh_api__ssh_open_exec_impl(port, ptr, rust_vec_len, data_len),
-        39 => wire__crate__api__ssh_api__ssh_ping_impl(port, ptr, rust_vec_len, data_len),
-        40 => wire__crate__api__ssh_api__ssh_probe_host_key_impl(port, ptr, rust_vec_len, data_len),
+        50 => wire__crate__api__ssh_api__ssh_open_exec_impl(port, ptr, rust_vec_len, data_len),
+        51 => wire__crate__api__ssh_api__ssh_ping_impl(port, ptr, rust_vec_len, data_len),
+        52 => wire__crate__api__ssh_api__ssh_prepare_private_key_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        53 => wire__crate__api__ssh_api__ssh_probe_host_key_impl(port, ptr, rust_vec_len, data_len),
+        54 => wire__crate__api__ssh_api__ssh_probe_host_key_with_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        56 => wire__crate__api__ssh_api__ssh_session_wait_closed_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        58 => wire__crate__api__ssh_api__ssh_write_reserve_wait_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        60 => wire__crate__api__ssh_api__ssh_write_wait_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -2204,72 +4479,122 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        1 => {
+        1 => wire__crate__api__mux_machine_api__MuxMachineBridge_dispose_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        2 => wire__crate__api__mux_machine_api__MuxMachineBridge_is_generation_current_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        3 => wire__crate__api__mux_machine_api__MuxMachineBridge_new_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        4 => wire__crate__api__mux_machine_api__MuxMachineBridge_projection_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        5 => wire__crate__api__mux_machine_api__MuxMachineBridge_step_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        6 => {
             wire__crate__api__mux_ready_api__MuxReadyBridge_clear_impl(ptr, rust_vec_len, data_len)
         }
-        2 => {
+        7 => {
             wire__crate__api__mux_ready_api__MuxReadyBridge_commit_impl(ptr, rust_vec_len, data_len)
         }
-        3 => wire__crate__api__mux_ready_api__MuxReadyBridge_is_ready_impl(
+        8 => wire__crate__api__mux_ready_api__MuxReadyBridge_is_ready_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        4 => wire__crate__api__mux_ready_api__MuxReadyBridge_last_number_impl(
+        9 => wire__crate__api__mux_ready_api__MuxReadyBridge_last_number_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        5 => wire__crate__api__mux_ready_api__MuxReadyBridge_new_impl(ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__noise_ik_api__NoiseIkSession_close_impl(ptr, rust_vec_len, data_len),
-        7 => wire__crate__api__noise_ik_api__NoiseIkSession_create_initiator_impl(
+        10 => wire__crate__api__mux_ready_api__MuxReadyBridge_new_impl(ptr, rust_vec_len, data_len),
+        11 => {
+            wire__crate__api__noise_ik_api__NoiseIkSession_close_impl(ptr, rust_vec_len, data_len)
+        }
+        12 => wire__crate__api__noise_ik_api__NoiseIkSession_create_initiator_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        8 => {
+        13 => {
             wire__crate__api__noise_ik_api__NoiseIkSession_decrypt_impl(ptr, rust_vec_len, data_len)
         }
-        9 => {
+        14 => {
             wire__crate__api__noise_ik_api__NoiseIkSession_encrypt_impl(ptr, rust_vec_len, data_len)
         }
-        10 => wire__crate__api__noise_ik_api__NoiseIkSession_is_closed_impl(
+        15 => wire__crate__api__noise_ik_api__NoiseIkSession_is_closed_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        11 => wire__crate__api__noise_ik_api__NoiseIkSession_is_ready_impl(
+        16 => wire__crate__api__noise_ik_api__NoiseIkSession_is_ready_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        12 => wire__crate__api__noise_ik_api__NoiseIkSession_read_handshake_impl(
+        17 => wire__crate__api__noise_ik_api__NoiseIkSession_read_handshake_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        13 => wire__crate__api__noise_ik_api__NoiseIkSession_receive_counter_impl(
+        18 => wire__crate__api__noise_ik_api__NoiseIkSession_receive_counter_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        14 => wire__crate__api__noise_ik_api__NoiseIkSession_send_counter_impl(
+        19 => wire__crate__api__noise_ik_api__NoiseIkSession_send_counter_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        15 => wire__crate__api__noise_ik_api__NoiseIkSession_write_handshake_impl(
+        20 => wire__crate__api__noise_ik_api__NoiseIkSession_write_handshake_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        21 => wire__crate__api__core_api__core_version_impl(ptr, rust_vec_len, data_len),
-        22 => wire__crate__api__core_api__echo_impl(ptr, rust_vec_len, data_len),
+        21 => wire__crate__api__ssh_api__SshCancel_cancel_impl(ptr, rust_vec_len, data_len),
+        23 => wire__crate__api__ssh_api__SshCancel_is_cancelled_impl(ptr, rust_vec_len, data_len),
+        24 => wire__crate__api__ssh_api__SshCancel_new_impl(ptr, rust_vec_len, data_len),
+        30 => wire__crate__api__core_api__core_version_impl(ptr, rust_vec_len, data_len),
+        31 => wire__crate__api__core_api__echo_impl(ptr, rust_vec_len, data_len),
+        43 => wire__crate__api__ssh_api__ssh_channel_release_impl(ptr, rust_vec_len, data_len),
+        48 => wire__crate__api__ssh_api__ssh_max_write_bytes_impl(ptr, rust_vec_len, data_len),
+        55 => wire__crate__api__ssh_api__ssh_session_release_impl(ptr, rust_vec_len, data_len),
+        57 => wire__crate__api__ssh_api__ssh_write_reserve_impl(ptr, rust_vec_len, data_len),
+        59 => wire__crate__api__ssh_api__ssh_write_submit_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
 
 // Section: rust2dart
+
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<MuxMachineBridge> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self.0)
+            .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for FrbWrapper<MuxMachineBridge> {}
+
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<MuxMachineBridge>> for MuxMachineBridge {
+    fn into_into_dart(self) -> FrbWrapper<MuxMachineBridge> {
+        self.into()
+    }
+}
 
 // Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for FrbWrapper<MuxReadyBridge> {
@@ -2301,6 +4626,817 @@ impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<NoiseIkSession>> for NoiseIkSe
     }
 }
 
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<SshCancel> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self.0)
+            .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for FrbWrapper<SshCancel> {}
+
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<SshCancel>> for SshCancel {
+    fn into_into_dart(self) -> FrbWrapper<SshCancel> {
+        self.into()
+    }
+}
+
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<SshPreparedKey> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self.0)
+            .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for FrbWrapper<SshPreparedKey> {}
+
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<SshPreparedKey>> for SshPreparedKey {
+    fn into_into_dart(self) -> FrbWrapper<SshPreparedKey> {
+        self.into()
+    }
+}
+
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<SshWritePermit> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self.0)
+            .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for FrbWrapper<SshWritePermit> {}
+
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<SshWritePermit>> for SshWritePermit {
+    fn into_into_dart(self) -> FrbWrapper<SshWritePermit> {
+        self.into()
+    }
+}
+
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::mux_machine_api::ApiMuxAction {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            crate::api::mux_machine_api::ApiMuxAction::PublishState(field0) => {
+                [0.into_dart(), field0.into_into_dart().into_dart()].into_dart()
+            }
+            crate::api::mux_machine_api::ApiMuxAction::CommitGeneration(field0) => {
+                [1.into_dart(), field0.into_into_dart().into_dart()].into_dart()
+            }
+            crate::api::mux_machine_api::ApiMuxAction::RevokeGeneration(field0) => {
+                [2.into_dart(), field0.into_into_dart().into_dart()].into_dart()
+            }
+            crate::api::mux_machine_api::ApiMuxAction::CompleteWaiter { waiter, generation } => [
+                3.into_dart(),
+                waiter.into_into_dart().into_dart(),
+                generation.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxAction::FailWaiter { waiter, error } => [
+                4.into_dart(),
+                waiter.into_into_dart().into_dart(),
+                error.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxAction::OpenLink {
+                attempt,
+                link,
+                effect,
+            } => [
+                5.into_dart(),
+                attempt.into_into_dart().into_dart(),
+                link.into_into_dart().into_dart(),
+                effect.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxAction::StartLink { link, effect } => [
+                6.into_dart(),
+                link.into_into_dart().into_dart(),
+                effect.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxAction::OpenEvents {
+                link,
+                stream,
+                effect,
+            } => [
+                7.into_dart(),
+                link.into_into_dart().into_dart(),
+                stream.into_into_dart().into_dart(),
+                effect.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxAction::CloseLink {
+                link,
+                effect,
+                code,
+                reason,
+            } => [
+                8.into_dart(),
+                link.into_into_dart().into_dart(),
+                effect.into_into_dart().into_dart(),
+                code.into_into_dart().into_dart(),
+                reason.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxAction::OpenStream {
+                link,
+                stream,
+                endpoint,
+                payload,
+                effect,
+            } => [
+                9.into_dart(),
+                link.into_into_dart().into_dart(),
+                stream.into_into_dart().into_dart(),
+                endpoint.into_into_dart().into_dart(),
+                payload.into_into_dart().into_dart(),
+                effect.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxAction::SendItem {
+                link,
+                stream,
+                value,
+                effect,
+            } => [
+                10.into_dart(),
+                link.into_into_dart().into_dart(),
+                stream.into_into_dart().into_dart(),
+                value.into_into_dart().into_dart(),
+                effect.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxAction::EndUplink {
+                link,
+                stream,
+                effect,
+            } => [
+                11.into_dart(),
+                link.into_into_dart().into_dart(),
+                stream.into_into_dart().into_dart(),
+                effect.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxAction::CancelStream {
+                link,
+                stream,
+                effect,
+            } => [
+                12.into_dart(),
+                link.into_into_dart().into_dart(),
+                stream.into_into_dart().into_dart(),
+                effect.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxAction::DeliverItem { stream, value } => [
+                13.into_dart(),
+                stream.into_into_dart().into_dart(),
+                value.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxAction::FinishStream(field0) => {
+                [14.into_dart(), field0.into_into_dart().into_dart()].into_dart()
+            }
+            crate::api::mux_machine_api::ApiMuxAction::FailStream { stream, error } => [
+                15.into_dart(),
+                stream.into_into_dart().into_dart(),
+                error.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxAction::SampleJitter(field0) => {
+                [16.into_dart(), field0.into_into_dart().into_dart()].into_dart()
+            }
+            crate::api::mux_machine_api::ApiMuxAction::ArmTimer {
+                timer,
+                deadline_micros,
+                purpose,
+            } => [
+                17.into_dart(),
+                timer.into_into_dart().into_dart(),
+                deadline_micros.into_into_dart().into_dart(),
+                purpose.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxAction::CancelTimer(field0) => {
+                [18.into_dart(), field0.into_into_dart().into_dart()].into_dart()
+            }
+            crate::api::mux_machine_api::ApiMuxAction::PublishGeneration { info, ticket } => [
+                19.into_dart(),
+                info.into_into_dart().into_dart(),
+                ticket.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxAction::PublishHostEvent {
+                event,
+                generation,
+                ticket,
+            } => [
+                20.into_dart(),
+                event.into_into_dart().into_dart(),
+                generation.into_into_dart().into_dart(),
+                ticket.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxAction::ReleaseObjects(field0) => {
+                [21.into_dart(), field0.into_into_dart().into_dart()].into_dart()
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::mux_machine_api::ApiMuxAction
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::mux_machine_api::ApiMuxAction>
+    for crate::api::mux_machine_api::ApiMuxAction
+{
+    fn into_into_dart(self) -> crate::api::mux_machine_api::ApiMuxAction {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::mux_machine_api::ApiMuxBridgeError {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::EmptyRetryCaps => 0.into_dart(),
+            Self::Disposed => 1.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::mux_machine_api::ApiMuxBridgeError
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::mux_machine_api::ApiMuxBridgeError>
+    for crate::api::mux_machine_api::ApiMuxBridgeError
+{
+    fn into_into_dart(self) -> crate::api::mux_machine_api::ApiMuxBridgeError {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::mux_machine_api::ApiMuxConfig {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.ready_timeout_micros.into_into_dart().into_dart(),
+            self.ping_interval_micros.into_into_dart().into_dart(),
+            self.retry_caps_micros.into_into_dart().into_dart(),
+            self.auto_reconnect.into_into_dart().into_dart(),
+            self.supports_uplink.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::mux_machine_api::ApiMuxConfig
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::mux_machine_api::ApiMuxConfig>
+    for crate::api::mux_machine_api::ApiMuxConfig
+{
+    fn into_into_dart(self) -> crate::api::mux_machine_api::ApiMuxConfig {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::mux_machine_api::ApiMuxConnectionState {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Idle => 0.into_dart(),
+            Self::Connecting => 1.into_dart(),
+            Self::Connected => 2.into_dart(),
+            Self::Reconnecting => 3.into_dart(),
+            Self::Unauthorized => 4.into_dart(),
+            Self::Closed => 5.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::mux_machine_api::ApiMuxConnectionState
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::mux_machine_api::ApiMuxConnectionState>
+    for crate::api::mux_machine_api::ApiMuxConnectionState
+{
+    fn into_into_dart(self) -> crate::api::mux_machine_api::ApiMuxConnectionState {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::mux_machine_api::ApiMuxError {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.kind.into_into_dart().into_dart(),
+            self.message.into_into_dart().into_dart(),
+            self.code.into_into_dart().into_dart(),
+            self.http_status.into_into_dart().into_dart(),
+            self.details.into_into_dart().into_dart(),
+            self.cause.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::mux_machine_api::ApiMuxError
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::mux_machine_api::ApiMuxError>
+    for crate::api::mux_machine_api::ApiMuxError
+{
+    fn into_into_dart(self) -> crate::api::mux_machine_api::ApiMuxError {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::mux_machine_api::ApiMuxErrorKind {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Closed => 0.into_dart(),
+            Self::Transport => 1.into_dart(),
+            Self::Protocol => 2.into_dart(),
+            Self::CarrierLost => 3.into_dart(),
+            Self::Remote => 4.into_dart(),
+            Self::Http => 5.into_dart(),
+            Self::Refused => 6.into_dart(),
+            Self::Unknown => 7.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::mux_machine_api::ApiMuxErrorKind
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::mux_machine_api::ApiMuxErrorKind>
+    for crate::api::mux_machine_api::ApiMuxErrorKind
+{
+    fn into_into_dart(self) -> crate::api::mux_machine_api::ApiMuxErrorKind {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::mux_machine_api::ApiMuxFrame {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            crate::api::mux_machine_api::ApiMuxFrame::Item(field0) => {
+                [0.into_dart(), field0.into_into_dart().into_dart()].into_dart()
+            }
+            crate::api::mux_machine_api::ApiMuxFrame::End => [1.into_dart()].into_dart(),
+            crate::api::mux_machine_api::ApiMuxFrame::Error(field0) => {
+                [2.into_dart(), field0.into_into_dart().into_dart()].into_dart()
+            }
+            crate::api::mux_machine_api::ApiMuxFrame::Host(field0) => {
+                [3.into_dart(), field0.into_into_dart().into_dart()].into_dart()
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::mux_machine_api::ApiMuxFrame
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::mux_machine_api::ApiMuxFrame>
+    for crate::api::mux_machine_api::ApiMuxFrame
+{
+    fn into_into_dart(self) -> crate::api::mux_machine_api::ApiMuxFrame {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::mux_machine_api::ApiMuxGenerationInfo {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.number.into_into_dart().into_dart(),
+            self.client_id.into_into_dart().into_dart(),
+            self.home.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::mux_machine_api::ApiMuxGenerationInfo
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::mux_machine_api::ApiMuxGenerationInfo>
+    for crate::api::mux_machine_api::ApiMuxGenerationInfo
+{
+    fn into_into_dart(self) -> crate::api::mux_machine_api::ApiMuxGenerationInfo {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::mux_machine_api::ApiMuxHostEvent {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.event_ref.into_into_dart().into_dart(),
+            self.kind.into_into_dart().into_dart(),
+            self.request_id.into_into_dart().into_dart(),
+            self.ready.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::mux_machine_api::ApiMuxHostEvent
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::mux_machine_api::ApiMuxHostEvent>
+    for crate::api::mux_machine_api::ApiMuxHostEvent
+{
+    fn into_into_dart(self) -> crate::api::mux_machine_api::ApiMuxHostEvent {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::mux_machine_api::ApiMuxHostEventKind {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Ready => 0.into_dart(),
+            Self::ApprovalRequest => 1.into_dart(),
+            Self::UserQuestionRequest => 2.into_dart(),
+            Self::RequestCancelled => 3.into_dart(),
+            Self::PendingUnknown => 4.into_dart(),
+            Self::Other => 5.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::mux_machine_api::ApiMuxHostEventKind
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::mux_machine_api::ApiMuxHostEventKind>
+    for crate::api::mux_machine_api::ApiMuxHostEventKind
+{
+    fn into_into_dart(self) -> crate::api::mux_machine_api::ApiMuxHostEventKind {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::mux_machine_api::ApiMuxInput {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            crate::api::mux_machine_api::ApiMuxInput::ReadyRequested {
+                now_micros,
+                waiter,
+                timeout_micros,
+            } => [
+                0.into_dart(),
+                now_micros.into_into_dart().into_dart(),
+                waiter.into_into_dart().into_dart(),
+                timeout_micros.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxInput::WaiterTimedOut { now_micros, waiter } => [
+                1.into_dart(),
+                now_micros.into_into_dart().into_dart(),
+                waiter.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxInput::ReconnectRequested { now_micros } => {
+                [2.into_dart(), now_micros.into_into_dart().into_dart()].into_dart()
+            }
+            crate::api::mux_machine_api::ApiMuxInput::CloseRequested { now_micros } => {
+                [3.into_dart(), now_micros.into_into_dart().into_dart()].into_dart()
+            }
+            crate::api::mux_machine_api::ApiMuxInput::OpenStreamRequested {
+                now_micros,
+                stream,
+                endpoint,
+                payload,
+            } => [
+                4.into_dart(),
+                now_micros.into_into_dart().into_dart(),
+                stream.into_into_dart().into_dart(),
+                endpoint.into_into_dart().into_dart(),
+                payload.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxInput::SendItemRequested {
+                now_micros,
+                stream,
+                value,
+            } => [
+                5.into_dart(),
+                now_micros.into_into_dart().into_dart(),
+                stream.into_into_dart().into_dart(),
+                value.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxInput::EndUplinkRequested { now_micros, stream } => {
+                [
+                    6.into_dart(),
+                    now_micros.into_into_dart().into_dart(),
+                    stream.into_into_dart().into_dart(),
+                ]
+                .into_dart()
+            }
+            crate::api::mux_machine_api::ApiMuxInput::CancelStreamRequested {
+                now_micros,
+                stream,
+            } => [
+                7.into_dart(),
+                now_micros.into_into_dart().into_dart(),
+                stream.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxInput::LinkOpened {
+                now_micros,
+                attempt,
+                link,
+            } => [
+                8.into_dart(),
+                now_micros.into_into_dart().into_dart(),
+                attempt.into_into_dart().into_dart(),
+                link.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxInput::LinkOpenFailed {
+                now_micros,
+                attempt,
+                failure,
+            } => [
+                9.into_dart(),
+                now_micros.into_into_dart().into_dart(),
+                attempt.into_into_dart().into_dart(),
+                failure.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxInput::LinkStarted {
+                now_micros,
+                link,
+                events_stream,
+            } => [
+                10.into_dart(),
+                now_micros.into_into_dart().into_dart(),
+                link.into_into_dart().into_dart(),
+                events_stream.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxInput::FrameReceived {
+                now_micros,
+                link,
+                stream,
+                frame,
+            } => [
+                11.into_dart(),
+                now_micros.into_into_dart().into_dart(),
+                link.into_into_dart().into_dart(),
+                stream.into_into_dart().into_dart(),
+                frame.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxInput::LinkLost {
+                now_micros,
+                link,
+                failure,
+            } => [
+                12.into_dart(),
+                now_micros.into_into_dart().into_dart(),
+                link.into_into_dart().into_dart(),
+                failure.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxInput::TimerFired { now_micros, timer } => [
+                13.into_dart(),
+                now_micros.into_into_dart().into_dart(),
+                timer.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxInput::JitterSampled {
+                now_micros,
+                jitter,
+                sample,
+            } => [
+                14.into_dart(),
+                now_micros.into_into_dart().into_dart(),
+                jitter.into_into_dart().into_dart(),
+                sample.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxInput::IoOutcome {
+                now_micros,
+                effect,
+                status,
+                failure,
+            } => [
+                15.into_dart(),
+                now_micros.into_into_dart().into_dart(),
+                effect.into_into_dart().into_dart(),
+                status.into_into_dart().into_dart(),
+                failure.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxInput::ResolvePendingRequest {
+                now_micros,
+                request_id,
+                cancelled_event,
+            } => [
+                16.into_dart(),
+                now_micros.into_into_dart().into_dart(),
+                request_id.into_into_dart().into_dart(),
+                cancelled_event.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxInput::ClaimAction { now_micros, ticket } => [
+                17.into_dart(),
+                now_micros.into_into_dart().into_dart(),
+                ticket.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::api::mux_machine_api::ApiMuxInput::ActionDone { now_micros, ticket } => [
+                18.into_dart(),
+                now_micros.into_into_dart().into_dart(),
+                ticket.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::mux_machine_api::ApiMuxInput
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::mux_machine_api::ApiMuxInput>
+    for crate::api::mux_machine_api::ApiMuxInput
+{
+    fn into_into_dart(self) -> crate::api::mux_machine_api::ApiMuxInput {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::mux_machine_api::ApiMuxIoStatus {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Ok => 0.into_dart(),
+            Self::Failed => 1.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::mux_machine_api::ApiMuxIoStatus
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::mux_machine_api::ApiMuxIoStatus>
+    for crate::api::mux_machine_api::ApiMuxIoStatus
+{
+    fn into_into_dart(self) -> crate::api::mux_machine_api::ApiMuxIoStatus {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::mux_machine_api::ApiMuxPayload {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            crate::api::mux_machine_api::ApiMuxPayload::Absent => [0.into_dart()].into_dart(),
+            crate::api::mux_machine_api::ApiMuxPayload::Ref(field0) => {
+                [1.into_dart(), field0.into_into_dart().into_dart()].into_dart()
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::mux_machine_api::ApiMuxPayload
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::mux_machine_api::ApiMuxPayload>
+    for crate::api::mux_machine_api::ApiMuxPayload
+{
+    fn into_into_dart(self) -> crate::api::mux_machine_api::ApiMuxPayload {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::mux_machine_api::ApiMuxProjection {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.phase.into_into_dart().into_dart(),
+            self.current_generation.into_into_dart().into_dart(),
+            self.last_ready_generation_number
+                .into_into_dart()
+                .into_dart(),
+            self.last_error.into_into_dart().into_dart(),
+            self.pending_requests.into_into_dart().into_dart(),
+            self.is_closed.into_into_dart().into_dart(),
+            self.is_disposed.into_into_dart().into_dart(),
+            self.waiters_len.into_into_dart().into_dart(),
+            self.pending_opens_len.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::mux_machine_api::ApiMuxProjection
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::mux_machine_api::ApiMuxProjection>
+    for crate::api::mux_machine_api::ApiMuxProjection
+{
+    fn into_into_dart(self) -> crate::api::mux_machine_api::ApiMuxProjection {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::mux_machine_api::ApiMuxReadyInfo {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.client_id.into_into_dart().into_dart(),
+            self.home.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::mux_machine_api::ApiMuxReadyInfo
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::mux_machine_api::ApiMuxReadyInfo>
+    for crate::api::mux_machine_api::ApiMuxReadyInfo
+{
+    fn into_into_dart(self) -> crate::api::mux_machine_api::ApiMuxReadyInfo {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::mux_machine_api::ApiMuxRejection {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::MuxClosed => 0.into_dart(),
+            Self::StreamClosed => 1.into_dart(),
+            Self::UnsupportedUplink => 2.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::mux_machine_api::ApiMuxRejection
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::mux_machine_api::ApiMuxRejection>
+    for crate::api::mux_machine_api::ApiMuxRejection
+{
+    fn into_into_dart(self) -> crate::api::mux_machine_api::ApiMuxRejection {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::mux_machine_api::ApiMuxTimerPurpose {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::ReadyTimeout => 0.into_dart(),
+            Self::RetryBackoff => 1.into_dart(),
+            Self::WaiterTimeout => 2.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::mux_machine_api::ApiMuxTimerPurpose
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::mux_machine_api::ApiMuxTimerPurpose>
+    for crate::api::mux_machine_api::ApiMuxTimerPurpose
+{
+    fn into_into_dart(self) -> crate::api::mux_machine_api::ApiMuxTimerPurpose {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::mux_machine_api::ApiMuxTurn {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.actions.into_into_dart().into_dart(),
+            self.rejection.into_into_dart().into_dart(),
+            self.claim.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::mux_machine_api::ApiMuxTurn
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::mux_machine_api::ApiMuxTurn>
+    for crate::api::mux_machine_api::ApiMuxTurn
+{
+    fn into_into_dart(self) -> crate::api::mux_machine_api::ApiMuxTurn {
+        self
+    }
+}
 // Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::backup_store_api::BackupDeleteOutput {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
@@ -2581,8 +5717,16 @@ impl flutter_rust_bridge::IntoDart for crate::ssh::SshError {
             }
             crate::ssh::SshError::SessionClosed => [12.into_dart()].into_dart(),
             crate::ssh::SshError::ChannelClosed => [13.into_dart()].into_dart(),
+            crate::ssh::SshError::ChannelBusy => [14.into_dart()].into_dart(),
+            crate::ssh::SshError::WriteTooLarge { limit, requested } => [
+                15.into_dart(),
+                limit.into_into_dart().into_dart(),
+                requested.into_into_dart().into_dart(),
+            ]
+            .into_dart(),
+            crate::ssh::SshError::BudgetWouldBlock => [16.into_dart()].into_dart(),
             crate::ssh::SshError::Internal(field0) => {
-                [14.into_dart(), field0.into_into_dart().into_dart()].into_dart()
+                [17.into_dart(), field0.into_into_dart().into_dart()].into_dart()
             }
             _ => {
                 unimplemented!("");
@@ -2594,6 +5738,30 @@ impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::ssh:
 impl flutter_rust_bridge::IntoIntoDart<crate::ssh::SshError> for crate::ssh::SshError {
     fn into_into_dart(self) -> crate::ssh::SshError {
         self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::ssh_api::SshSessionTerminal {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [self.cause.into_into_dart().into_dart()].into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::ssh_api::SshSessionTerminal
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::ssh_api::SshSessionTerminal>
+    for crate::api::ssh_api::SshSessionTerminal
+{
+    fn into_into_dart(self) -> crate::api::ssh_api::SshSessionTerminal {
+        self
+    }
+}
+
+impl SseEncode for MuxMachineBridge {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<MuxMachineBridge>>>::sse_encode(flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self), serializer);
     }
 }
 
@@ -2608,6 +5776,38 @@ impl SseEncode for NoiseIkSession {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<NoiseIkSession>>>::sse_encode(flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self), serializer);
+    }
+}
+
+impl SseEncode for SshCancel {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>>>::sse_encode(flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self), serializer);
+    }
+}
+
+impl SseEncode for SshPreparedKey {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshPreparedKey>>>::sse_encode(flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self), serializer);
+    }
+}
+
+impl SseEncode for SshWritePermit {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshWritePermit>>>::sse_encode(flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self), serializer);
+    }
+}
+
+impl SseEncode
+    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<MuxMachineBridge>>
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        let (ptr, size) = self.sse_encode_raw();
+        <usize>::sse_encode(ptr, serializer);
+        <i32>::sse_encode(size, serializer);
     }
 }
 
@@ -2633,10 +5833,634 @@ impl SseEncode
     }
 }
 
+impl SseEncode
+    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>>
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        let (ptr, size) = self.sse_encode_raw();
+        <usize>::sse_encode(ptr, serializer);
+        <i32>::sse_encode(size, serializer);
+    }
+}
+
+impl SseEncode
+    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshPreparedKey>>
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        let (ptr, size) = self.sse_encode_raw();
+        <usize>::sse_encode(ptr, serializer);
+        <i32>::sse_encode(size, serializer);
+    }
+}
+
+impl SseEncode
+    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshWritePermit>>
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        let (ptr, size) = self.sse_encode_raw();
+        <usize>::sse_encode(ptr, serializer);
+        <i32>::sse_encode(size, serializer);
+    }
+}
+
 impl SseEncode for String {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Vec<u8>>::sse_encode(self.into_bytes(), serializer);
+    }
+}
+
+impl SseEncode for crate::api::mux_machine_api::ApiMuxAction {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        match self {
+            crate::api::mux_machine_api::ApiMuxAction::PublishState(field0) => {
+                <i32>::sse_encode(0, serializer);
+                <crate::api::mux_machine_api::ApiMuxConnectionState>::sse_encode(
+                    field0, serializer,
+                );
+            }
+            crate::api::mux_machine_api::ApiMuxAction::CommitGeneration(field0) => {
+                <i32>::sse_encode(1, serializer);
+                <crate::api::mux_machine_api::ApiMuxGenerationInfo>::sse_encode(field0, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxAction::RevokeGeneration(field0) => {
+                <i32>::sse_encode(2, serializer);
+                <u64>::sse_encode(field0, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxAction::CompleteWaiter { waiter, generation } => {
+                <i32>::sse_encode(3, serializer);
+                <u64>::sse_encode(waiter, serializer);
+                <crate::api::mux_machine_api::ApiMuxGenerationInfo>::sse_encode(
+                    generation, serializer,
+                );
+            }
+            crate::api::mux_machine_api::ApiMuxAction::FailWaiter { waiter, error } => {
+                <i32>::sse_encode(4, serializer);
+                <u64>::sse_encode(waiter, serializer);
+                <crate::api::mux_machine_api::ApiMuxError>::sse_encode(error, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxAction::OpenLink {
+                attempt,
+                link,
+                effect,
+            } => {
+                <i32>::sse_encode(5, serializer);
+                <u64>::sse_encode(attempt, serializer);
+                <u64>::sse_encode(link, serializer);
+                <u64>::sse_encode(effect, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxAction::StartLink { link, effect } => {
+                <i32>::sse_encode(6, serializer);
+                <u64>::sse_encode(link, serializer);
+                <u64>::sse_encode(effect, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxAction::OpenEvents {
+                link,
+                stream,
+                effect,
+            } => {
+                <i32>::sse_encode(7, serializer);
+                <u64>::sse_encode(link, serializer);
+                <String>::sse_encode(stream, serializer);
+                <u64>::sse_encode(effect, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxAction::CloseLink {
+                link,
+                effect,
+                code,
+                reason,
+            } => {
+                <i32>::sse_encode(8, serializer);
+                <u64>::sse_encode(link, serializer);
+                <u64>::sse_encode(effect, serializer);
+                <u16>::sse_encode(code, serializer);
+                <String>::sse_encode(reason, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxAction::OpenStream {
+                link,
+                stream,
+                endpoint,
+                payload,
+                effect,
+            } => {
+                <i32>::sse_encode(9, serializer);
+                <u64>::sse_encode(link, serializer);
+                <String>::sse_encode(stream, serializer);
+                <String>::sse_encode(endpoint, serializer);
+                <u64>::sse_encode(payload, serializer);
+                <u64>::sse_encode(effect, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxAction::SendItem {
+                link,
+                stream,
+                value,
+                effect,
+            } => {
+                <i32>::sse_encode(10, serializer);
+                <u64>::sse_encode(link, serializer);
+                <String>::sse_encode(stream, serializer);
+                <u64>::sse_encode(value, serializer);
+                <u64>::sse_encode(effect, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxAction::EndUplink {
+                link,
+                stream,
+                effect,
+            } => {
+                <i32>::sse_encode(11, serializer);
+                <u64>::sse_encode(link, serializer);
+                <String>::sse_encode(stream, serializer);
+                <u64>::sse_encode(effect, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxAction::CancelStream {
+                link,
+                stream,
+                effect,
+            } => {
+                <i32>::sse_encode(12, serializer);
+                <u64>::sse_encode(link, serializer);
+                <String>::sse_encode(stream, serializer);
+                <u64>::sse_encode(effect, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxAction::DeliverItem { stream, value } => {
+                <i32>::sse_encode(13, serializer);
+                <String>::sse_encode(stream, serializer);
+                <crate::api::mux_machine_api::ApiMuxPayload>::sse_encode(value, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxAction::FinishStream(field0) => {
+                <i32>::sse_encode(14, serializer);
+                <String>::sse_encode(field0, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxAction::FailStream { stream, error } => {
+                <i32>::sse_encode(15, serializer);
+                <String>::sse_encode(stream, serializer);
+                <crate::api::mux_machine_api::ApiMuxError>::sse_encode(error, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxAction::SampleJitter(field0) => {
+                <i32>::sse_encode(16, serializer);
+                <u64>::sse_encode(field0, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxAction::ArmTimer {
+                timer,
+                deadline_micros,
+                purpose,
+            } => {
+                <i32>::sse_encode(17, serializer);
+                <u64>::sse_encode(timer, serializer);
+                <u64>::sse_encode(deadline_micros, serializer);
+                <crate::api::mux_machine_api::ApiMuxTimerPurpose>::sse_encode(purpose, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxAction::CancelTimer(field0) => {
+                <i32>::sse_encode(18, serializer);
+                <u64>::sse_encode(field0, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxAction::PublishGeneration { info, ticket } => {
+                <i32>::sse_encode(19, serializer);
+                <crate::api::mux_machine_api::ApiMuxGenerationInfo>::sse_encode(info, serializer);
+                <u64>::sse_encode(ticket, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxAction::PublishHostEvent {
+                event,
+                generation,
+                ticket,
+            } => {
+                <i32>::sse_encode(20, serializer);
+                <u64>::sse_encode(event, serializer);
+                <Option<u64>>::sse_encode(generation, serializer);
+                <u64>::sse_encode(ticket, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxAction::ReleaseObjects(field0) => {
+                <i32>::sse_encode(21, serializer);
+                <Vec<u64>>::sse_encode(field0, serializer);
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+
+impl SseEncode for crate::api::mux_machine_api::ApiMuxBridgeError {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::mux_machine_api::ApiMuxBridgeError::EmptyRetryCaps => 0,
+                crate::api::mux_machine_api::ApiMuxBridgeError::Disposed => 1,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::mux_machine_api::ApiMuxConfig {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u64>::sse_encode(self.ready_timeout_micros, serializer);
+        <u64>::sse_encode(self.ping_interval_micros, serializer);
+        <Vec<u64>>::sse_encode(self.retry_caps_micros, serializer);
+        <bool>::sse_encode(self.auto_reconnect, serializer);
+        <bool>::sse_encode(self.supports_uplink, serializer);
+    }
+}
+
+impl SseEncode for crate::api::mux_machine_api::ApiMuxConnectionState {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::mux_machine_api::ApiMuxConnectionState::Idle => 0,
+                crate::api::mux_machine_api::ApiMuxConnectionState::Connecting => 1,
+                crate::api::mux_machine_api::ApiMuxConnectionState::Connected => 2,
+                crate::api::mux_machine_api::ApiMuxConnectionState::Reconnecting => 3,
+                crate::api::mux_machine_api::ApiMuxConnectionState::Unauthorized => 4,
+                crate::api::mux_machine_api::ApiMuxConnectionState::Closed => 5,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::mux_machine_api::ApiMuxError {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::mux_machine_api::ApiMuxErrorKind>::sse_encode(self.kind, serializer);
+        <String>::sse_encode(self.message, serializer);
+        <Option<String>>::sse_encode(self.code, serializer);
+        <Option<u16>>::sse_encode(self.http_status, serializer);
+        <crate::api::mux_machine_api::ApiMuxPayload>::sse_encode(self.details, serializer);
+        <crate::api::mux_machine_api::ApiMuxPayload>::sse_encode(self.cause, serializer);
+    }
+}
+
+impl SseEncode for crate::api::mux_machine_api::ApiMuxErrorKind {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::mux_machine_api::ApiMuxErrorKind::Closed => 0,
+                crate::api::mux_machine_api::ApiMuxErrorKind::Transport => 1,
+                crate::api::mux_machine_api::ApiMuxErrorKind::Protocol => 2,
+                crate::api::mux_machine_api::ApiMuxErrorKind::CarrierLost => 3,
+                crate::api::mux_machine_api::ApiMuxErrorKind::Remote => 4,
+                crate::api::mux_machine_api::ApiMuxErrorKind::Http => 5,
+                crate::api::mux_machine_api::ApiMuxErrorKind::Refused => 6,
+                crate::api::mux_machine_api::ApiMuxErrorKind::Unknown => 7,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::mux_machine_api::ApiMuxFrame {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        match self {
+            crate::api::mux_machine_api::ApiMuxFrame::Item(field0) => {
+                <i32>::sse_encode(0, serializer);
+                <crate::api::mux_machine_api::ApiMuxPayload>::sse_encode(field0, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxFrame::End => {
+                <i32>::sse_encode(1, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxFrame::Error(field0) => {
+                <i32>::sse_encode(2, serializer);
+                <crate::api::mux_machine_api::ApiMuxError>::sse_encode(field0, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxFrame::Host(field0) => {
+                <i32>::sse_encode(3, serializer);
+                <crate::api::mux_machine_api::ApiMuxHostEvent>::sse_encode(field0, serializer);
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+
+impl SseEncode for crate::api::mux_machine_api::ApiMuxGenerationInfo {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u64>::sse_encode(self.number, serializer);
+        <String>::sse_encode(self.client_id, serializer);
+        <String>::sse_encode(self.home, serializer);
+    }
+}
+
+impl SseEncode for crate::api::mux_machine_api::ApiMuxHostEvent {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u64>::sse_encode(self.event_ref, serializer);
+        <crate::api::mux_machine_api::ApiMuxHostEventKind>::sse_encode(self.kind, serializer);
+        <Option<String>>::sse_encode(self.request_id, serializer);
+        <Option<crate::api::mux_machine_api::ApiMuxReadyInfo>>::sse_encode(self.ready, serializer);
+    }
+}
+
+impl SseEncode for crate::api::mux_machine_api::ApiMuxHostEventKind {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::mux_machine_api::ApiMuxHostEventKind::Ready => 0,
+                crate::api::mux_machine_api::ApiMuxHostEventKind::ApprovalRequest => 1,
+                crate::api::mux_machine_api::ApiMuxHostEventKind::UserQuestionRequest => 2,
+                crate::api::mux_machine_api::ApiMuxHostEventKind::RequestCancelled => 3,
+                crate::api::mux_machine_api::ApiMuxHostEventKind::PendingUnknown => 4,
+                crate::api::mux_machine_api::ApiMuxHostEventKind::Other => 5,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::mux_machine_api::ApiMuxInput {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        match self {
+            crate::api::mux_machine_api::ApiMuxInput::ReadyRequested {
+                now_micros,
+                waiter,
+                timeout_micros,
+            } => {
+                <i32>::sse_encode(0, serializer);
+                <u64>::sse_encode(now_micros, serializer);
+                <u64>::sse_encode(waiter, serializer);
+                <Option<u64>>::sse_encode(timeout_micros, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxInput::WaiterTimedOut { now_micros, waiter } => {
+                <i32>::sse_encode(1, serializer);
+                <u64>::sse_encode(now_micros, serializer);
+                <u64>::sse_encode(waiter, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxInput::ReconnectRequested { now_micros } => {
+                <i32>::sse_encode(2, serializer);
+                <u64>::sse_encode(now_micros, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxInput::CloseRequested { now_micros } => {
+                <i32>::sse_encode(3, serializer);
+                <u64>::sse_encode(now_micros, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxInput::OpenStreamRequested {
+                now_micros,
+                stream,
+                endpoint,
+                payload,
+            } => {
+                <i32>::sse_encode(4, serializer);
+                <u64>::sse_encode(now_micros, serializer);
+                <String>::sse_encode(stream, serializer);
+                <String>::sse_encode(endpoint, serializer);
+                <u64>::sse_encode(payload, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxInput::SendItemRequested {
+                now_micros,
+                stream,
+                value,
+            } => {
+                <i32>::sse_encode(5, serializer);
+                <u64>::sse_encode(now_micros, serializer);
+                <String>::sse_encode(stream, serializer);
+                <u64>::sse_encode(value, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxInput::EndUplinkRequested { now_micros, stream } => {
+                <i32>::sse_encode(6, serializer);
+                <u64>::sse_encode(now_micros, serializer);
+                <String>::sse_encode(stream, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxInput::CancelStreamRequested {
+                now_micros,
+                stream,
+            } => {
+                <i32>::sse_encode(7, serializer);
+                <u64>::sse_encode(now_micros, serializer);
+                <String>::sse_encode(stream, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxInput::LinkOpened {
+                now_micros,
+                attempt,
+                link,
+            } => {
+                <i32>::sse_encode(8, serializer);
+                <u64>::sse_encode(now_micros, serializer);
+                <u64>::sse_encode(attempt, serializer);
+                <u64>::sse_encode(link, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxInput::LinkOpenFailed {
+                now_micros,
+                attempt,
+                failure,
+            } => {
+                <i32>::sse_encode(9, serializer);
+                <u64>::sse_encode(now_micros, serializer);
+                <u64>::sse_encode(attempt, serializer);
+                <crate::api::mux_machine_api::ApiMuxError>::sse_encode(failure, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxInput::LinkStarted {
+                now_micros,
+                link,
+                events_stream,
+            } => {
+                <i32>::sse_encode(10, serializer);
+                <u64>::sse_encode(now_micros, serializer);
+                <u64>::sse_encode(link, serializer);
+                <String>::sse_encode(events_stream, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxInput::FrameReceived {
+                now_micros,
+                link,
+                stream,
+                frame,
+            } => {
+                <i32>::sse_encode(11, serializer);
+                <u64>::sse_encode(now_micros, serializer);
+                <u64>::sse_encode(link, serializer);
+                <String>::sse_encode(stream, serializer);
+                <crate::api::mux_machine_api::ApiMuxFrame>::sse_encode(frame, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxInput::LinkLost {
+                now_micros,
+                link,
+                failure,
+            } => {
+                <i32>::sse_encode(12, serializer);
+                <u64>::sse_encode(now_micros, serializer);
+                <u64>::sse_encode(link, serializer);
+                <crate::api::mux_machine_api::ApiMuxError>::sse_encode(failure, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxInput::TimerFired { now_micros, timer } => {
+                <i32>::sse_encode(13, serializer);
+                <u64>::sse_encode(now_micros, serializer);
+                <u64>::sse_encode(timer, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxInput::JitterSampled {
+                now_micros,
+                jitter,
+                sample,
+            } => {
+                <i32>::sse_encode(14, serializer);
+                <u64>::sse_encode(now_micros, serializer);
+                <u64>::sse_encode(jitter, serializer);
+                <f64>::sse_encode(sample, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxInput::IoOutcome {
+                now_micros,
+                effect,
+                status,
+                failure,
+            } => {
+                <i32>::sse_encode(15, serializer);
+                <u64>::sse_encode(now_micros, serializer);
+                <u64>::sse_encode(effect, serializer);
+                <crate::api::mux_machine_api::ApiMuxIoStatus>::sse_encode(status, serializer);
+                <Option<crate::api::mux_machine_api::ApiMuxError>>::sse_encode(failure, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxInput::ResolvePendingRequest {
+                now_micros,
+                request_id,
+                cancelled_event,
+            } => {
+                <i32>::sse_encode(16, serializer);
+                <u64>::sse_encode(now_micros, serializer);
+                <String>::sse_encode(request_id, serializer);
+                <u64>::sse_encode(cancelled_event, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxInput::ClaimAction { now_micros, ticket } => {
+                <i32>::sse_encode(17, serializer);
+                <u64>::sse_encode(now_micros, serializer);
+                <u64>::sse_encode(ticket, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxInput::ActionDone { now_micros, ticket } => {
+                <i32>::sse_encode(18, serializer);
+                <u64>::sse_encode(now_micros, serializer);
+                <u64>::sse_encode(ticket, serializer);
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+
+impl SseEncode for crate::api::mux_machine_api::ApiMuxIoStatus {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::mux_machine_api::ApiMuxIoStatus::Ok => 0,
+                crate::api::mux_machine_api::ApiMuxIoStatus::Failed => 1,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::mux_machine_api::ApiMuxPayload {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        match self {
+            crate::api::mux_machine_api::ApiMuxPayload::Absent => {
+                <i32>::sse_encode(0, serializer);
+            }
+            crate::api::mux_machine_api::ApiMuxPayload::Ref(field0) => {
+                <i32>::sse_encode(1, serializer);
+                <u64>::sse_encode(field0, serializer);
+            }
+            _ => {
+                unimplemented!("");
+            }
+        }
+    }
+}
+
+impl SseEncode for crate::api::mux_machine_api::ApiMuxProjection {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::mux_machine_api::ApiMuxConnectionState>::sse_encode(self.phase, serializer);
+        <Option<crate::api::mux_machine_api::ApiMuxGenerationInfo>>::sse_encode(
+            self.current_generation,
+            serializer,
+        );
+        <u64>::sse_encode(self.last_ready_generation_number, serializer);
+        <Option<crate::api::mux_machine_api::ApiMuxError>>::sse_encode(self.last_error, serializer);
+        <Vec<String>>::sse_encode(self.pending_requests, serializer);
+        <bool>::sse_encode(self.is_closed, serializer);
+        <bool>::sse_encode(self.is_disposed, serializer);
+        <u64>::sse_encode(self.waiters_len, serializer);
+        <u64>::sse_encode(self.pending_opens_len, serializer);
+    }
+}
+
+impl SseEncode for crate::api::mux_machine_api::ApiMuxReadyInfo {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.client_id, serializer);
+        <String>::sse_encode(self.home, serializer);
+    }
+}
+
+impl SseEncode for crate::api::mux_machine_api::ApiMuxRejection {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::mux_machine_api::ApiMuxRejection::MuxClosed => 0,
+                crate::api::mux_machine_api::ApiMuxRejection::StreamClosed => 1,
+                crate::api::mux_machine_api::ApiMuxRejection::UnsupportedUplink => 2,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::mux_machine_api::ApiMuxTimerPurpose {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::mux_machine_api::ApiMuxTimerPurpose::ReadyTimeout => 0,
+                crate::api::mux_machine_api::ApiMuxTimerPurpose::RetryBackoff => 1,
+                crate::api::mux_machine_api::ApiMuxTimerPurpose::WaiterTimeout => 2,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::mux_machine_api::ApiMuxTurn {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Vec<crate::api::mux_machine_api::ApiMuxAction>>::sse_encode(self.actions, serializer);
+        <Option<crate::api::mux_machine_api::ApiMuxRejection>>::sse_encode(
+            self.rejection,
+            serializer,
+        );
+        <Option<bool>>::sse_encode(self.claim, serializer);
     }
 }
 
@@ -2720,6 +6544,13 @@ impl SseEncode for crate::ssh::channel::ChannelEvent {
     }
 }
 
+impl SseEncode for f64 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer.cursor.write_f64::<NativeEndian>(self).unwrap();
+    }
+}
+
 impl SseEncode for crate::api::noise_ik_api::HandshakeRead {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2781,6 +6612,36 @@ impl SseEncode for i32 {
     }
 }
 
+impl SseEncode for Vec<String> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <String>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::mux_machine_api::ApiMuxAction> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::mux_machine_api::ApiMuxAction>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<u64> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <u64>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<u8> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2824,6 +6685,46 @@ impl SseEncode for Option<String> {
     }
 }
 
+impl SseEncode for Option<crate::api::mux_machine_api::ApiMuxError> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::mux_machine_api::ApiMuxError>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::mux_machine_api::ApiMuxGenerationInfo> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::mux_machine_api::ApiMuxGenerationInfo>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::mux_machine_api::ApiMuxReadyInfo> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::mux_machine_api::ApiMuxReadyInfo>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::mux_machine_api::ApiMuxRejection> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::mux_machine_api::ApiMuxRejection>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::api::backup_store_api::BackupStoreFailure> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -2834,12 +6735,52 @@ impl SseEncode for Option<crate::api::backup_store_api::BackupStoreFailure> {
     }
 }
 
+impl SseEncode for Option<bool> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <bool>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::api::hosted_share_api::HostedShareFailure> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::hosted_share_api::HostedShareFailure>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<u16> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <u16>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<u32> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <u32>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<u64> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <u64>::sse_encode(value, serializer);
         }
     }
 }
@@ -2916,14 +6857,32 @@ impl SseEncode for crate::ssh::SshError {
             crate::ssh::SshError::ChannelClosed => {
                 <i32>::sse_encode(13, serializer);
             }
-            crate::ssh::SshError::Internal(field0) => {
+            crate::ssh::SshError::ChannelBusy => {
                 <i32>::sse_encode(14, serializer);
+            }
+            crate::ssh::SshError::WriteTooLarge { limit, requested } => {
+                <i32>::sse_encode(15, serializer);
+                <usize>::sse_encode(limit, serializer);
+                <usize>::sse_encode(requested, serializer);
+            }
+            crate::ssh::SshError::BudgetWouldBlock => {
+                <i32>::sse_encode(16, serializer);
+            }
+            crate::ssh::SshError::Internal(field0) => {
+                <i32>::sse_encode(17, serializer);
                 <String>::sse_encode(field0, serializer);
             }
             _ => {
                 unimplemented!("");
             }
         }
+    }
+}
+
+impl SseEncode for crate::api::ssh_api::SshSessionTerminal {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::ssh::SshError>::sse_encode(self.cause, serializer);
     }
 }
 
@@ -2978,8 +6937,10 @@ mod io {
     // Section: imports
 
     use super::*;
+    use crate::api::mux_machine_api::*;
     use crate::api::mux_ready_api::*;
     use crate::api::noise_ik_api::*;
+    use crate::api::ssh_api::*;
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };
@@ -2989,6 +6950,20 @@ mod io {
     // Section: boilerplate
 
     flutter_rust_bridge::frb_generated_boilerplate_io!();
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_dsh_app_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridge(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<MuxMachineBridge>>::increment_strong_count(ptr as _);
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_dsh_app_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridge(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<MuxMachineBridge>>::decrement_strong_count(ptr as _);
+    }
 
     #[unsafe(no_mangle)]
     pub extern "C" fn frbgen_dsh_app_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge(
@@ -3017,6 +6992,48 @@ mod io {
     ) {
         MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<NoiseIkSession>>::decrement_strong_count(ptr as _);
     }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_dsh_app_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancel(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>>::increment_strong_count(ptr as _);
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_dsh_app_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancel(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>>::decrement_strong_count(ptr as _);
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_dsh_app_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKey(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshPreparedKey>>::increment_strong_count(ptr as _);
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_dsh_app_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKey(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshPreparedKey>>::decrement_strong_count(ptr as _);
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_dsh_app_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermit(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshWritePermit>>::increment_strong_count(ptr as _);
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_dsh_app_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermit(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshWritePermit>>::decrement_strong_count(ptr as _);
+    }
 }
 #[cfg(not(target_family = "wasm"))]
 pub use io::*;
@@ -3030,8 +7047,10 @@ mod web {
     // Section: imports
 
     use super::*;
+    use crate::api::mux_machine_api::*;
     use crate::api::mux_ready_api::*;
     use crate::api::noise_ik_api::*;
+    use crate::api::ssh_api::*;
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };
@@ -3043,6 +7062,20 @@ mod web {
     // Section: boilerplate
 
     flutter_rust_bridge::frb_generated_boilerplate_web!();
+
+    #[wasm_bindgen]
+    pub fn rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridge(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<MuxMachineBridge>>::increment_strong_count(ptr as _);
+    }
+
+    #[wasm_bindgen]
+    pub fn rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridge(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<MuxMachineBridge>>::decrement_strong_count(ptr as _);
+    }
 
     #[wasm_bindgen]
     pub fn rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge(
@@ -3070,6 +7103,48 @@ mod web {
         ptr: *const std::ffi::c_void,
     ) {
         MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<NoiseIkSession>>::decrement_strong_count(ptr as _);
+    }
+
+    #[wasm_bindgen]
+    pub fn rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancel(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>>::increment_strong_count(ptr as _);
+    }
+
+    #[wasm_bindgen]
+    pub fn rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancel(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>>::decrement_strong_count(ptr as _);
+    }
+
+    #[wasm_bindgen]
+    pub fn rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKey(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshPreparedKey>>::increment_strong_count(ptr as _);
+    }
+
+    #[wasm_bindgen]
+    pub fn rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKey(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshPreparedKey>>::decrement_strong_count(ptr as _);
+    }
+
+    #[wasm_bindgen]
+    pub fn rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermit(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshWritePermit>>::increment_strong_count(ptr as _);
+    }
+
+    #[wasm_bindgen]
+    pub fn rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermit(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshWritePermit>>::decrement_strong_count(ptr as _);
     }
 }
 #[cfg(target_family = "wasm")]

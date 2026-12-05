@@ -119,11 +119,11 @@ impl fmt::Display for HostedSealError {
 
 impl std::error::Error for HostedSealError {}
 
-/// Set by tests to make [`fill_os_random`] fail without touching the OS.
-///
-/// Thread-local on purpose: `cargo test` runs tests in parallel threads, and a
-/// process-wide flag would make every other test's key/IV draw fail while the
-/// injection test holds it.
+// Set by tests to make [`fill_os_random`] fail without touching the OS.
+//
+// Thread-local on purpose: `cargo test` runs tests in parallel threads, and a
+// process-wide flag would make every other test's key/IV draw fail while the
+// injection test holds it.
 #[cfg(test)]
 std::thread_local! {
     static FORCE_ENTROPY_FAILURE: std::cell::Cell<bool> = std::cell::Cell::new(false);

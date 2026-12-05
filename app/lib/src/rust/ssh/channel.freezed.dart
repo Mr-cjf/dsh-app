@@ -197,7 +197,6 @@ class ChannelEvent_Stdout extends ChannelEvent {
   const ChannelEvent_Stdout({required this.data}): super._();
   
 
-/// Payload of this read; at most the requested maximum size.
  final  Uint8List data;
 
 /// Create a copy of ChannelEvent
@@ -266,7 +265,6 @@ class ChannelEvent_Stderr extends ChannelEvent {
   const ChannelEvent_Stderr({required this.data}): super._();
   
 
-/// Payload of this read; at most the requested maximum size.
  final  Uint8List data;
 
 /// Create a copy of ChannelEvent
@@ -335,7 +333,6 @@ class ChannelEvent_ExitStatus extends ChannelEvent {
   const ChannelEvent_ExitStatus({required this.status}): super._();
   
 
-/// Exit status reported by the server.
  final  int status;
 
 /// Create a copy of ChannelEvent

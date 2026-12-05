@@ -56,7 +56,7 @@ extension SshErrorPatterns on SshError {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SshError_Tcp value)?  tcp,TResult Function( SshError_Handshake value)?  handshake,TResult Function( SshError_HandshakeOrder value)?  handshakeOrder,TResult Function( SshError_Auth value)?  auth,TResult Function( SshError_PrivateKey value)?  privateKey,TResult Function( SshError_HostKeyMismatch value)?  hostKeyMismatch,TResult Function( SshError_HostKeyRejected value)?  hostKeyRejected,TResult Function( SshError_HostKeyUnverified value)?  hostKeyUnverified,TResult Function( SshError_TunnelRefused value)?  tunnelRefused,TResult Function( SshError_Timeout value)?  timeout,TResult Function( SshError_Cancelled value)?  cancelled,TResult Function( SshError_Io value)?  io,TResult Function( SshError_SessionClosed value)?  sessionClosed,TResult Function( SshError_ChannelClosed value)?  channelClosed,TResult Function( SshError_Internal value)?  internal,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( SshError_Tcp value)?  tcp,TResult Function( SshError_Handshake value)?  handshake,TResult Function( SshError_HandshakeOrder value)?  handshakeOrder,TResult Function( SshError_Auth value)?  auth,TResult Function( SshError_PrivateKey value)?  privateKey,TResult Function( SshError_HostKeyMismatch value)?  hostKeyMismatch,TResult Function( SshError_HostKeyRejected value)?  hostKeyRejected,TResult Function( SshError_HostKeyUnverified value)?  hostKeyUnverified,TResult Function( SshError_TunnelRefused value)?  tunnelRefused,TResult Function( SshError_Timeout value)?  timeout,TResult Function( SshError_Cancelled value)?  cancelled,TResult Function( SshError_Io value)?  io,TResult Function( SshError_SessionClosed value)?  sessionClosed,TResult Function( SshError_ChannelClosed value)?  channelClosed,TResult Function( SshError_ChannelBusy value)?  channelBusy,TResult Function( SshError_WriteTooLarge value)?  writeTooLarge,TResult Function( SshError_BudgetWouldBlock value)?  budgetWouldBlock,TResult Function( SshError_Internal value)?  internal,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case SshError_Tcp() when tcp != null:
@@ -73,7 +73,10 @@ return timeout(_that);case SshError_Cancelled() when cancelled != null:
 return cancelled(_that);case SshError_Io() when io != null:
 return io(_that);case SshError_SessionClosed() when sessionClosed != null:
 return sessionClosed(_that);case SshError_ChannelClosed() when channelClosed != null:
-return channelClosed(_that);case SshError_Internal() when internal != null:
+return channelClosed(_that);case SshError_ChannelBusy() when channelBusy != null:
+return channelBusy(_that);case SshError_WriteTooLarge() when writeTooLarge != null:
+return writeTooLarge(_that);case SshError_BudgetWouldBlock() when budgetWouldBlock != null:
+return budgetWouldBlock(_that);case SshError_Internal() when internal != null:
 return internal(_that);case _:
   return orElse();
 
@@ -92,7 +95,7 @@ return internal(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SshError_Tcp value)  tcp,required TResult Function( SshError_Handshake value)  handshake,required TResult Function( SshError_HandshakeOrder value)  handshakeOrder,required TResult Function( SshError_Auth value)  auth,required TResult Function( SshError_PrivateKey value)  privateKey,required TResult Function( SshError_HostKeyMismatch value)  hostKeyMismatch,required TResult Function( SshError_HostKeyRejected value)  hostKeyRejected,required TResult Function( SshError_HostKeyUnverified value)  hostKeyUnverified,required TResult Function( SshError_TunnelRefused value)  tunnelRefused,required TResult Function( SshError_Timeout value)  timeout,required TResult Function( SshError_Cancelled value)  cancelled,required TResult Function( SshError_Io value)  io,required TResult Function( SshError_SessionClosed value)  sessionClosed,required TResult Function( SshError_ChannelClosed value)  channelClosed,required TResult Function( SshError_Internal value)  internal,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( SshError_Tcp value)  tcp,required TResult Function( SshError_Handshake value)  handshake,required TResult Function( SshError_HandshakeOrder value)  handshakeOrder,required TResult Function( SshError_Auth value)  auth,required TResult Function( SshError_PrivateKey value)  privateKey,required TResult Function( SshError_HostKeyMismatch value)  hostKeyMismatch,required TResult Function( SshError_HostKeyRejected value)  hostKeyRejected,required TResult Function( SshError_HostKeyUnverified value)  hostKeyUnverified,required TResult Function( SshError_TunnelRefused value)  tunnelRefused,required TResult Function( SshError_Timeout value)  timeout,required TResult Function( SshError_Cancelled value)  cancelled,required TResult Function( SshError_Io value)  io,required TResult Function( SshError_SessionClosed value)  sessionClosed,required TResult Function( SshError_ChannelClosed value)  channelClosed,required TResult Function( SshError_ChannelBusy value)  channelBusy,required TResult Function( SshError_WriteTooLarge value)  writeTooLarge,required TResult Function( SshError_BudgetWouldBlock value)  budgetWouldBlock,required TResult Function( SshError_Internal value)  internal,}){
 final _that = this;
 switch (_that) {
 case SshError_Tcp():
@@ -109,7 +112,10 @@ return timeout(_that);case SshError_Cancelled():
 return cancelled(_that);case SshError_Io():
 return io(_that);case SshError_SessionClosed():
 return sessionClosed(_that);case SshError_ChannelClosed():
-return channelClosed(_that);case SshError_Internal():
+return channelClosed(_that);case SshError_ChannelBusy():
+return channelBusy(_that);case SshError_WriteTooLarge():
+return writeTooLarge(_that);case SshError_BudgetWouldBlock():
+return budgetWouldBlock(_that);case SshError_Internal():
 return internal(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -124,7 +130,7 @@ return internal(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SshError_Tcp value)?  tcp,TResult? Function( SshError_Handshake value)?  handshake,TResult? Function( SshError_HandshakeOrder value)?  handshakeOrder,TResult? Function( SshError_Auth value)?  auth,TResult? Function( SshError_PrivateKey value)?  privateKey,TResult? Function( SshError_HostKeyMismatch value)?  hostKeyMismatch,TResult? Function( SshError_HostKeyRejected value)?  hostKeyRejected,TResult? Function( SshError_HostKeyUnverified value)?  hostKeyUnverified,TResult? Function( SshError_TunnelRefused value)?  tunnelRefused,TResult? Function( SshError_Timeout value)?  timeout,TResult? Function( SshError_Cancelled value)?  cancelled,TResult? Function( SshError_Io value)?  io,TResult? Function( SshError_SessionClosed value)?  sessionClosed,TResult? Function( SshError_ChannelClosed value)?  channelClosed,TResult? Function( SshError_Internal value)?  internal,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( SshError_Tcp value)?  tcp,TResult? Function( SshError_Handshake value)?  handshake,TResult? Function( SshError_HandshakeOrder value)?  handshakeOrder,TResult? Function( SshError_Auth value)?  auth,TResult? Function( SshError_PrivateKey value)?  privateKey,TResult? Function( SshError_HostKeyMismatch value)?  hostKeyMismatch,TResult? Function( SshError_HostKeyRejected value)?  hostKeyRejected,TResult? Function( SshError_HostKeyUnverified value)?  hostKeyUnverified,TResult? Function( SshError_TunnelRefused value)?  tunnelRefused,TResult? Function( SshError_Timeout value)?  timeout,TResult? Function( SshError_Cancelled value)?  cancelled,TResult? Function( SshError_Io value)?  io,TResult? Function( SshError_SessionClosed value)?  sessionClosed,TResult? Function( SshError_ChannelClosed value)?  channelClosed,TResult? Function( SshError_ChannelBusy value)?  channelBusy,TResult? Function( SshError_WriteTooLarge value)?  writeTooLarge,TResult? Function( SshError_BudgetWouldBlock value)?  budgetWouldBlock,TResult? Function( SshError_Internal value)?  internal,}){
 final _that = this;
 switch (_that) {
 case SshError_Tcp() when tcp != null:
@@ -141,7 +147,10 @@ return timeout(_that);case SshError_Cancelled() when cancelled != null:
 return cancelled(_that);case SshError_Io() when io != null:
 return io(_that);case SshError_SessionClosed() when sessionClosed != null:
 return sessionClosed(_that);case SshError_ChannelClosed() when channelClosed != null:
-return channelClosed(_that);case SshError_Internal() when internal != null:
+return channelClosed(_that);case SshError_ChannelBusy() when channelBusy != null:
+return channelBusy(_that);case SshError_WriteTooLarge() when writeTooLarge != null:
+return writeTooLarge(_that);case SshError_BudgetWouldBlock() when budgetWouldBlock != null:
+return budgetWouldBlock(_that);case SshError_Internal() when internal != null:
 return internal(_that);case _:
   return null;
 
@@ -159,7 +168,7 @@ return internal(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String field0)?  tcp,TResult Function( String field0)?  handshake,TResult Function( String field0)?  handshakeOrder,TResult Function( String field0)?  auth,TResult Function( String field0)?  privateKey,TResult Function( String expected,  String actual)?  hostKeyMismatch,TResult Function()?  hostKeyRejected,TResult Function()?  hostKeyUnverified,TResult Function()?  tunnelRefused,TResult Function()?  timeout,TResult Function()?  cancelled,TResult Function( String field0)?  io,TResult Function()?  sessionClosed,TResult Function()?  channelClosed,TResult Function( String field0)?  internal,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String field0)?  tcp,TResult Function( String field0)?  handshake,TResult Function( String field0)?  handshakeOrder,TResult Function( String field0)?  auth,TResult Function( String field0)?  privateKey,TResult Function( String expected,  String actual)?  hostKeyMismatch,TResult Function()?  hostKeyRejected,TResult Function()?  hostKeyUnverified,TResult Function()?  tunnelRefused,TResult Function()?  timeout,TResult Function()?  cancelled,TResult Function( String field0)?  io,TResult Function()?  sessionClosed,TResult Function()?  channelClosed,TResult Function()?  channelBusy,TResult Function( BigInt limit,  BigInt requested)?  writeTooLarge,TResult Function()?  budgetWouldBlock,TResult Function( String field0)?  internal,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case SshError_Tcp() when tcp != null:
 return tcp(_that.field0);case SshError_Handshake() when handshake != null:
@@ -175,7 +184,10 @@ return timeout();case SshError_Cancelled() when cancelled != null:
 return cancelled();case SshError_Io() when io != null:
 return io(_that.field0);case SshError_SessionClosed() when sessionClosed != null:
 return sessionClosed();case SshError_ChannelClosed() when channelClosed != null:
-return channelClosed();case SshError_Internal() when internal != null:
+return channelClosed();case SshError_ChannelBusy() when channelBusy != null:
+return channelBusy();case SshError_WriteTooLarge() when writeTooLarge != null:
+return writeTooLarge(_that.limit,_that.requested);case SshError_BudgetWouldBlock() when budgetWouldBlock != null:
+return budgetWouldBlock();case SshError_Internal() when internal != null:
 return internal(_that.field0);case _:
   return orElse();
 
@@ -194,7 +206,7 @@ return internal(_that.field0);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String field0)  tcp,required TResult Function( String field0)  handshake,required TResult Function( String field0)  handshakeOrder,required TResult Function( String field0)  auth,required TResult Function( String field0)  privateKey,required TResult Function( String expected,  String actual)  hostKeyMismatch,required TResult Function()  hostKeyRejected,required TResult Function()  hostKeyUnverified,required TResult Function()  tunnelRefused,required TResult Function()  timeout,required TResult Function()  cancelled,required TResult Function( String field0)  io,required TResult Function()  sessionClosed,required TResult Function()  channelClosed,required TResult Function( String field0)  internal,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String field0)  tcp,required TResult Function( String field0)  handshake,required TResult Function( String field0)  handshakeOrder,required TResult Function( String field0)  auth,required TResult Function( String field0)  privateKey,required TResult Function( String expected,  String actual)  hostKeyMismatch,required TResult Function()  hostKeyRejected,required TResult Function()  hostKeyUnverified,required TResult Function()  tunnelRefused,required TResult Function()  timeout,required TResult Function()  cancelled,required TResult Function( String field0)  io,required TResult Function()  sessionClosed,required TResult Function()  channelClosed,required TResult Function()  channelBusy,required TResult Function( BigInt limit,  BigInt requested)  writeTooLarge,required TResult Function()  budgetWouldBlock,required TResult Function( String field0)  internal,}) {final _that = this;
 switch (_that) {
 case SshError_Tcp():
 return tcp(_that.field0);case SshError_Handshake():
@@ -210,7 +222,10 @@ return timeout();case SshError_Cancelled():
 return cancelled();case SshError_Io():
 return io(_that.field0);case SshError_SessionClosed():
 return sessionClosed();case SshError_ChannelClosed():
-return channelClosed();case SshError_Internal():
+return channelClosed();case SshError_ChannelBusy():
+return channelBusy();case SshError_WriteTooLarge():
+return writeTooLarge(_that.limit,_that.requested);case SshError_BudgetWouldBlock():
+return budgetWouldBlock();case SshError_Internal():
 return internal(_that.field0);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -225,7 +240,7 @@ return internal(_that.field0);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String field0)?  tcp,TResult? Function( String field0)?  handshake,TResult? Function( String field0)?  handshakeOrder,TResult? Function( String field0)?  auth,TResult? Function( String field0)?  privateKey,TResult? Function( String expected,  String actual)?  hostKeyMismatch,TResult? Function()?  hostKeyRejected,TResult? Function()?  hostKeyUnverified,TResult? Function()?  tunnelRefused,TResult? Function()?  timeout,TResult? Function()?  cancelled,TResult? Function( String field0)?  io,TResult? Function()?  sessionClosed,TResult? Function()?  channelClosed,TResult? Function( String field0)?  internal,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String field0)?  tcp,TResult? Function( String field0)?  handshake,TResult? Function( String field0)?  handshakeOrder,TResult? Function( String field0)?  auth,TResult? Function( String field0)?  privateKey,TResult? Function( String expected,  String actual)?  hostKeyMismatch,TResult? Function()?  hostKeyRejected,TResult? Function()?  hostKeyUnverified,TResult? Function()?  tunnelRefused,TResult? Function()?  timeout,TResult? Function()?  cancelled,TResult? Function( String field0)?  io,TResult? Function()?  sessionClosed,TResult? Function()?  channelClosed,TResult? Function()?  channelBusy,TResult? Function( BigInt limit,  BigInt requested)?  writeTooLarge,TResult? Function()?  budgetWouldBlock,TResult? Function( String field0)?  internal,}) {final _that = this;
 switch (_that) {
 case SshError_Tcp() when tcp != null:
 return tcp(_that.field0);case SshError_Handshake() when handshake != null:
@@ -241,7 +256,10 @@ return timeout();case SshError_Cancelled() when cancelled != null:
 return cancelled();case SshError_Io() when io != null:
 return io(_that.field0);case SshError_SessionClosed() when sessionClosed != null:
 return sessionClosed();case SshError_ChannelClosed() when channelClosed != null:
-return channelClosed();case SshError_Internal() when internal != null:
+return channelClosed();case SshError_ChannelBusy() when channelBusy != null:
+return channelBusy();case SshError_WriteTooLarge() when writeTooLarge != null:
+return writeTooLarge(_that.limit,_that.requested);case SshError_BudgetWouldBlock() when budgetWouldBlock != null:
+return budgetWouldBlock();case SshError_Internal() when internal != null:
 return internal(_that.field0);case _:
   return null;
 
@@ -946,6 +964,142 @@ int get hashCode => runtimeType.hashCode;
 @override
 String toString() {
     return 'SshError.channelClosed()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class SshError_ChannelBusy extends SshError {
+  const SshError_ChannelBusy(): super._();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SshError_ChannelBusy);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'SshError.channelBusy()';
+}
+
+
+}
+
+
+
+
+/// @nodoc
+
+
+class SshError_WriteTooLarge extends SshError {
+  const SshError_WriteTooLarge({required this.limit, required this.requested}): super._();
+  
+
+/// Largest accepted block, in bytes.
+ final  BigInt limit;
+/// Size the caller asked for, in bytes.
+ final  BigInt requested;
+
+/// Create a copy of SshError
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$SshError_WriteTooLargeCopyWith<SshError_WriteTooLarge> get copyWith => _$SshError_WriteTooLargeCopyWithImpl<SshError_WriteTooLarge>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SshError_WriteTooLarge&&(identical(other.limit, limit) || other.limit == limit)&&(identical(other.requested, requested) || other.requested == requested));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,limit,requested);
+}
+
+@override
+String toString() {
+    return 'SshError.writeTooLarge(limit: $limit, requested: $requested)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $SshError_WriteTooLargeCopyWith<$Res> implements $SshErrorCopyWith<$Res> {
+  factory $SshError_WriteTooLargeCopyWith(SshError_WriteTooLarge value, $Res Function(SshError_WriteTooLarge) _then) = _$SshError_WriteTooLargeCopyWithImpl;
+@useResult
+$Res call({
+ BigInt limit, BigInt requested
+});
+
+
+
+
+}
+/// @nodoc
+class _$SshError_WriteTooLargeCopyWithImpl<$Res>
+    implements $SshError_WriteTooLargeCopyWith<$Res> {
+  _$SshError_WriteTooLargeCopyWithImpl(this._self, this._then);
+
+  final SshError_WriteTooLarge _self;
+  final $Res Function(SshError_WriteTooLarge) _then;
+
+/// Create a copy of SshError
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? limit = null,Object? requested = null,}) {
+  return _then(SshError_WriteTooLarge(
+limit: null == limit ? _self.limit : limit // ignore: cast_nullable_to_non_nullable
+as BigInt,requested: null == requested ? _self.requested : requested // ignore: cast_nullable_to_non_nullable
+as BigInt,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class SshError_BudgetWouldBlock extends SshError {
+  const SshError_BudgetWouldBlock(): super._();
+  
+
+
+
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SshError_BudgetWouldBlock);
+}
+
+
+@override
+int get hashCode => runtimeType.hashCode;
+
+@override
+String toString() {
+    return 'SshError.budgetWouldBlock()';
 }
 
 

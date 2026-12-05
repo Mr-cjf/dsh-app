@@ -128,6 +128,24 @@ sealed class SshError with _$SshError implements FrbException {
   /// The channel does not exist or was already closed.
   const factory SshError.channelClosed() = SshError_ChannelClosed;
 
+  /// Another read already holds this channel. At most one reader may wait on
+  /// a channel at a time so frames are never handed out twice.
+  const factory SshError.channelBusy() = SshError_ChannelBusy;
+
+  /// A write block was larger than [`budget::WRITE_BLOCK_MAX`].
+  const factory SshError.writeTooLarge({
+    /// Largest accepted block, in bytes.
+    required BigInt limit,
+
+    /// Size the caller asked for, in bytes.
+    required BigInt requested,
+  }) = SshError_WriteTooLarge;
+
+  /// The bounded write budget has no room for this block right now. Wait for
+  /// [`crate::ssh::write_wait`] to report readiness instead of retrying in a
+  /// loop.
+  const factory SshError.budgetWouldBlock() = SshError_BudgetWouldBlock;
+
   /// An internal invariant failed: a bug in this crate, or a request that
   /// no longer matches any live session (expired decision, stale id).
   const factory SshError.internal(String field0) = SshError_Internal;

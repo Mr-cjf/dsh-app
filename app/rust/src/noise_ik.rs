@@ -1283,7 +1283,7 @@ mod tests {
             .resolve_dh(&DHChoice::Curve25519)
             .expect("curve25519 resolver");
         dh.set(&golden.initiator_ephemeral);
-        let mut wrapped = RejectZeroDh { inner: dh };
+        let wrapped = RejectZeroDh { inner: dh };
 
         let all_zero = [0u8; DH_LEN];
         let mut one = [0u8; DH_LEN];

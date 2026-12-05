@@ -8,6 +8,25 @@ import '../ssh.dart';
 import '../ssh/channel.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
+// These functions are ignored because they are not marked as `pub`: `take`, `token`
+
+/// Parse and decrypt a private key for [`ssh_authenticate_prepared_public_key`].
+///
+/// Plain (neither `async` nor `sync`): flutter_rust_bridge runs it on its worker
+/// pool, never on the async runtime, and the parse is bounded CPU work. Await
+/// this before opening the connection — the parsed signer is what the later
+/// authentication consumes, so the PEM is not parsed behind the socket.
+///
+/// Fails with [`SshError::PrivateKey`]; the message never contains the key or
+/// the passphrase.
+Future<SshPreparedKey> sshPreparePrivateKey({
+  required String privateKeyPem,
+  String? passphrase,
+}) => RustLib.instance.api.crateApiSshApiSshPreparePrivateKey(
+  privateKeyPem: privateKeyPem,
+  passphrase: passphrase,
+);
+
 /// Connect, run version exchange and key exchange, and stop at the server's
 /// host key. The returned request must be answered with
 /// [`ssh_host_key_decision`]; no authentication message is sent before that.
@@ -16,11 +35,30 @@ Future<HostKeyRequest> sshBeginHostKey({
   required int port,
   required BigInt connectTimeoutMs,
   required BigInt handshakeTimeoutMs,
+  required SshCancel cancel,
 }) => RustLib.instance.api.crateApiSshApiSshBeginHostKey(
   host: host,
   port: port,
   connectTimeoutMs: connectTimeoutMs,
   handshakeTimeoutMs: handshakeTimeoutMs,
+  cancel: cancel,
+);
+
+/// [`ssh_begin_host_key`] with compression chosen by the caller.
+Future<HostKeyRequest> sshBeginHostKeyWith({
+  required String host,
+  required int port,
+  required BigInt connectTimeoutMs,
+  required BigInt handshakeTimeoutMs,
+  required bool compress,
+  required SshCancel cancel,
+}) => RustLib.instance.api.crateApiSshApiSshBeginHostKeyWith(
+  host: host,
+  port: port,
+  connectTimeoutMs: connectTimeoutMs,
+  handshakeTimeoutMs: handshakeTimeoutMs,
+  compress: compress,
+  cancel: cancel,
 );
 
 /// Read the server's host key and drop the connection without authenticating.
@@ -29,11 +67,30 @@ Future<HostKeyInfo> sshProbeHostKey({
   required int port,
   required BigInt connectTimeoutMs,
   required BigInt handshakeTimeoutMs,
+  required SshCancel cancel,
 }) => RustLib.instance.api.crateApiSshApiSshProbeHostKey(
   host: host,
   port: port,
   connectTimeoutMs: connectTimeoutMs,
   handshakeTimeoutMs: handshakeTimeoutMs,
+  cancel: cancel,
+);
+
+/// [`ssh_probe_host_key`] with compression chosen by the caller.
+Future<HostKeyInfo> sshProbeHostKeyWith({
+  required String host,
+  required int port,
+  required BigInt connectTimeoutMs,
+  required BigInt handshakeTimeoutMs,
+  required bool compress,
+  required SshCancel cancel,
+}) => RustLib.instance.api.crateApiSshApiSshProbeHostKeyWith(
+  host: host,
+  port: port,
+  connectTimeoutMs: connectTimeoutMs,
+  handshakeTimeoutMs: handshakeTimeoutMs,
+  compress: compress,
+  cancel: cancel,
 );
 
 /// Answer the host-key prompt. `allow = false` closes the attempt and fails
@@ -43,10 +100,12 @@ Future<void> sshHostKeyDecision({
   required BigInt requestId,
   required BigInt kexId,
   required bool allow,
+  required SshCancel cancel,
 }) => RustLib.instance.api.crateApiSshApiSshHostKeyDecision(
   requestId: requestId,
   kexId: kexId,
   allow: allow,
+  cancel: cancel,
 );
 
 /// Authenticate with a password. The server may answer through
@@ -58,70 +117,140 @@ Future<void> sshAuthenticatePassword({
   required String username,
   required String password,
   required BigInt timeoutMs,
+  required SshCancel cancel,
 }) => RustLib.instance.api.crateApiSshApiSshAuthenticatePassword(
   sessionId: sessionId,
   username: username,
   password: password,
   timeoutMs: timeoutMs,
+  cancel: cancel,
 );
 
-/// Authenticate with a PEM private key and an optional passphrase.
+/// Authenticate with a key prepared by [`ssh_prepare_private_key`].
 ///
-/// The key is parsed and decrypted before any request is sent, so a bad key
-/// fails with [`SshError::PrivateKey`] without touching the connection. The
-/// error text never contains the key or the passphrase.
-Future<void> sshAuthenticatePublicKey({
+/// The signer is consumed here: a second call with the same handle fails with
+/// [`SshError::HandshakeOrder`] and never parses the PEM again.
+Future<void> sshAuthenticatePreparedPublicKey({
   required BigInt sessionId,
   required String username,
-  required String privateKeyPem,
-  String? passphrase,
+  required SshPreparedKey key,
   required BigInt timeoutMs,
-}) => RustLib.instance.api.crateApiSshApiSshAuthenticatePublicKey(
+  required SshCancel cancel,
+}) => RustLib.instance.api.crateApiSshApiSshAuthenticatePreparedPublicKey(
   sessionId: sessionId,
   username: username,
-  privateKeyPem: privateKeyPem,
-  passphrase: passphrase,
+  key: key,
   timeoutMs: timeoutMs,
+  cancel: cancel,
 );
 
 /// Open an exec channel and send `command`. The open honours `timeout_ms`;
-/// the returned id stays valid until [`ssh_channel_close`] or [`ssh_close`].
+/// the returned id stays valid until [`ssh_channel_release`] or [`ssh_close`].
 Future<BigInt> sshOpenExec({
   required BigInt sessionId,
   required String command,
   required BigInt timeoutMs,
+  required SshCancel cancel,
 }) => RustLib.instance.api.crateApiSshApiSshOpenExec(
   sessionId: sessionId,
   command: command,
   timeoutMs: timeoutMs,
+  cancel: cancel,
 );
 
-/// Read one event from a channel. `max_bytes` is clamped to `1..=65536`.
+/// Open a direct-tcpip channel. The origin port is reported as 0 (this client
+/// does not listen for the forwarded connection). The open honours
+/// `timeout_ms`.
+Future<BigInt> sshOpenDirectTcpip({
+  required BigInt sessionId,
+  required String targetHost,
+  required int targetPort,
+  required String originHost,
+  required BigInt timeoutMs,
+  required SshCancel cancel,
+}) => RustLib.instance.api.crateApiSshApiSshOpenDirectTcpip(
+  sessionId: sessionId,
+  targetHost: targetHost,
+  targetPort: targetPort,
+  originHost: originHost,
+  timeoutMs: timeoutMs,
+  cancel: cancel,
+);
+
+/// Take the next event for one channel. `max_bytes` is clamped to `1..=65536`.
 ///
 /// Events arrive in this order: stdout bytes, then stderr bytes, then the exit
-/// status, then [`ChannelEvent::Eof`], then [`ChannelEvent::Close`]. stderr is
-/// drained after stdout ends. A closed channel fails with
-/// [`SshError::ChannelClosed`]. The read has no deadline: `puressh` 0.2.9 has
-/// no non-blocking channel read, so a silent channel keeps this call waiting.
+/// status, then [`ChannelEvent::Eof`], then [`ChannelEvent::Close`]. A closed
+/// channel fails with [`SshError::ChannelClosed`]. The wait has no deadline of
+/// its own: only `cancel` (or the session ending) ends it. Cancelling does not
+/// consume an event, so the next read still returns the same frame.
 Future<ChannelEvent> sshChannelRead({
   required BigInt sessionId,
   required BigInt channelId,
   required int maxBytes,
+  required SshCancel cancel,
 }) => RustLib.instance.api.crateApiSshApiSshChannelRead(
   sessionId: sessionId,
   channelId: channelId,
   maxBytes: maxBytes,
+  cancel: cancel,
 );
 
-/// Write bytes to a channel, respecting SSH flow-control credit.
-Future<void> sshChannelWrite({
+/// Reserve write budget for one block. Synchronous: it must run before the
+/// payload is copied across the boundary, so an oversized or over-budget write
+/// is refused without allocating. `len` must be `<= ssh_max_write_bytes()` and
+/// must equal the length later passed to [`ssh_write_submit`].
+///
+/// Fails with [`SshError::WriteTooLarge`] when the block exceeds the maximum and
+/// with [`SshError::BudgetWouldBlock`] when there is no room right now; use
+/// [`ssh_write_reserve_wait`] to wait for room instead.
+SshWritePermit sshWriteReserve({
   required BigInt sessionId,
   required BigInt channelId,
-  required List<int> data,
-}) => RustLib.instance.api.crateApiSshApiSshChannelWrite(
+  required BigInt len,
+}) => RustLib.instance.api.crateApiSshApiSshWriteReserve(
   sessionId: sessionId,
   channelId: channelId,
+  len: len,
+);
+
+/// [`ssh_write_reserve`], waiting for budget room on `cancel` instead of
+/// failing with [`SshError::BudgetWouldBlock`].
+Future<SshWritePermit> sshWriteReserveWait({
+  required BigInt sessionId,
+  required BigInt channelId,
+  required BigInt len,
+  required SshCancel cancel,
+}) => RustLib.instance.api.crateApiSshApiSshWriteReserveWait(
+  sessionId: sessionId,
+  channelId: channelId,
+  len: len,
+  cancel: cancel,
+);
+
+/// Submit the reserved block. Synchronous, and it copies `data` at the call:
+/// `data.len()` must equal the length the permit was reserved for, so the copy
+/// is bounded by [`ssh_max_write_bytes`] and never by what Dart happens to send.
+///
+/// The permit is claimed here; a second submit with the same permit fails.
+///
+/// Cancelling [`ssh_write_wait`] only withdraws that wait: bytes the session
+/// already accepted are not lost.
+void sshWriteSubmit({
+  required SshWritePermit permit,
+  required List<int> data,
+}) => RustLib.instance.api.crateApiSshApiSshWriteSubmit(
+  permit: permit,
   data: data,
+);
+
+/// Wait until the submitted block was accepted by the server.
+Future<void> sshWriteWait({
+  required SshWritePermit permit,
+  required SshCancel cancel,
+}) => RustLib.instance.api.crateApiSshApiSshWriteWait(
+  permit: permit,
+  cancel: cancel,
 );
 
 /// Send EOF without closing the channel: the remote can still send its
@@ -130,9 +259,11 @@ Future<void> sshChannelWrite({
 Future<void> sshChannelSendEof({
   required BigInt sessionId,
   required BigInt channelId,
+  required SshCancel cancel,
 }) => RustLib.instance.api.crateApiSshApiSshChannelSendEof(
   sessionId: sessionId,
   channelId: channelId,
+  cancel: cancel,
 );
 
 /// Close a channel. Closing an already removed channel fails with
@@ -140,40 +271,120 @@ Future<void> sshChannelSendEof({
 Future<void> sshChannelClose({
   required BigInt sessionId,
   required BigInt channelId,
+  required SshCancel cancel,
 }) => RustLib.instance.api.crateApiSshApiSshChannelClose(
+  sessionId: sessionId,
+  channelId: channelId,
+  cancel: cancel,
+);
+
+/// Drop a channel from the registry. Synchronous and final: nothing can address
+/// the channel afterwards.
+void sshChannelRelease({
+  required BigInt sessionId,
+  required BigInt channelId,
+}) => RustLib.instance.api.crateApiSshApiSshChannelRelease(
   sessionId: sessionId,
   channelId: channelId,
 );
 
-/// Open a direct-tcpip channel. The origin port is reported as 0 (this client
-/// does not listen for the forwarded connection). The open honours
-/// `timeout_ms`. A server refusal has no recoverable reason code with
-/// `puressh` 0.2.9 (the high-level open discards `SSH_MSG_CHANNEL_OPEN_FAILURE`'s
-/// reason), so it is reported as [`SshError::Internal`], not
-/// [`SshError::TunnelRefused`].
-Future<BigInt> sshOpenDirectTcpip({
+/// Wait for the channel to close and report its exit status, if the server sent
+/// one.
+///
+/// Safe to call after [`ssh_channel_read`] already returned `Close`: the status
+/// is kept, not consumed, and a late wait after session teardown still reports
+/// it because the queue survives until [`ssh_channel_release`].
+Future<int?> sshChannelWaitClosed({
   required BigInt sessionId,
-  required String targetHost,
-  required int targetPort,
-  required String originHost,
-  required BigInt timeoutMs,
-}) => RustLib.instance.api.crateApiSshApiSshOpenDirectTcpip(
+  required BigInt channelId,
+  required SshCancel cancel,
+}) => RustLib.instance.api.crateApiSshApiSshChannelWaitClosed(
   sessionId: sessionId,
-  targetHost: targetHost,
-  targetPort: targetPort,
-  originHost: originHost,
-  timeoutMs: timeoutMs,
+  channelId: channelId,
+  cancel: cancel,
+);
+
+/// Wait for the session to end and report its first terminal cause.
+///
+/// The cause is persistent: a second wait returns the same one, and a wait that
+/// starts after the session already ended returns at once instead of failing
+/// with [`SshError::SessionClosed`].
+Future<SshSessionTerminal> sshSessionWaitClosed({
+  required BigInt sessionId,
+  required SshCancel cancel,
+}) => RustLib.instance.api.crateApiSshApiSshSessionWaitClosed(
+  sessionId: sessionId,
+  cancel: cancel,
 );
 
 /// Send a keepalive global request and wait for the server's reply. A reply —
 /// success, or the failure OpenSSH sends because it does not know the request —
 /// proves the connection is alive. `timeout_ms` bounds the wait.
-Future<void> sshPing({required BigInt sessionId, required BigInt timeoutMs}) =>
-    RustLib.instance.api.crateApiSshApiSshPing(
-      sessionId: sessionId,
-      timeoutMs: timeoutMs,
+Future<void> sshPing({
+  required BigInt sessionId,
+  required BigInt timeoutMs,
+  required SshCancel cancel,
+}) => RustLib.instance.api.crateApiSshApiSshPing(
+  sessionId: sessionId,
+  timeoutMs: timeoutMs,
+  cancel: cancel,
+);
+
+/// Close a session and stop its actor. Idempotent, and it releases every
+/// blocked read, wait and pending reply with one terminal cause. It does not
+/// remove the registry entry; call [`ssh_session_release`] for that.
+///
+/// `cancel` only withdraws this wait — the teardown it triggered still runs.
+Future<void> sshClose({required BigInt requestId, required SshCancel cancel}) =>
+    RustLib.instance.api.crateApiSshApiSshClose(
+      requestId: requestId,
+      cancel: cancel,
     );
 
-/// Close a session. Idempotent.
-Future<void> sshClose({required BigInt requestId}) =>
-    RustLib.instance.api.crateApiSshApiSshClose(requestId: requestId);
+/// Remove a session from the registry and stop its actor. Synchronous: this is
+/// the only path that frees the id, and nothing can address it afterwards.
+void sshSessionRelease({required BigInt sessionId}) =>
+    RustLib.instance.api.crateApiSshApiSshSessionRelease(sessionId: sessionId);
+
+/// Bytes one [`ssh_write_reserve`] may carry. Larger blocks must be split.
+BigInt sshMaxWriteBytes() =>
+    RustLib.instance.api.crateApiSshApiSshMaxWriteBytes();
+
+// Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshCancel>>
+abstract class SshCancel implements RustOpaqueInterface {
+  /// Cancel every wait that uses this token. Idempotent.
+  void cancel();
+
+  static Future<SshCancel> default_() =>
+      RustLib.instance.api.crateApiSshApiSshCancelDefault();
+
+  /// Whether [`cancel`](Self::cancel) was already called.
+  bool isCancelled();
+
+  /// A fresh, uncancelled token.
+  factory SshCancel() => RustLib.instance.api.crateApiSshApiSshCancelNew();
+}
+
+// Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshPreparedKey>>
+abstract class SshPreparedKey implements RustOpaqueInterface {}
+
+// Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SshWritePermit>>
+abstract class SshWritePermit implements RustOpaqueInterface {}
+
+/// How a session ended, as the first terminal cause it observed.
+class SshSessionTerminal {
+  /// Terminal cause; repeated waits report the same one.
+  final SshError cause;
+
+  const SshSessionTerminal({required this.cause});
+
+  @override
+  int get hashCode => cause.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SshSessionTerminal &&
+          runtimeType == other.runtimeType &&
+          cause == other.cause;
+}

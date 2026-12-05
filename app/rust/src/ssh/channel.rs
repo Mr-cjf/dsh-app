@@ -1,354 +1,346 @@
-//! Channel data plane for exec and direct-tcpip.
+//! Per-channel event queues.
 //!
-//! Events are delivered one call at a time. A channel reports stdout until
-//! that stream ends, then stderr, then the exit status (waiting for the remote
-//! close when the server sends none), then [`ChannelEvent::Eof`] and finally
-//! [`ChannelEvent::Close`]. stderr is therefore drained after stdout: a
-//! process that fills both pipes at once can block on stderr while this side
-//! is still reading stdout, the same trade-off a single-threaded reader has.
-//! Reads are bounded by `max_bytes`; the channel never buffers more than one
-//! socket-sized chunk.
+//! Every channel owns one bounded queue. `Data` and `ExtendedData` frames go
+//! into the same queue in arrival order, distinguished by the `Stdout` /
+//! `Stderr` tag, so the reader never has to drain one stream before the other.
+//! Window credit is returned only when a consumer takes bytes out of the queue
+//! (see [`pop_async`](ChannelQueue::pop_async)), which is what keeps a paused
+//! tunnel from buffering without bound: once the queue is full the actor stops
+//! reading the socket and TCP back-pressure does the rest.
 //!
-//! `puressh` 0.2.9's [`OwnedChannelStream`] has no non-blocking read and its
-//! socket timeout only makes the internal pump release its lock, so a read
-//! that sees no data keeps waiting. Read timeouts are not implementable with
-//! this API; channel *opens* do honour `timeout`.
-//!
-//! A server refusal of `direct-tcpip` carries a reason code on the wire, but
-//! `puressh`'s high-level open discards it (`open_failed_msg` in
-//! `shared.rs:1498` returns one fixed string), so a refusal is reported as
-//! [`SshError::Internal`] rather than [`SshError::TunnelRefused`].
-//! [`map_open_failure`] keeps the reason mapping ready for a lower-level open.
+//! The queue is the one place a reader waits without touching the actor thread:
+//! a read subscribes to [`ChannelQueue::ready`] and parks on a Tokio future, so
+//! an idle read costs no FFI worker and no actor command. Waking is a plain
+//! counter bump, published under the queue lock, so a wakeup that races the
+//! subscription is never lost.
 
-use std::collections::HashMap;
-use std::io::{self, Read};
-use std::sync::{Arc, Mutex, MutexGuard};
-use std::time::Duration;
+use std::collections::VecDeque;
+use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
+use std::sync::{Arc, Mutex};
 
-use puressh::shared::{OwnedChannelStream, SharedClient};
+use tokio::sync::watch;
 
-use super::session;
-use super::SshError;
+use crate::ssh::cancel::Cancel;
+use crate::ssh::SshError;
 
-/// One event read from a channel.
+/// Bytes held per channel before the socket read is paused.
+pub(crate) const DEFAULT_QUEUE_BYTES: usize = 256 * 1024;
+
+/// One item of the channel output stream.
+///
+/// The variant names and field names are part of the generated FRB bridge and
+/// must not change.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ChannelEvent {
-    /// Bytes from the channel's stdout stream.
-    Stdout {
-        /// Payload of this read; at most the requested maximum size.
-        data: Vec<u8>,
-    },
-    /// Bytes from the channel's stderr stream.
-    Stderr {
-        /// Payload of this read; at most the requested maximum size.
-        data: Vec<u8>,
-    },
-    /// The remote process exited.
-    ExitStatus {
-        /// Exit status reported by the server.
-        status: u32,
-    },
-    /// The server will send no more data on this channel.
+    Stdout { data: Vec<u8> },
+    Stderr { data: Vec<u8> },
+    ExitStatus { status: u32 },
     Eof,
-    /// The channel is gone. The next read fails with
-    /// [`SshError::ChannelClosed`].
     Close,
 }
 
-/// One opened channel. The stream is behind its own lock so a blocking stdout
-/// read does not hold the session lock; writes go through the shared client
-/// and do not contend with the reader.
-pub(crate) struct ChannelHandle {
-    stream: Arc<Mutex<OwnedChannelStream>>,
-    shared: SharedClient,
-    remote: u32,
-    progress: Mutex<ChannelProgress>,
+/// Clamp a caller supplied read size to something the bridge can carry.
+pub(crate) fn bounded_len(max_bytes: u32) -> usize {
+    max_bytes.clamp(1, 64 * 1024) as usize
 }
 
-impl ChannelHandle {
-    fn new(stream: OwnedChannelStream, shared: SharedClient) -> Self {
-        let remote = stream.channel_id();
-        Self {
-            stream: Arc::new(Mutex::new(stream)),
-            shared,
-            remote,
-            progress: Mutex::new(ChannelProgress::default()),
-        }
-    }
-
-    fn lock_stream(&self) -> MutexGuard<'_, OwnedChannelStream> {
-        self.stream
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
-    }
-
-    fn lock_progress(&self) -> MutexGuard<'_, ChannelProgress> {
-        self.progress
-            .lock()
-            .unwrap_or_else(|poisoned| poisoned.into_inner())
+pub(crate) fn weight(event: &ChannelEvent) -> usize {
+    match event {
+        ChannelEvent::Stdout { data } | ChannelEvent::Stderr { data } => data.len(),
+        ChannelEvent::ExitStatus { .. } | ChannelEvent::Eof | ChannelEvent::Close => 0,
     }
 }
 
-pub(crate) fn channel_from(
-    channels: &HashMap<u64, Arc<ChannelHandle>>,
-    channel_id: u64,
-) -> Result<Arc<ChannelHandle>, SshError> {
-    channels
-        .get(&channel_id)
-        .cloned()
-        .ok_or(SshError::ChannelClosed)
-}
-
-#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
-struct ChannelProgress {
-    stdout_done: bool,
-    stderr_done: bool,
-    exit_reported: bool,
-    eof_reported: bool,
-    close_reported: bool,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum ChannelStep {
-    ReadStdout,
-    ReadStderr,
-    CheckExit,
-    EmitEof,
-    EmitClose,
-    Closed,
-}
-
-/// The one legal order: stdout, stderr, exit status, EOF, close. Once close
-/// has been reported every further read is an error.
-fn next_step(progress: &ChannelProgress) -> ChannelStep {
-    if progress.close_reported {
-        return ChannelStep::Closed;
-    }
-    if !progress.stdout_done {
-        return ChannelStep::ReadStdout;
-    }
-    if !progress.stderr_done {
-        return ChannelStep::ReadStderr;
-    }
-    if !progress.exit_reported {
-        return ChannelStep::CheckExit;
-    }
-    if !progress.eof_reported {
-        return ChannelStep::EmitEof;
-    }
-    ChannelStep::EmitClose
-}
-
-fn bounded_len(max_bytes: u32) -> usize {
-    const MAX_READ_BYTES: u32 = 64 * 1024;
-    max_bytes.clamp(1, MAX_READ_BYTES) as usize
-}
-
-/// Map an SSH channel-open failure reason to the public error.
+/// Wakes the actor thread for work the command queue cannot carry: window
+/// credit a reader returned, or a channel closing.
 ///
-/// `SSH_OPEN_CONNECT_FAILED` (2) is the server reporting that its own TCP
-/// connect failed; that is the only reason a `direct-tcpip` caller can act on.
-/// `puressh` 0.2.9's high-level open drops the reason before this crate can see
-/// it, so this mapping is not wired into the data plane yet.
-#[allow(dead_code)]
-pub(crate) fn map_open_failure(reason: u32) -> SshError {
-    match reason {
-        2 => SshError::TunnelRefused,
-        other => SshError::Internal(format!("channel open failed with reason {other}")),
+/// The flag is coalesced: many reads between two actor turns become one wakeup,
+/// so the shutdown path can never queue behind a stream of credit commands.
+#[derive(Default)]
+pub(crate) struct Wake {
+    pending: Mutex<bool>,
+    cv: std::sync::Condvar,
+}
+
+impl Wake {
+    pub(crate) fn notify(&self) {
+        let mut pending = self.pending.lock().unwrap_or_else(|p| p.into_inner());
+        *pending = true;
+        self.cv.notify_all();
+    }
+
+    /// Wait up to `timeout`, or return at once if a wakeup is already pending.
+    ///
+    /// The flag is cleared on return, so the next actor turn re-evaluates its
+    /// own state instead of spinning on a stale notification.
+    pub(crate) fn wait_timeout(&self, timeout: std::time::Duration) {
+        let mut pending = self.pending.lock().unwrap_or_else(|p| p.into_inner());
+        if !*pending {
+            let (guard, _) = self
+                .cv
+                .wait_timeout(pending, timeout)
+                .unwrap_or_else(|p| p.into_inner());
+            pending = guard;
+        }
+        *pending = false;
     }
 }
 
-/// Open an exec channel and send `command`. The open honours `timeout`; the
-/// channel stays registered until [`channel_close`] or the session closes.
-pub fn open_exec(session_id: u64, command: &str, timeout: Duration) -> Result<u64, SshError> {
-    let session = session::session_handle(session_id)?;
-    let (shared, handshake_timeout) = {
-        let session = session::lock_session(&session);
-        (session.shared()?, session.handshake_timeout())
-    };
-    shared
-        .set_read_timeout(Some(nonzero(timeout)))
-        .map_err(map_open_error)?;
-    let opened = shared.exec_stream(command);
-    let restored = shared.set_read_timeout(Some(handshake_timeout));
-    let stream = opened.map_err(map_open_error)?;
-    restored.map_err(map_open_error)?;
-    register_channel(&session, stream, shared)
+pub(crate) struct ChannelQueue {
+    inner: Mutex<QueueInner>,
+    /// Bumped on every push and on close: readers subscribe, then re-check.
+    ready: watch::Sender<u64>,
+    /// One reader at a time per channel, released on drop or cancellation.
+    reader_taken: AtomicBool,
+    /// Window credit a consumer took but the actor has not sent yet.
+    consumed: AtomicU32,
+    /// Present when this queue is wired to an actor thread.
+    wake: Option<Arc<Wake>>,
 }
 
-/// Open a direct-tcpip channel to `target_host:target_port`. The origin is
-/// reported as `origin_host:0` because this client never listens for the
-/// forwarded connection. A refusal has no recoverable reason code with
-/// `puressh` 0.2.9; see the module note.
-pub fn open_direct_tcpip(
-    session_id: u64,
-    target_host: &str,
-    target_port: u16,
-    origin_host: &str,
-    timeout: Duration,
-) -> Result<u64, SshError> {
-    let session = session::session_handle(session_id)?;
-    let (shared, handshake_timeout) = {
-        let session = session::lock_session(&session);
-        (session.shared()?, session.handshake_timeout())
-    };
-    shared
-        .set_read_timeout(Some(nonzero(timeout)))
-        .map_err(map_open_error)?;
-    let opened = shared.open_direct_tcpip(target_host, target_port, origin_host, 0);
-    let restored = shared.set_read_timeout(Some(handshake_timeout));
-    let stream = opened.map_err(map_open_error)?;
-    restored.map_err(map_open_error)?;
-    register_channel(&session, stream, shared)
+struct QueueInner {
+    events: VecDeque<ChannelEvent>,
+    bytes: usize,
+    limit: usize,
+    /// No further event will be produced; readers drain what is left and then
+    /// get `ChannelClosed`.
+    closed: bool,
+    /// The terminal `Close` event is enqueued at most once.
+    close_pushed: bool,
+    /// Last exit status seen, kept after the queue drains so a late
+    /// `wait_closed` can still report it.
+    exit_status: Option<u32>,
 }
 
-fn register_channel(
-    session: &Arc<Mutex<session::SshSession>>,
-    stream: OwnedChannelStream,
-    shared: SharedClient,
-) -> Result<u64, SshError> {
-    let handle = Arc::new(ChannelHandle::new(stream, shared));
-    let mut session = session::lock_session(session);
-    session.insert_channel(handle)
-}
+impl ChannelQueue {
+    pub(crate) fn new() -> Self {
+        Self::with_limit(DEFAULT_QUEUE_BYTES)
+    }
 
-/// Read one event. `max_bytes` is clamped to `1..=65536`, so every payload is
-/// bounded; a closed channel fails with [`SshError::ChannelClosed`].
-pub fn channel_read(
-    session_id: u64,
-    channel_id: u64,
-    max_bytes: u32,
-) -> Result<ChannelEvent, SshError> {
-    let handle = lookup_channel(session_id, channel_id)?;
-    let mut stream = handle.lock_stream();
-    let mut progress = handle.lock_progress();
-    let mut buffer = vec![0u8; bounded_len(max_bytes)];
-    loop {
-        match next_step(&progress) {
-            ChannelStep::ReadStdout => {
-                let read = stream.read(&mut buffer).map_err(map_io)?;
-                if read == 0 {
-                    progress.stdout_done = true;
-                    continue;
-                }
-                return Ok(ChannelEvent::Stdout {
-                    data: buffer[..read].to_vec(),
-                });
-            }
-            ChannelStep::ReadStderr => {
-                let read = stream.read_stderr(&mut buffer).map_err(map_io)?;
-                if read == 0 {
-                    progress.stderr_done = true;
-                    continue;
-                }
-                return Ok(ChannelEvent::Stderr {
-                    data: buffer[..read].to_vec(),
-                });
-            }
-            ChannelStep::CheckExit => {
-                let status = match stream.exit_status() {
-                    Some(status) => Some(status),
-                    None => stream.wait_exit_status(None),
-                };
-                progress.exit_reported = true;
-                if let Some(status) = status {
-                    return Ok(ChannelEvent::ExitStatus {
-                        status: status as u32,
-                    });
-                }
-            }
-            ChannelStep::EmitEof => {
-                progress.eof_reported = true;
-                return Ok(ChannelEvent::Eof);
-            }
-            ChannelStep::EmitClose => {
-                progress.close_reported = true;
-                return Ok(ChannelEvent::Close);
-            }
-            ChannelStep::Closed => return Err(SshError::ChannelClosed),
+    pub(crate) fn with_limit(limit: usize) -> Self {
+        Self::build(limit, None)
+    }
+
+    pub(crate) fn connected(limit: usize, wake: Arc<Wake>) -> Self {
+        Self::build(limit, Some(wake))
+    }
+
+    fn build(limit: usize, wake: Option<Arc<Wake>>) -> Self {
+        Self {
+            inner: Mutex::new(QueueInner {
+                events: VecDeque::new(),
+                bytes: 0,
+                limit,
+                closed: false,
+                close_pushed: false,
+                exit_status: None,
+            }),
+            ready: watch::Sender::new(0),
+            reader_taken: AtomicBool::new(false),
+            consumed: AtomicU32::new(0),
+            wake,
         }
     }
-}
 
-/// Write bytes to the channel. Writes go through the shared client, which
-/// applies SSH flow-control credit; a closed channel fails with
-/// [`SshError::ChannelClosed`].
-pub fn channel_write(
-    session_id: u64,
-    channel_id: u64,
-    data: &[u8],
-) -> Result<(), SshError> {
-    let handle = lookup_channel(session_id, channel_id)?;
-    let mut written = 0;
-    while written < data.len() {
-        let count = handle
-            .shared
-            .channel_send_data(handle.remote, &data[written..])
-            .map_err(map_io)?;
-        if count == 0 {
-            return Err(SshError::Io(
-                "channel write made no progress".to_owned(),
-            ));
+    fn lock(&self) -> std::sync::MutexGuard<'_, QueueInner> {
+        self.inner.lock().unwrap_or_else(|p| p.into_inner())
+    }
+
+    /// Append one event and report whether the queue still has room *after*
+    /// it: `false` means this event filled the queue to its limit.
+    pub(crate) fn push(&self, event: ChannelEvent) -> bool {
+        let mut inner = self.lock();
+        if let ChannelEvent::ExitStatus { status } = event {
+            inner.exit_status = Some(status);
         }
-        written += count;
+        inner.bytes += weight(&event);
+        inner.events.push_back(event);
+        let room = inner.bytes < inner.limit;
+        drop(inner);
+        self.ready.send_modify(|n| *n = n.wrapping_add(1));
+        room
     }
-    Ok(())
-}
 
-/// Send EOF on the channel without closing it: the remote can still send its
-/// remaining stdout/stderr, which [`channel_read`] keeps returning. Sending
-/// EOF twice is harmless.
-pub fn channel_send_eof(session_id: u64, channel_id: u64) -> Result<(), SshError> {
-    let handle = lookup_channel(session_id, channel_id)?;
-    handle
-        .shared
-        .channel_send_eof(handle.remote)
-        .map_err(map_io)?;
-    Ok(())
-}
-
-/// Close a channel and remove it from the session. The owned stream sends EOF
-/// and CLOSE when it is dropped. Closing an already removed channel fails with
-/// [`SshError::ChannelClosed`].
-pub fn channel_close(session_id: u64, channel_id: u64) -> Result<(), SshError> {
-    let session = session::session_handle(session_id)?;
-    let handle = {
-        let mut session = session::lock_session(&session);
-        session.take_channel(channel_id)?
-    };
-    drop(handle);
-    Ok(())
-}
-
-fn lookup_channel(session_id: u64, channel_id: u64) -> Result<Arc<ChannelHandle>, SshError> {
-    let session = session::session_handle(session_id)?;
-    let session = session::lock_session(&session);
-    session.channel(channel_id)
-}
-
-fn nonzero(duration: Duration) -> Duration {
-    duration.max(Duration::from_millis(1))
-}
-
-fn map_io(error: io::Error) -> SshError {
-    match error.kind() {
-        io::ErrorKind::TimedOut | io::ErrorKind::WouldBlock => SshError::Timeout,
-        _ => SshError::Io(error.to_string()),
+    /// Mark the channel finished and enqueue the terminal `Close` once.
+    pub(crate) fn close(&self) {
+        let mut inner = self.lock();
+        if inner.closed {
+            return;
+        }
+        inner.closed = true;
+        if !inner.close_pushed {
+            inner.close_pushed = true;
+            inner.events.push_back(ChannelEvent::Close);
+        }
+        drop(inner);
+        self.ready.send_modify(|n| *n = n.wrapping_add(1));
+        if let Some(wake) = &self.wake {
+            wake.notify();
+        }
     }
-}
 
-fn map_open_error(error: puressh::Error) -> SshError {
-    match error {
-        puressh::Error::Io(error) => map_io(error),
-        puressh::Error::Protocol(message)
-            if message == "direct-tcpip: open failed" || message == "exec: channel open failed" =>
+    /// Try to take the channel's single reader slot.
+    fn try_take_reader(self: &Arc<Self>) -> Result<ReadGuard, SshError> {
+        if self
+            .reader_taken
+            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+            .is_err()
         {
-            SshError::Internal(
-                "channel open failed; puressh 0.2.9 does not expose the server's reason code"
-                    .to_owned(),
-            )
+            return Err(SshError::ChannelBusy);
         }
-        other => SshError::Internal(format!("channel open failed: {other}")),
+        Ok(ReadGuard {
+            queue: self.clone(),
+        })
+    }
+
+    /// Take the next event, waiting for it without blocking a thread.
+    ///
+    /// Only one reader may wait per channel; a second concurrent read fails
+    /// with [`SshError::ChannelBusy`] instead of stealing events. Cancelling
+    /// drops the wait without consuming anything, and releases the slot.
+    pub(crate) async fn pop_async(
+        self: &Arc<Self>,
+        max_bytes: usize,
+        cancel: &Cancel,
+    ) -> Result<ChannelEvent, SshError> {
+        let _guard = self.try_take_reader()?;
+        let mut ready = self.ready.subscribe();
+        loop {
+            if let Some(event) = self.try_pop(max_bytes) {
+                self.add_consumed(weight(&event));
+                return Ok(event);
+            }
+            if self.is_closed() {
+                return Err(SshError::ChannelClosed);
+            }
+            tokio::select! {
+                biased;
+                _ = cancel.cancelled() => return Err(SshError::Cancelled),
+                changed = ready.changed() => {
+                    if changed.is_err() {
+                        // The sender only dies with the queue itself.
+                        return Err(SshError::ChannelClosed);
+                    }
+                }
+            }
+        }
+    }
+
+    /// Non-blocking pop; `None` when nothing is queued yet.
+    pub(crate) fn try_pop(&self, max_bytes: usize) -> Option<ChannelEvent> {
+        let mut inner = self.lock();
+        let event = inner.events.pop_front()?;
+        inner.bytes = inner.bytes.saturating_sub(weight(&event));
+        Some(split(event, max_bytes, &mut inner))
+    }
+
+    /// Record credit a consumer just freed. Coalesced: the actor sees at most
+    /// one wakeup per batch, and the total is sent as one `WINDOW_ADJUST`.
+    fn add_consumed(&self, bytes: usize) {
+        if bytes == 0 {
+            return;
+        }
+        let bytes = bytes.min(u32::MAX as usize) as u32;
+        self.consumed.fetch_add(bytes, Ordering::AcqRel);
+        if let Some(wake) = &self.wake {
+            wake.notify();
+        }
+    }
+
+    /// Take the accumulated credit for the actor to send, or `None`.
+    pub(crate) fn take_consumed(&self) -> Option<u32> {
+        match self.consumed.swap(0, Ordering::AcqRel) {
+            0 => None,
+            bytes => Some(bytes),
+        }
+    }
+
+    /// Await the terminal close, then report the persisted exit code.
+    pub(crate) async fn wait_closed_async(
+        self: &Arc<Self>,
+        cancel: &Cancel,
+    ) -> Result<Option<u32>, SshError> {
+        let mut ready = self.ready.subscribe();
+        loop {
+            {
+                let inner = self.lock();
+                if inner.closed {
+                    return Ok(inner.exit_status);
+                }
+            }
+            tokio::select! {
+                biased;
+                _ = cancel.cancelled() => return Err(SshError::Cancelled),
+                changed = ready.changed() => {
+                    if changed.is_err() {
+                        let inner = self.lock();
+                        if inner.closed {
+                            return Ok(inner.exit_status);
+                        }
+                        return Err(SshError::ChannelClosed);
+                    }
+                }
+            }
+        }
+    }
+
+    pub(crate) fn is_full(&self) -> bool {
+        let inner = self.lock();
+        inner.bytes >= inner.limit
+    }
+
+    pub(crate) fn is_closed(&self) -> bool {
+        self.lock().closed
+    }
+
+    /// Whether the actor has credit waiting to be sent.
+    pub(crate) fn has_consumed(&self) -> bool {
+        self.consumed.load(Ordering::Acquire) > 0
+    }
+}
+
+/// Holds the channel's reader slot; dropping it (including when a cancelled
+/// read future is dropped) frees it for the next read.
+struct ReadGuard {
+    queue: Arc<ChannelQueue>,
+}
+
+impl Drop for ReadGuard {
+    fn drop(&mut self) {
+        self.queue.reader_taken.store(false, Ordering::Release);
+    }
+}
+
+fn split(
+    event: ChannelEvent,
+    max_bytes: usize,
+    inner: &mut QueueInner,
+) -> ChannelEvent {
+    let (data, stderr) = match event {
+        ChannelEvent::Stdout { data } => (data, false),
+        ChannelEvent::Stderr { data } => (data, true),
+        other => return other,
+    };
+    if data.len() <= max_bytes {
+        return if stderr {
+            ChannelEvent::Stderr { data }
+        } else {
+            ChannelEvent::Stdout { data }
+        };
+    }
+    let rest = data[max_bytes..].to_vec();
+    let head = data[..max_bytes].to_vec();
+    inner.bytes += rest.len();
+    let rest_event = if stderr {
+        ChannelEvent::Stderr { data: rest }
+    } else {
+        ChannelEvent::Stdout { data: rest }
+    };
+    inner.events.push_front(rest_event);
+    if stderr {
+        ChannelEvent::Stderr { data: head }
+    } else {
+        ChannelEvent::Stdout { data: head }
     }
 }
 
@@ -357,53 +349,138 @@ mod tests {
     use super::*;
 
     #[test]
-    fn refused_direct_tcpip_maps_to_tunnel_refused() {
-        assert_eq!(map_open_failure(2), SshError::TunnelRefused);
-        assert!(matches!(
-            map_open_failure(1),
-            SshError::Internal(message) if message.contains("reason 1")
-        ));
-    }
-
-    #[test]
     fn reads_are_bounded() {
         assert_eq!(bounded_len(0), 1);
         assert_eq!(bounded_len(1024), 1024);
-        assert_eq!(bounded_len(64 * 1024), 64 * 1024);
         assert_eq!(bounded_len(u32::MAX), 64 * 1024);
     }
 
     #[test]
-    fn events_follow_stdout_stderr_exit_eof_close() {
-        let mut progress = ChannelProgress::default();
-        assert_eq!(next_step(&progress), ChannelStep::ReadStdout);
-        progress.stdout_done = true;
-        assert_eq!(next_step(&progress), ChannelStep::ReadStderr);
-        progress.stderr_done = true;
-        assert_eq!(next_step(&progress), ChannelStep::CheckExit);
-        progress.exit_reported = true;
-        assert_eq!(next_step(&progress), ChannelStep::EmitEof);
-        progress.eof_reported = true;
-        assert_eq!(next_step(&progress), ChannelStep::EmitClose);
-        progress.close_reported = true;
-        assert_eq!(next_step(&progress), ChannelStep::Closed);
-    }
-
-    #[test]
-    fn a_half_closed_channel_still_reads_stdout() {
-        let mut progress = ChannelProgress::default();
-        progress.eof_reported = true;
-        progress.exit_reported = true;
-        progress.stderr_done = true;
-        assert_eq!(next_step(&progress), ChannelStep::ReadStdout);
-    }
-
-    #[test]
-    fn a_missing_channel_is_closed() {
-        let channels: HashMap<u64, Arc<ChannelHandle>> = HashMap::new();
+    fn oversized_frames_keep_the_remainder() {
+        let queue = ChannelQueue::with_limit(1024);
+        queue.push(ChannelEvent::Stdout {
+            data: vec![7; 10],
+        });
         assert_eq!(
-            channel_from(&channels, 7).err(),
-            Some(SshError::ChannelClosed)
+            queue.try_pop(4),
+            Some(ChannelEvent::Stdout { data: vec![7; 4] })
         );
+        assert_eq!(
+            queue.try_pop(64),
+            Some(ChannelEvent::Stdout { data: vec![7; 6] })
+        );
+    }
+
+    #[test]
+    fn stdout_and_stderr_are_delivered_in_arrival_order() {
+        let queue = ChannelQueue::with_limit(1024);
+        queue.push(ChannelEvent::Stdout { data: b"a".to_vec() });
+        queue.push(ChannelEvent::Stderr { data: b"b".to_vec() });
+        queue.push(ChannelEvent::Stdout { data: b"c".to_vec() });
+        assert_eq!(queue.try_pop(64), Some(ChannelEvent::Stdout { data: b"a".to_vec() }));
+        assert_eq!(queue.try_pop(64), Some(ChannelEvent::Stderr { data: b"b".to_vec() }));
+        assert_eq!(queue.try_pop(64), Some(ChannelEvent::Stdout { data: b"c".to_vec() }));
+    }
+
+    #[tokio::test]
+    async fn close_is_delivered_once_and_persists_the_exit_status() {
+        let queue = Arc::new(ChannelQueue::with_limit(1024));
+        queue.push(ChannelEvent::ExitStatus { status: 3 });
+        queue.close();
+        queue.close();
+        let cancel = Cancel::new();
+        assert_eq!(queue.pop_async(64, &cancel).await, Ok(ChannelEvent::ExitStatus { status: 3 }));
+        assert_eq!(queue.pop_async(64, &cancel).await, Ok(ChannelEvent::Close));
+        assert_eq!(
+            queue.pop_async(64, &cancel).await,
+            Err(SshError::ChannelClosed)
+        );
+        assert_eq!(queue.wait_closed_async(&cancel).await, Ok(Some(3)));
+    }
+
+    #[tokio::test]
+    async fn a_cancelled_read_consumes_nothing() {
+        let queue = Arc::new(ChannelQueue::with_limit(1024));
+        queue.push(ChannelEvent::Stdout { data: b"keep".to_vec() });
+        // The first read takes the queued frame, so the credit is pending...
+        let cancel = Cancel::new();
+        assert_eq!(
+            queue.pop_async(64, &cancel).await,
+            Ok(ChannelEvent::Stdout { data: b"keep".to_vec() })
+        );
+        assert_eq!(queue.take_consumed(), Some(4));
+        // ...and a read cancelled while the queue is empty leaves it empty.
+        let cancel = Cancel::new();
+        let waiting = tokio::spawn({
+            let queue = queue.clone();
+            let cancel = cancel.clone();
+            async move { queue.pop_async(64, &cancel).await }
+        });
+        tokio::task::yield_now().await;
+        cancel.cancel();
+        assert_eq!(waiting.await.expect("task"), Err(SshError::Cancelled));
+        queue.push(ChannelEvent::Stdout { data: b"late".to_vec() });
+        // The cancelled read never stole the frame and the slot is free again.
+        assert_eq!(
+            queue.pop_async(64, &Cancel::new()).await,
+            Ok(ChannelEvent::Stdout { data: b"late".to_vec() })
+        );
+    }
+
+    // 原写法错误：`holder` 先取走唯一事件就立刻返回（`pop_async` 一拿到事件就 return，
+    // reader guard 随之 drop），却停在 `gate.acquire()` 上等一个永远不会来的许可；随后
+    // 第二个 `pop_async` 面对「空队列 + 未关闭队列」，内部 `ready.changed()` 永不就绪，
+    // 单线程测试任务就此自锁。正确做法是让第一个 reader 真的「正在等」时再验证拒绝。
+    #[tokio::test]
+    async fn a_second_reader_is_refused_and_freed_after_the_first_finishes() {
+        let queue = Arc::new(ChannelQueue::with_limit(1024));
+        let first = Cancel::new();
+        // 第一个 reader 在空队列上挂起：它先取走唯一的 reader 槽，然后阻塞在
+        // `ready.changed()` 上，不再有「等一个永远不会来的信号」的外部 gate。
+        let holder = tokio::spawn({
+            let queue = queue.clone();
+            let first = first.clone();
+            async move { queue.pop_async(64, &first).await }
+        });
+        tokio::task::yield_now().await;
+        // 槽被占用：第二个并发 reader 被立即拒绝，不会偷事件。
+        assert_eq!(
+            queue.pop_async(64, &Cancel::new()).await,
+            Err(SshError::ChannelBusy)
+        );
+        // 给第一个 reader 一个事件，让它返回；返回即释放 reader 槽。
+        queue.push(ChannelEvent::Stdout { data: b"x".to_vec() });
+        assert_eq!(
+            holder.await.expect("task"),
+            Ok(ChannelEvent::Stdout { data: b"x".to_vec() })
+        );
+        // 第一个结束后槽已释放：第二个 reader 能读到后续事件。
+        queue.push(ChannelEvent::Stdout { data: b"y".to_vec() });
+        assert_eq!(
+            queue.pop_async(64, &Cancel::new()).await,
+            Ok(ChannelEvent::Stdout { data: b"y".to_vec() })
+        );
+    }
+
+    #[test]
+    fn a_full_queue_reports_no_room() {
+        let queue = ChannelQueue::with_limit(4);
+        // `push` answers "is there room after this event", not "was this event
+        // accepted": a frame that exactly fills the queue returns `false`, and
+        // `is_full` agrees with that boundary.
+        assert!(queue.push(ChannelEvent::Stdout { data: vec![0; 2] }));
+        assert!(!queue.push(ChannelEvent::Stdout { data: vec![1; 2] }));
+        assert!(queue.is_full());
+        // Nothing is dropped past the limit either: the actor stops reading
+        // the socket instead of discarding bytes.
+        assert!(!queue.push(ChannelEvent::Stdout { data: vec![2; 1] }));
+        // Every queued byte comes back intact and in arrival order.
+        assert_eq!(queue.try_pop(64), Some(ChannelEvent::Stdout { data: vec![0; 2] }));
+        assert_eq!(queue.try_pop(64), Some(ChannelEvent::Stdout { data: vec![1; 2] }));
+        assert!(!queue.is_full());
+        assert_eq!(queue.try_pop(64), Some(ChannelEvent::Stdout { data: vec![2; 1] }));
+        // Fully drained: the room is back and a small frame fits again.
+        assert!(!queue.is_full());
+        assert!(queue.push(ChannelEvent::Stdout { data: vec![3; 1] }));
     }
 }

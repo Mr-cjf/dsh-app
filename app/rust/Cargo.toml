@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 
 [lib]
-crate-type = ["cdylib", "staticlib"]
+crate-type = ["cdylib", "staticlib", "rlib"]
 
 [dependencies]
 flutter_rust_bridge = "=2.13.0"
@@ -20,9 +20,16 @@ aes-gcm = { version = "=0.11.1", default-features = false, features = ["aes", "a
 getrandom = "0.2"
 # The SSH transport boundary (`src/ssh/`, `src/api/ssh_api.rs`). Pinned exactly,
 # like aes-gcm: the client/host-key surface this app codes against moves between
-# minor releases. `compress` is zlib channel compression, `multichannel` is the
-# per-session channel table used for port forwarding.
-puressh = { version = "=0.2.9", default-features = false, features = ["client", "compress", "multichannel"] }
+# minor releases. The vendored, locally patched copy carries the delayed-
+# compression and NEWKEYS ordering fixes (see its `VENDORED.md` / `PATCHES.md`).
+# `compress` is zlib channel compression, `multichannel` is the per-session
+# channel table used for port forwarding.
+puressh = { version = "=0.2.9", path = "vendor/puressh-0.2.9", default-features = false, features = ["client", "compress", "multichannel"] }
+# The SSH actor and write budget are tokio-based (`tokio::sync`, `tokio::select!`,
+# `#[tokio::test]`); `flutter_rust_bridge`'s async support is what supplies the
+# runtime, this only adds the primitives `src/ssh/` compiles against. No feature
+# here pulls a newer tokio than the 1.54.1 already in `Cargo.lock`.
+tokio = { version = "1", features = ["net", "time", "io-util", "sync", "rt", "macros"] }
 # The Noise IK session core (`src/noise_ik.rs`, `src/api/noise_ik_api.rs`).
 # Pinned exactly, like the other crypto layers. `default-features = false` drops
 # the AES-GCM/Blake2 halves of snow's default resolver; the four `use-*`

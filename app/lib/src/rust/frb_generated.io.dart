@@ -6,6 +6,7 @@
 import 'api/backup_store_api.dart';
 import 'api/core_api.dart';
 import 'api/hosted_share_api.dart';
+import 'api/mux_machine_api.dart';
 import 'api/mux_ready_api.dart';
 import 'api/noise_ik_api.dart';
 import 'api/share_code_api.dart';
@@ -28,12 +29,34 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   });
 
   CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_MuxMachineBridgePtr => wire
+      ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridgePtr;
+
+  CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_MuxReadyBridgePtr => wire
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridgePtr;
 
   CrossPlatformFinalizerArg
   get rust_arc_decrement_strong_count_NoiseIkSessionPtr => wire
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSessionPtr;
+
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_SshCancelPtr => wire
+      ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancelPtr;
+
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_SshPreparedKeyPtr => wire
+      ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKeyPtr;
+
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_SshWritePermitPtr => wire
+      ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermitPtr;
+
+  @protected
+  MuxMachineBridge
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridge(
+    dynamic raw,
+  );
 
   @protected
   MuxReadyBridge
@@ -44,6 +67,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   NoiseIkSession
   dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+    dynamic raw,
+  );
+
+  @protected
+  SshCancel
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancel(
+    dynamic raw,
+  );
+
+  @protected
+  SshPreparedKey
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKey(
+    dynamic raw,
+  );
+
+  @protected
+  SshWritePermit
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermit(
+    dynamic raw,
+  );
+
+  @protected
+  MuxMachineBridge
+  dco_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridge(
     dynamic raw,
   );
 
@@ -60,6 +107,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  MuxMachineBridge
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridge(
+    dynamic raw,
+  );
+
+  @protected
   MuxReadyBridge
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge(
     dynamic raw,
@@ -68,6 +121,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   NoiseIkSession
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+    dynamic raw,
+  );
+
+  @protected
+  SshCancel
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancel(
+    dynamic raw,
+  );
+
+  @protected
+  SshPreparedKey
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKey(
+    dynamic raw,
+  );
+
+  @protected
+  SshWritePermit
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermit(
+    dynamic raw,
+  );
+
+  @protected
+  MuxMachineBridge
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridge(
     dynamic raw,
   );
 
@@ -84,7 +161,79 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  SshCancel
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancel(
+    dynamic raw,
+  );
+
+  @protected
+  SshPreparedKey
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKey(
+    dynamic raw,
+  );
+
+  @protected
+  SshWritePermit
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermit(
+    dynamic raw,
+  );
+
+  @protected
   String dco_decode_String(dynamic raw);
+
+  @protected
+  ApiMuxAction dco_decode_api_mux_action(dynamic raw);
+
+  @protected
+  ApiMuxBridgeError dco_decode_api_mux_bridge_error(dynamic raw);
+
+  @protected
+  ApiMuxConfig dco_decode_api_mux_config(dynamic raw);
+
+  @protected
+  ApiMuxConnectionState dco_decode_api_mux_connection_state(dynamic raw);
+
+  @protected
+  ApiMuxError dco_decode_api_mux_error(dynamic raw);
+
+  @protected
+  ApiMuxErrorKind dco_decode_api_mux_error_kind(dynamic raw);
+
+  @protected
+  ApiMuxFrame dco_decode_api_mux_frame(dynamic raw);
+
+  @protected
+  ApiMuxGenerationInfo dco_decode_api_mux_generation_info(dynamic raw);
+
+  @protected
+  ApiMuxHostEvent dco_decode_api_mux_host_event(dynamic raw);
+
+  @protected
+  ApiMuxHostEventKind dco_decode_api_mux_host_event_kind(dynamic raw);
+
+  @protected
+  ApiMuxInput dco_decode_api_mux_input(dynamic raw);
+
+  @protected
+  ApiMuxIoStatus dco_decode_api_mux_io_status(dynamic raw);
+
+  @protected
+  ApiMuxPayload dco_decode_api_mux_payload(dynamic raw);
+
+  @protected
+  ApiMuxProjection dco_decode_api_mux_projection(dynamic raw);
+
+  @protected
+  ApiMuxReadyInfo dco_decode_api_mux_ready_info(dynamic raw);
+
+  @protected
+  ApiMuxRejection dco_decode_api_mux_rejection(dynamic raw);
+
+  @protected
+  ApiMuxTimerPurpose dco_decode_api_mux_timer_purpose(dynamic raw);
+
+  @protected
+  ApiMuxTurn dco_decode_api_mux_turn(dynamic raw);
 
   @protected
   BackupDeleteOutput dco_decode_backup_delete_output(dynamic raw);
@@ -99,13 +248,57 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool dco_decode_bool(dynamic raw);
 
   @protected
+  ApiMuxConfig dco_decode_box_autoadd_api_mux_config(dynamic raw);
+
+  @protected
+  ApiMuxError dco_decode_box_autoadd_api_mux_error(dynamic raw);
+
+  @protected
+  ApiMuxFrame dco_decode_box_autoadd_api_mux_frame(dynamic raw);
+
+  @protected
+  ApiMuxGenerationInfo dco_decode_box_autoadd_api_mux_generation_info(
+    dynamic raw,
+  );
+
+  @protected
+  ApiMuxHostEvent dco_decode_box_autoadd_api_mux_host_event(dynamic raw);
+
+  @protected
+  ApiMuxInput dco_decode_box_autoadd_api_mux_input(dynamic raw);
+
+  @protected
+  ApiMuxPayload dco_decode_box_autoadd_api_mux_payload(dynamic raw);
+
+  @protected
+  ApiMuxReadyInfo dco_decode_box_autoadd_api_mux_ready_info(dynamic raw);
+
+  @protected
+  ApiMuxRejection dco_decode_box_autoadd_api_mux_rejection(dynamic raw);
+
+  @protected
   BackupStoreFailure dco_decode_box_autoadd_backup_store_failure(dynamic raw);
+
+  @protected
+  bool dco_decode_box_autoadd_bool(dynamic raw);
 
   @protected
   HostedShareFailure dco_decode_box_autoadd_hosted_share_failure(dynamic raw);
 
   @protected
+  int dco_decode_box_autoadd_u_16(dynamic raw);
+
+  @protected
+  int dco_decode_box_autoadd_u_32(dynamic raw);
+
+  @protected
+  BigInt dco_decode_box_autoadd_u_64(dynamic raw);
+
+  @protected
   ChannelEvent dco_decode_channel_event(dynamic raw);
+
+  @protected
+  double dco_decode_f_64(dynamic raw);
 
   @protected
   HandshakeRead dco_decode_handshake_read(dynamic raw);
@@ -126,6 +319,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int dco_decode_i_32(dynamic raw);
 
   @protected
+  List<String> dco_decode_list_String(dynamic raw);
+
+  @protected
+  List<ApiMuxAction> dco_decode_list_api_mux_action(dynamic raw);
+
+  @protected
+  Uint64List dco_decode_list_prim_u_64_strict(dynamic raw);
+
+  @protected
   List<int> dco_decode_list_prim_u_8_loose(dynamic raw);
 
   @protected
@@ -138,14 +340,40 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
+  ApiMuxError? dco_decode_opt_box_autoadd_api_mux_error(dynamic raw);
+
+  @protected
+  ApiMuxGenerationInfo? dco_decode_opt_box_autoadd_api_mux_generation_info(
+    dynamic raw,
+  );
+
+  @protected
+  ApiMuxReadyInfo? dco_decode_opt_box_autoadd_api_mux_ready_info(dynamic raw);
+
+  @protected
+  ApiMuxRejection? dco_decode_opt_box_autoadd_api_mux_rejection(dynamic raw);
+
+  @protected
   BackupStoreFailure? dco_decode_opt_box_autoadd_backup_store_failure(
     dynamic raw,
   );
 
   @protected
+  bool? dco_decode_opt_box_autoadd_bool(dynamic raw);
+
+  @protected
   HostedShareFailure? dco_decode_opt_box_autoadd_hosted_share_failure(
     dynamic raw,
   );
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_16(dynamic raw);
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
+
+  @protected
+  BigInt? dco_decode_opt_box_autoadd_u_64(dynamic raw);
 
   @protected
   Uint8List? dco_decode_opt_list_prim_u_8_strict(dynamic raw);
@@ -155,6 +383,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SshError dco_decode_ssh_error(dynamic raw);
+
+  @protected
+  SshSessionTerminal dco_decode_ssh_session_terminal(dynamic raw);
 
   @protected
   int dco_decode_u_16(dynamic raw);
@@ -175,6 +406,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt dco_decode_usize(dynamic raw);
 
   @protected
+  MuxMachineBridge
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridge(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   MuxReadyBridge
   sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge(
     SseDeserializer deserializer,
@@ -183,6 +420,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   NoiseIkSession
   sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SshCancel
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancel(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SshPreparedKey
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKey(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SshWritePermit
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermit(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  MuxMachineBridge
+  sse_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridge(
     SseDeserializer deserializer,
   );
 
@@ -199,6 +460,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  MuxMachineBridge
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridge(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   MuxReadyBridge
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge(
     SseDeserializer deserializer,
@@ -207,6 +474,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   NoiseIkSession
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SshCancel
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancel(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SshPreparedKey
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKey(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SshWritePermit
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermit(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  MuxMachineBridge
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridge(
     SseDeserializer deserializer,
   );
 
@@ -223,7 +514,89 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  SshCancel
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancel(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SshPreparedKey
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKey(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SshWritePermit
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermit(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   String sse_decode_String(SseDeserializer deserializer);
+
+  @protected
+  ApiMuxAction sse_decode_api_mux_action(SseDeserializer deserializer);
+
+  @protected
+  ApiMuxBridgeError sse_decode_api_mux_bridge_error(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ApiMuxConfig sse_decode_api_mux_config(SseDeserializer deserializer);
+
+  @protected
+  ApiMuxConnectionState sse_decode_api_mux_connection_state(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ApiMuxError sse_decode_api_mux_error(SseDeserializer deserializer);
+
+  @protected
+  ApiMuxErrorKind sse_decode_api_mux_error_kind(SseDeserializer deserializer);
+
+  @protected
+  ApiMuxFrame sse_decode_api_mux_frame(SseDeserializer deserializer);
+
+  @protected
+  ApiMuxGenerationInfo sse_decode_api_mux_generation_info(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ApiMuxHostEvent sse_decode_api_mux_host_event(SseDeserializer deserializer);
+
+  @protected
+  ApiMuxHostEventKind sse_decode_api_mux_host_event_kind(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ApiMuxInput sse_decode_api_mux_input(SseDeserializer deserializer);
+
+  @protected
+  ApiMuxIoStatus sse_decode_api_mux_io_status(SseDeserializer deserializer);
+
+  @protected
+  ApiMuxPayload sse_decode_api_mux_payload(SseDeserializer deserializer);
+
+  @protected
+  ApiMuxProjection sse_decode_api_mux_projection(SseDeserializer deserializer);
+
+  @protected
+  ApiMuxReadyInfo sse_decode_api_mux_ready_info(SseDeserializer deserializer);
+
+  @protected
+  ApiMuxRejection sse_decode_api_mux_rejection(SseDeserializer deserializer);
+
+  @protected
+  ApiMuxTimerPurpose sse_decode_api_mux_timer_purpose(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ApiMuxTurn sse_decode_api_mux_turn(SseDeserializer deserializer);
 
   @protected
   BackupDeleteOutput sse_decode_backup_delete_output(
@@ -242,9 +615,57 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
+  ApiMuxConfig sse_decode_box_autoadd_api_mux_config(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ApiMuxError sse_decode_box_autoadd_api_mux_error(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ApiMuxFrame sse_decode_box_autoadd_api_mux_frame(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ApiMuxGenerationInfo sse_decode_box_autoadd_api_mux_generation_info(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ApiMuxHostEvent sse_decode_box_autoadd_api_mux_host_event(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ApiMuxInput sse_decode_box_autoadd_api_mux_input(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ApiMuxPayload sse_decode_box_autoadd_api_mux_payload(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ApiMuxReadyInfo sse_decode_box_autoadd_api_mux_ready_info(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ApiMuxRejection sse_decode_box_autoadd_api_mux_rejection(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   BackupStoreFailure sse_decode_box_autoadd_backup_store_failure(
     SseDeserializer deserializer,
   );
+
+  @protected
+  bool sse_decode_box_autoadd_bool(SseDeserializer deserializer);
 
   @protected
   HostedShareFailure sse_decode_box_autoadd_hosted_share_failure(
@@ -252,7 +673,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  int sse_decode_box_autoadd_u_16(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
+  BigInt sse_decode_box_autoadd_u_64(SseDeserializer deserializer);
+
+  @protected
   ChannelEvent sse_decode_channel_event(SseDeserializer deserializer);
+
+  @protected
+  double sse_decode_f_64(SseDeserializer deserializer);
 
   @protected
   HandshakeRead sse_decode_handshake_read(SseDeserializer deserializer);
@@ -277,6 +710,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int sse_decode_i_32(SseDeserializer deserializer);
 
   @protected
+  List<String> sse_decode_list_String(SseDeserializer deserializer);
+
+  @protected
+  List<ApiMuxAction> sse_decode_list_api_mux_action(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  Uint64List sse_decode_list_prim_u_64_strict(SseDeserializer deserializer);
+
+  @protected
   List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer);
 
   @protected
@@ -289,14 +733,46 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
+  ApiMuxError? sse_decode_opt_box_autoadd_api_mux_error(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ApiMuxGenerationInfo? sse_decode_opt_box_autoadd_api_mux_generation_info(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ApiMuxReadyInfo? sse_decode_opt_box_autoadd_api_mux_ready_info(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ApiMuxRejection? sse_decode_opt_box_autoadd_api_mux_rejection(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   BackupStoreFailure? sse_decode_opt_box_autoadd_backup_store_failure(
     SseDeserializer deserializer,
   );
 
   @protected
+  bool? sse_decode_opt_box_autoadd_bool(SseDeserializer deserializer);
+
+  @protected
   HostedShareFailure? sse_decode_opt_box_autoadd_hosted_share_failure(
     SseDeserializer deserializer,
   );
+
+  @protected
+  int? sse_decode_opt_box_autoadd_u_16(SseDeserializer deserializer);
+
+  @protected
+  int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
+  BigInt? sse_decode_opt_box_autoadd_u_64(SseDeserializer deserializer);
 
   @protected
   Uint8List? sse_decode_opt_list_prim_u_8_strict(SseDeserializer deserializer);
@@ -308,6 +784,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SshError sse_decode_ssh_error(SseDeserializer deserializer);
+
+  @protected
+  SshSessionTerminal sse_decode_ssh_session_terminal(
+    SseDeserializer deserializer,
+  );
 
   @protected
   int sse_decode_u_16(SseDeserializer deserializer);
@@ -329,6 +810,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridge(
+    MuxMachineBridge self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge(
     MuxReadyBridge self,
     SseSerializer serializer,
@@ -338,6 +826,34 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
     NoiseIkSession self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancel(
+    SshCancel self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKey(
+    SshPreparedKey self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermit(
+    SshWritePermit self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridge(
+    MuxMachineBridge self,
     SseSerializer serializer,
   );
 
@@ -357,6 +873,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridge(
+    MuxMachineBridge self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge(
     MuxReadyBridge self,
     SseSerializer serializer,
@@ -366,6 +889,34 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession(
     NoiseIkSession self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancel(
+    SshCancel self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKey(
+    SshPreparedKey self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermit(
+    SshWritePermit self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridge(
+    MuxMachineBridge self,
     SseSerializer serializer,
   );
 
@@ -384,7 +935,115 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancel(
+    SshCancel self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKey(
+    SshPreparedKey self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermit(
+    SshWritePermit self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_String(String self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_api_mux_action(ApiMuxAction self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_api_mux_bridge_error(
+    ApiMuxBridgeError self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_api_mux_config(ApiMuxConfig self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_api_mux_connection_state(
+    ApiMuxConnectionState self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_api_mux_error(ApiMuxError self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_api_mux_error_kind(
+    ApiMuxErrorKind self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_api_mux_frame(ApiMuxFrame self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_api_mux_generation_info(
+    ApiMuxGenerationInfo self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_api_mux_host_event(
+    ApiMuxHostEvent self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_api_mux_host_event_kind(
+    ApiMuxHostEventKind self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_api_mux_input(ApiMuxInput self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_api_mux_io_status(
+    ApiMuxIoStatus self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_api_mux_payload(ApiMuxPayload self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_api_mux_projection(
+    ApiMuxProjection self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_api_mux_ready_info(
+    ApiMuxReadyInfo self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_api_mux_rejection(
+    ApiMuxRejection self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_api_mux_timer_purpose(
+    ApiMuxTimerPurpose self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_api_mux_turn(ApiMuxTurn self, SseSerializer serializer);
 
   @protected
   void sse_encode_backup_delete_output(
@@ -408,10 +1067,67 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_api_mux_config(
+    ApiMuxConfig self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_api_mux_error(
+    ApiMuxError self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_api_mux_frame(
+    ApiMuxFrame self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_api_mux_generation_info(
+    ApiMuxGenerationInfo self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_api_mux_host_event(
+    ApiMuxHostEvent self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_api_mux_input(
+    ApiMuxInput self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_api_mux_payload(
+    ApiMuxPayload self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_api_mux_ready_info(
+    ApiMuxReadyInfo self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_api_mux_rejection(
+    ApiMuxRejection self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_backup_store_failure(
     BackupStoreFailure self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_box_autoadd_bool(bool self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_hosted_share_failure(
@@ -420,7 +1136,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_u_16(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_u_64(BigInt self, SseSerializer serializer);
+
+  @protected
   void sse_encode_channel_event(ChannelEvent self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_f_64(double self, SseSerializer serializer);
 
   @protected
   void sse_encode_handshake_read(HandshakeRead self, SseSerializer serializer);
@@ -450,6 +1178,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_i_32(int self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_String(List<String> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_api_mux_action(
+    List<ApiMuxAction> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_prim_u_64_strict(
+    Uint64List self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer);
 
   @protected
@@ -465,16 +1208,52 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_api_mux_error(
+    ApiMuxError? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_api_mux_generation_info(
+    ApiMuxGenerationInfo? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_api_mux_ready_info(
+    ApiMuxReadyInfo? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_api_mux_rejection(
+    ApiMuxRejection? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_backup_store_failure(
     BackupStoreFailure? self,
     SseSerializer serializer,
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_bool(bool? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_box_autoadd_hosted_share_failure(
     HostedShareFailure? self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_16(int? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_64(BigInt? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_list_prim_u_8_strict(
@@ -490,6 +1269,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_ssh_error(SshError self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ssh_session_terminal(
+    SshSessionTerminal self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_u_16(int self, SseSerializer serializer);
@@ -523,6 +1308,40 @@ class RustLibWire implements BaseWire {
   /// The symbols are looked up in [dynamicLibrary].
   RustLibWire(ffi.DynamicLibrary dynamicLibrary)
     : _lookup = dynamicLibrary.lookup;
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridge(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridge(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridgePtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_dsh_app_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridge',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridge =
+      _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridgePtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridge(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridge(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridgePtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_dsh_app_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridge',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridge =
+      _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxMachineBridgePtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 
   void
   rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMuxReadyBridge(
@@ -590,5 +1409,107 @@ class RustLibWire implements BaseWire {
       );
   late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSession =
       _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerNoiseIkSessionPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancel(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancel(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancelPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_dsh_app_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancel',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancel =
+      _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancelPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancel(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancel(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancelPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_dsh_app_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancel',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancel =
+      _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshCancelPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKey(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKey(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKeyPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_dsh_app_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKey',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKey =
+      _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKeyPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKey(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKey(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKeyPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_dsh_app_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKey',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKey =
+      _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshPreparedKeyPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermit(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermit(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermitPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_dsh_app_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermit',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermit =
+      _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermitPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermit(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermit(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermitPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_dsh_app_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermit',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermit =
+      _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSshWritePermitPtr
           .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 }

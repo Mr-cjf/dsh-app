@@ -12,28 +12,12 @@ part 'channel.freezed.dart';
 sealed class ChannelEvent with _$ChannelEvent {
   const ChannelEvent._();
 
-  /// Bytes from the channel's stdout stream.
-  const factory ChannelEvent.stdout({
-    /// Payload of this read; at most the requested maximum size.
-    required Uint8List data,
-  }) = ChannelEvent_Stdout;
-
-  /// Bytes from the channel's stderr stream.
-  const factory ChannelEvent.stderr({
-    /// Payload of this read; at most the requested maximum size.
-    required Uint8List data,
-  }) = ChannelEvent_Stderr;
-
-  /// The remote process exited.
-  const factory ChannelEvent.exitStatus({
-    /// Exit status reported by the server.
-    required int status,
-  }) = ChannelEvent_ExitStatus;
-
-  /// The server will send no more data on this channel.
+  const factory ChannelEvent.stdout({required Uint8List data}) =
+      ChannelEvent_Stdout;
+  const factory ChannelEvent.stderr({required Uint8List data}) =
+      ChannelEvent_Stderr;
+  const factory ChannelEvent.exitStatus({required int status}) =
+      ChannelEvent_ExitStatus;
   const factory ChannelEvent.eof() = ChannelEvent_Eof;
-
-  /// The channel is gone. The next read fails with
-  /// [`SshError::ChannelClosed`].
   const factory ChannelEvent.close() = ChannelEvent_Close;
 }

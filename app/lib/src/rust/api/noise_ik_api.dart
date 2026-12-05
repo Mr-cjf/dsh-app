@@ -7,8 +7,6 @@ import '../frb_generated.dart';
 import '../noise_ik.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `eq`, `fmt`
-
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<NoiseIkSession>>
 abstract class NoiseIkSession implements RustOpaqueInterface {
   /// Drops all protocol state. Synchronous and idempotent; later calls

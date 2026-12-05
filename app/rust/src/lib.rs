@@ -11,6 +11,9 @@ mod mux_ready_generation;
 // 也不暴露给 Dart。
 #[cfg(test)]
 mod mux_stream_lifecycle;
+// 纯状态内核（`MuxMachine`），由 `api/mux_machine_api.rs` 桥接；需进非测试构建
+// 以便 FFI 层引用，故不加 `#[cfg(test)]`。
+mod mux_kernel;
 mod noise_ik;
 mod share_code;
 mod ssh;
