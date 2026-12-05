@@ -1,11 +1,18 @@
 //! Real-network interop tests for the Rust SSH layer.
 //!
-//! Each test starts one throwaway OpenSSH 9.6p1 `sshd` inside WSL Ubuntu-24.04
-//! through `tooling/ssh-interop/sshd_fixture.py` (loopback only, ephemeral
-//! ed25519 host/user keys, publickey-only, `RekeyLimit 32K`, compression on),
-//! then drives it through the public FFI surface in
-//! `dsh_core::api::ssh_api`. Nothing is faked: every assertion below is about
-//! bytes that crossed a TCP socket.
+//! Each test starts one throwaway OpenSSH 9.6p1 `sshd` inside WSL (Ubuntu-24.04
+//! by default, override with `DSH_SSH_WSL_DISTRO`) through
+//! `tooling/ssh-interop/sshd_fixture.py` (loopback only, ephemeral ed25519
+//! host/user keys, publickey-only, `RekeyLimit 32K`, compression on), then
+//! drives it through the public FFI surface in `dsh_core::api::ssh_api`.
+//! Nothing is faked: every assertion below is about bytes that crossed a TCP
+//! socket.
+//!
+//! Portability: the pre-unpacked OpenSSH root (the thing that provides
+//! `usr/sbin/sshd`) has no portable default, so it must be supplied through
+//! `DSH_SSH_FIXTURE_ROOT` as a **WSL path** (e.g. `/mnt/c/.../root`). When that
+//! variable is unset the suite fails loudly instead of skipping — setup lives in
+//! `tooling/ssh-interop/README.md`.
 //!
 //! Crate-structure notes (why this file is the only place it could live):
 //!  * `src/ssh/` is a *private* module (`mod ssh;` in `lib.rs`), so an
@@ -21,6 +28,9 @@
 //! WSL path mapping: the fixture writes descriptors and logs to `/mnt/c/...`,
 //! which is the same bytes as `C:\...`; [`win_path`] does the translation so
 //! the assertions can read the server-side log from the Windows test process.
+//! [`windows_to_wsl`] is the inverse: it turns `CARGO_MANIFEST_DIR` (and the
+//! temp artifact/verify dirs) into a `/mnt/<drive>/...` path without assuming a
+//! fixed drive letter.
 
 use std::io::{BufRead, BufReader, Read};
 use std::path::{Path, PathBuf};
@@ -39,18 +49,86 @@ use dsh_core::api::ssh_api::{
     ssh_write_reserve, ssh_write_submit, ssh_write_wait, SshCancel,
 };
 
-const WSL_DISTRO: &str = "Ubuntu-24.04";
-const FIXTURE_PY: &str =
-    "/mnt/c/Users/14023/myproject/dsh/dsh-app-continue-20261201-155816/tooling/ssh-interop/sshd_fixture.py";
-const SSHD: &str =
-    "/mnt/c/Users/14023/AppData/Local/Temp/opencode/dsh-sshd-interop.4rZHQdJb/root/usr/sbin/sshd";
+fn wsl_distro() -> String {
+    std::env::var("DSH_SSH_WSL_DISTRO").unwrap_or_else(|_| "Ubuntu-24.04".to_owned())
+}
+
+/// Repository root, derived from `CARGO_MANIFEST_DIR` (= `<repo>/app/rust`).
+fn repo_root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .ancestors()
+        .nth(2)
+        .expect("app/rust has two ancestors")
+        .to_path_buf()
+}
+
+/// Turn a Windows path into a WSL `/mnt/<drive>/...` path without assuming a
+/// fixed drive letter: `C:\a\b` -> `/mnt/c/a/b`.
+fn windows_to_wsl(path: &Path) -> String {
+    let s = path.to_string_lossy();
+    let drive = s
+        .chars()
+        .next()
+        .filter(|c| c.is_ascii_alphabetic())
+        .unwrap_or_else(|| panic!("expected a drive-letter path, got {s}"));
+    let rest = s
+        .get(2..)
+        .unwrap_or_else(|| panic!("expected `<drive>:\\...`, got {s}"));
+    let rest = rest.trim_start_matches(['\\', '/']);
+    format!(
+        "/mnt/{}/{}",
+        drive.to_ascii_lowercase(),
+        rest.replace('\\', "/")
+    )
+}
+
+/// `tooling/ssh-interop/sshd_fixture.py`, derived from the repo root, as WSL.
+fn fixture_py_wsl() -> String {
+    windows_to_wsl(
+        &repo_root()
+            .join("tooling")
+            .join("ssh-interop")
+            .join("sshd_fixture.py"),
+    )
+}
+
+/// Artifact/verify root, outside the repo, under the OS temp directory.
+fn verify_root_win() -> PathBuf {
+    std::env::temp_dir().join("dsh-ssh-interop")
+}
+
+fn artifacts_win() -> PathBuf {
+    verify_root_win().join("artifacts")
+}
+
+fn artifacts_wsl() -> String {
+    windows_to_wsl(&artifacts_win())
+}
+
+/// The pre-unpacked OpenSSH root (the directory holding `usr/sbin/sshd`),
+/// supplied as a **WSL path**. There is no portable default, so an unset
+/// variable is a hard failure — never a skip.
+fn fixture_root_wsl() -> String {
+    match std::env::var("DSH_SSH_FIXTURE_ROOT") {
+        Ok(v) if !v.trim().is_empty() => v,
+        _ => panic!(
+            "DSH_SSH_FIXTURE_ROOT is not set.\n\
+             The ssh interop suite needs a pre-unpacked OpenSSH root (the directory \
+             holding usr/sbin/sshd), exposed inside WSL.\n\
+             Set it to a WSL path, e.g. DSH_SSH_FIXTURE_ROOT=/mnt/c/.../root, or \
+             prepare the fixture per tooling/ssh-interop/README.md.\n\
+             This is a real failure, not a skip: the suite never pretends to pass \
+             without a live sshd."
+        ),
+    }
+}
+
+/// `<fixture root>/usr/sbin/sshd` as a WSL path.
+fn sshd_wsl() -> String {
+    format!("{}/usr/sbin/sshd", fixture_root_wsl().trim_end_matches('/'))
+}
+
 const SSH_KEYGEN: &str = "/usr/bin/ssh-keygen";
-const ARTIFACTS_WSL: &str =
-    "/mnt/c/Users/14023/AppData/Local/Temp/opencode/dsh-ssh-interop-verify-20261205/artifacts";
-const ARTIFACTS_WIN: &str =
-    r"C:\Users\14023\AppData\Local\Temp\opencode\dsh-ssh-interop-verify-20261205\artifacts";
-const VERIFY_WIN: &str =
-    r"C:\Users\14023\AppData\Local\Temp\opencode\dsh-ssh-interop-verify-20261205";
 const CONNECT_MS: u64 = 8_000;
 const HANDSHAKE_MS: u64 = 15_000;
 const AUTH_MS: u64 = 15_000;
@@ -68,16 +146,23 @@ struct Fixture {
 
 fn wsl(args: &[&str]) -> Command {
     let mut cmd = Command::new("wsl");
-    cmd.arg("-d").arg(WSL_DISTRO).arg("--");
+    cmd.arg("-d").arg(wsl_distro()).arg("--");
     cmd.args(args);
     cmd
 }
 
 fn win_path(wsl_path: &str) -> PathBuf {
     let rest = wsl_path
-        .strip_prefix("/mnt/c/")
-        .unwrap_or_else(|| panic!("expected a /mnt/c path, got {wsl_path}"));
-    PathBuf::from(format!("C:\\{}", rest.replace('/', "\\")))
+        .strip_prefix("/mnt/")
+        .unwrap_or_else(|| panic!("expected a /mnt/<drive> path, got {wsl_path}"));
+    let (drive, tail) = rest
+        .split_once('/')
+        .unwrap_or_else(|| panic!("expected a /mnt/<drive>/... path, got {wsl_path}"));
+    PathBuf::from(format!(
+        "{}:\\{}",
+        drive.to_ascii_uppercase(),
+        tail.replace('/', "\\")
+    ))
 }
 
 /// Run a short command inside WSL and return its stdout.
@@ -94,7 +179,7 @@ fn wsl_output(args: &[&str]) -> String {
 
 fn existing_runs() -> Vec<PathBuf> {
     let mut names = Vec::new();
-    if let Ok(entries) = std::fs::read_dir(ARTIFACTS_WIN) {
+    if let Ok(entries) = std::fs::read_dir(artifacts_win()) {
         for entry in entries.filter_map(|e| e.ok()) {
             if entry.file_name().to_string_lossy().starts_with("run-") {
                 names.push(entry.path());
@@ -106,7 +191,7 @@ fn existing_runs() -> Vec<PathBuf> {
 
 impl Fixture {
     fn start(compression: &str, rekey_limit: &str) -> Fixture {
-        std::fs::create_dir_all(ARTIFACTS_WIN).expect("create artifacts dir");
+        std::fs::create_dir_all(artifacts_win()).expect("create artifacts dir");
         let before = existing_runs();
 
         // The driver blocks on stdin, so closing our pipe is the deterministic
@@ -114,9 +199,9 @@ impl Fixture {
         // deletes its mkdtemp directory.
         let mut child = wsl(&[
             "python3",
-            FIXTURE_PY,
+            &fixture_py_wsl(),
             "--sshd",
-            SSHD,
+            &sshd_wsl(),
             "--ssh-keygen",
             SSH_KEYGEN,
             "--compression",
@@ -124,7 +209,7 @@ impl Fixture {
             "--rekey-limit",
             rekey_limit,
             "--artifacts",
-            ARTIFACTS_WSL,
+            &artifacts_wsl(),
             "--",
             "/bin/sh",
             "-c",
@@ -228,7 +313,7 @@ impl Fixture {
     fn summary(&self) -> serde_json::Value {
         let out = wsl_output(&[
             "python3",
-            FIXTURE_PY,
+            &fixture_py_wsl(),
             "--summarize-log",
             &self.log_wsl_path(),
         ]);
@@ -236,8 +321,8 @@ impl Fixture {
     }
 
     fn evidence(&self, name: &str, body: &str) {
-        let dir = Path::new(VERIFY_WIN);
-        std::fs::create_dir_all(dir).expect("verify dir");
+        let dir = verify_root_win();
+        std::fs::create_dir_all(&dir).expect("verify dir");
         std::fs::write(dir.join(name), body).expect("write evidence");
     }
 }
@@ -905,9 +990,10 @@ async fn dropping_the_fixture_releases_the_port() {
         std::thread::sleep(Duration::from_millis(200));
     }
     assert!(closed, "sshd on port {port} was stopped with the fixture");
-    std::fs::create_dir_all(VERIFY_WIN).ok();
+    let verify = verify_root_win();
+    std::fs::create_dir_all(&verify).ok();
     std::fs::write(
-        Path::new(VERIFY_WIN).join("test8-port-release.txt"),
+        verify.join("test8-port-release.txt"),
         format!("port={port}\nreleased={closed}\n"),
     )
     .ok();
