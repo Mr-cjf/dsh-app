@@ -38,11 +38,13 @@ static library into the iOS app.
 
   # Flutter.framework does not contain an i386 slice.
   # -force_load keeps the Rust symbols in the final image (the static archive is
-  # not referenced by any Objective-C code).
+  # not referenced by any Objective-C code). The archive is written to
+  # ${BUILT_PRODUCTS_DIR} by cargokit/build_pod.sh, and the path is quoted so
+  # checkouts with spaces in them still link.
   s.pod_target_xcconfig = {
     'DEFINES_MODULE' => 'YES',
     'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'i386',
-    'OTHER_LDFLAGS' => '-force_load ${BUILT_PRODUCTS_DIR}/libdsh_core.a',
+    'OTHER_LDFLAGS' => '$(inherited) -force_load "$(BUILT_PRODUCTS_DIR)/libdsh_core.a"',
   }
   s.swift_version = '5.0'
 
@@ -50,7 +52,11 @@ static library into the iOS app.
     :name => 'Build Rust library',
     # $1: path from this pod root (app/rust_builder/ios) to app/rust.
     # $2: crate name; Cargokit writes libdsh_core.a into ${BUILT_PRODUCTS_DIR}.
-    :script => 'sh "$PODS_TARGET_SRCROOT/../cargokit/build_pod.sh" ../../rust dsh_core',
+    # build_pod.sh and run_build_tool.sh are bash scripts (arrays, [[ ]]), so run
+    # them with bash instead of the /bin/sh that Xcode would otherwise pick.
+    # Exported here only: pins the toolchain and requires Cargo.lock for this
+    # script phase (the vendored builder.dart validates both variables).
+    :script => 'export CARGOKIT_RUST_TOOLCHAIN=1.95.0; export CARGOKIT_CARGO_LOCKED=1; bash "$PODS_TARGET_SRCROOT/../cargokit/build_pod.sh" ../../rust dsh_core',
     :execution_position => :before_compile,
     :input_files => ['${BUILT_PRODUCTS_DIR}/cargokit_phony'],
     # Tells Xcode which file the script creates; used by -force_load above.

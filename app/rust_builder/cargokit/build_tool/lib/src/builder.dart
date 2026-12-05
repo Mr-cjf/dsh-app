@@ -147,7 +147,37 @@ class RustBuilder {
   CargoBuildOptions? get _buildOptions =>
       environment.crateOptions.cargo[environment.configuration];
 
-  String get _toolchain => _buildOptions?.toolchain.name ?? 'stable';
+  /// Optional exact Rust toolchain from CARGOKIT_RUST_TOOLCHAIN, e.g.
+  /// "1.95.0". Unset (or empty/whitespace) keeps the existing behavior of
+  /// using cargokit_options' toolchain, falling back to "stable".
+  static String? _toolchainOverride() {
+    final value = Platform.environment['CARGOKIT_RUST_TOOLCHAIN']?.trim();
+    if (value == null || value.isEmpty) {
+      return null;
+    }
+    // rustup toolchain names are a release or channel name, optionally
+    // followed by a host triple ("1.95.0-aarch64-apple-darwin"). Only these
+    // shapes are accepted, so a typo fails here instead of producing a
+    // confusing rustup error. The value is still passed as one argv entry.
+    if (!RegExp(
+      r'^(stable|beta|nightly|\d+\.\d+(?:\.\d+)?)(-[A-Za-z0-9][A-Za-z0-9._-]*)?$',
+    ).hasMatch(value)) {
+      throw BuildException(
+          'Invalid CARGOKIT_RUST_TOOLCHAIN "$value": expected a rustup '
+          'toolchain name such as "1.95.0", "stable" or '
+          '"nightly-2024-01-01"');
+    }
+    return value;
+  }
+
+  /// CARGOKIT_CARGO_LOCKED=1 makes the real cargo build invoke with --locked,
+  /// so a stale Cargo.lock fails instead of being silently updated. Unset
+  /// keeps the previous behavior, including for Android/OHOS.
+  static bool get _cargoLocked =>
+      Platform.environment['CARGOKIT_CARGO_LOCKED'] == '1';
+
+  String get _toolchain =>
+      _toolchainOverride() ?? _buildOptions?.toolchain.name ?? 'stable';
   String get _effectiveToolchain => _resolvedToolchain ?? _toolchain;
 
   /// Returns the path of directory containing build artifacts.
@@ -163,6 +193,7 @@ class RustBuilder {
         (target.android == null && environment.glibcVersion != null)
             ? 'zigbuild'
             : 'build',
+        if (_cargoLocked) '--locked',
         ...extraArgs,
         '--manifest-path',
         manifestPath,

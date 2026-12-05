@@ -12,3 +12,8 @@ app/lib/l10n/**          text eol=lf
 app/tool/*.json                     text eol=lf
 site/share/**                       text eol=lf
 app/lib/share_code/replay_viewer.g.dart  text eol=lf
+
+# iOS build scripts run through bash; CRLF makes bash fail with
+# "syntax error near unexpected token `$'\r''" before any build starts.
+app/rust_builder/cargokit/build_pod.sh       text eol=lf
+app/rust_builder/cargokit/run_build_tool.sh  text eol=lf

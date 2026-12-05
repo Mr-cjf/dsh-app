@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/usr/bin/env bash
 set -e
 
 BASEDIR=$(dirname "$0")
@@ -11,7 +11,8 @@ NEW_PATH=`echo $PATH | tr ":" "\n" | grep -v "Contents/Developer/" | tr "\n" ":"
 
 export PATH=${NEW_PATH%?} # remove trailing :
 
-env
+# (No `env` dump here: it printed the whole CI/Xcode environment into the
+# build log, including credentials.)
 
 # Platform name (macosx, iphoneos, iphonesimulator)
 export CARGOKIT_DARWIN_PLATFORM_NAME=$PLATFORM_NAME
@@ -29,7 +30,17 @@ export CARGOKIT_MANIFEST_DIR=$PODS_TARGET_SRCROOT/$1
 export CARGOKIT_TARGET_TEMP_DIR=$TARGET_TEMP_DIR
 
 # Output directory for final artifacts.
-export CARGOKIT_OUTPUT_DIR=$PODS_CONFIGURATION_BUILD_DIR/$PRODUCT_NAME
+# On iOS the podspec force_loads ${BUILT_PRODUCTS_DIR}/libdsh_core.a, so the
+# archive must be written there (not into the pod's product directory).
+# Other platforms keep the per-product directory as before.
+case "$PLATFORM_NAME" in
+  iphoneos|iphonesimulator)
+    export CARGOKIT_OUTPUT_DIR="$BUILT_PRODUCTS_DIR"
+    ;;
+  *)
+    export CARGOKIT_OUTPUT_DIR="$PODS_CONFIGURATION_BUILD_DIR/$PRODUCT_NAME"
+    ;;
+esac
 
 # Directory to store built tool artifacts.
 export CARGOKIT_TOOL_TEMP_DIR=$TARGET_TEMP_DIR/build_tool
@@ -49,7 +60,7 @@ do
   fi
 done
 
-sh "$BASEDIR/run_build_tool.sh" build-pod "$@"
+bash "$BASEDIR/run_build_tool.sh" build-pod "$@"
 
 # Make a symlink from built framework to phony file, which will be used as input to
 # build script. This should force rebuild (podspec currently doesn't support alwaysOutOfDate
