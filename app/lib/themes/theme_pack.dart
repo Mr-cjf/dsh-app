@@ -86,7 +86,7 @@ enum ThemeBulletStyle { dot, dash, diamond, arrow, square }
 
 enum ThemeEmptyLayout { centered, editorial, compact }
 
-enum ThemeHeroStyle { whale, badge, customImage, hidden, glyph, seal }
+enum ThemeHeroStyle { tail, badge, customImage, hidden, glyph, seal }
 
 enum ThemeSuggestionsDisplay { expanded, collapsible, grid }
 
@@ -1369,7 +1369,7 @@ class ThemeComponentSpec {
 class ThemeEmptyStateSpec {
   const ThemeEmptyStateSpec({
     this.layout = ThemeEmptyLayout.centered,
-    this.heroStyle = ThemeHeroStyle.whale,
+    this.heroStyle = ThemeHeroStyle.tail,
     this.heroImage,
     this.useReadingFontForGreeting = false,
     this.showConnectedSubtitle = true,
@@ -1447,7 +1447,14 @@ class ThemeEmptyStateSpec {
       heroScale = v.toDouble();
     }
 
-    final heroStyle = pick('heroStyle', ThemeHeroStyle.values, ThemeHeroStyle.whale);
+    // `whale` is the pre-rename spelling. Packs and saved themes written before
+    // the rename still load; everything written back uses `tail`.
+    final heroRaw = raw['heroStyle'] == 'whale' ? 'tail' : raw['heroStyle'];
+    final heroStyle = switch (heroRaw) {
+      null => ThemeHeroStyle.tail,
+      final name => ThemeHeroStyle.values.asNameMap()[name] ??
+          (throw const FormatException('emptyState.heroStyle is invalid')),
+    };
     if (heroStyle == ThemeHeroStyle.customImage && heroImage == null) {
       throw const FormatException('emptyState.heroImage is required when heroStyle is customImage');
     }
@@ -1496,7 +1503,7 @@ class ThemeEmptyStateSpec {
 
   Map<String, Object?> toJson() => {
     if (layout != ThemeEmptyLayout.centered) 'layout': layout.name,
-    if (heroStyle != ThemeHeroStyle.whale) 'heroStyle': heroStyle.name,
+    if (heroStyle != ThemeHeroStyle.tail) 'heroStyle': heroStyle.name,
     if (heroImage != null) 'heroImage': heroImage,
     if (useReadingFontForGreeting) 'useReadingFontForGreeting': true,
     if (!showConnectedSubtitle) 'showConnectedSubtitle': false,
@@ -2214,7 +2221,7 @@ class ThemePack {
     ),
     emptyState: ThemeEmptyStateSpec(
       layout: ThemeEmptyLayout.centered,
-      heroStyle: ThemeHeroStyle.whale,
+      heroStyle: ThemeHeroStyle.tail,
       heroScale: 1.15,
       subtitle: ThemeLocalizedText(zh: '今天想记点什么？', en: 'What would you like to note down?'),
       suggestionsDisplay: ThemeSuggestionsDisplay.grid,

@@ -177,7 +177,7 @@
 | 键 | 取值 | 默认 | 说明 |
 |---|---|---|---|
 | `layout` | `centered` `editorial` `compact` | `centered` | 版式：居中、靠左的杂志式、紧凑 |
-| `heroStyle` | `whale` `badge` `customImage` `hidden` `glyph` `seal` | `whale` | 主视觉：鲸尾、徽章、自带图片、不显示、文字、印章 |
+| `heroStyle` | `tail` `badge` `customImage` `hidden` `glyph` `seal` | `tail` | 主视觉：尾部品牌形、徽章、自带图片、不显示、文字、印章 |
 | `heroImage` | 包内图片文件名 | 无 | `customImage` 时必填 |
 | `heroGlyph` | 1–4 个字符 | 无 | `glyph` / `seal` 时必填。`glyph` 用标题字体和主色直接画字；`seal` 是主色实心方块里的反白字，略微倾斜 |
 | `heroScale` | 0.6–2.0 | 1.0 | 主视觉大小倍率 |
@@ -186,6 +186,8 @@
 | `useReadingFontForGreeting` | 布尔 | `false` | 问候语用阅读字体 |
 | `showConnectedSubtitle` | 布尔 | `true` | `false` 时已连接就不显示副标题 |
 | `suggestionsDisplay` | `expanded` `collapsible` `grid` | `expanded` | 建议卡：展开的列表、可折叠、双列网格 |
+
+> `whale` 是 `tail` 改名前的旧值，作为 deprecated alias 仍然可以解析；保存、投稿和导出时一律写成 `tail`。
 
 ## 8. extends：在内置主题上改
 

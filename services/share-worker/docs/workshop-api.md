@@ -219,4 +219,4 @@ JPEG / WebP 结构门不等于完整图像解码；浏览器仍可能拒绝图�
 | 503 | `upload_disabled` / `companion_disabled` | 紧急开关关闭 |
 | 503 | `account_unavailable` / `admin_unavailable` / `storage_unavailable` / `state_invalid` / `capacity` / `moc_policy_unavailable` / `inspection_page_size` | 服务或维护错误 |
 
-提交超时不能证明未写入：用同一 `requestId` 重试创建，并 GET 原 submissionId 核对状态。CAS 冲突返回 409，孤立的私有 blob 不会成为已批准。分页是实时视图，不承诺并发写入时的快照一致性。moc 上限 6 依据仓库 `tooling/companion/fixtures/live2d-core-sources-v1.json` 保存的历史测量，不证明 Core 一致性、当前 runtime 身份或 GPU / 真机表现。
+提交超时不能证明未写入：用同一 `requestId` 重试创建，并 GET 原 submissionId 核对状态。CAS 冲突返回 409，孤立的私有 blob 不会成为已批准。分页是实时视图，不承诺并发写入时的快照一致性。moc 上限 6 依据仓库 `tooling/phone-context/fixtures/live2d-core-sources-v1.json` 保存的历史测量，不证明 Core 一致性、当前 runtime 身份或 GPU / 真机表现。

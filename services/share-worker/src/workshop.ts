@@ -16,7 +16,7 @@ import { emptyInspection, inspectPack, inspectionPage, readPreview } from './wor
 import { approve, audit, catalog, commitState, editState, loadState, resolveReport, sameOwner, STATUSES, withdrawRelease, withdrawSubmission,
   type Owner, type Report, type Snapshot, type State, type Submission } from './workshop-state';
 
-// Historical official Core measurement in tooling/companion/fixtures/
+// Historical official Core measurement in tooling/phone-context/fixtures/
 // live2d-core-sources-v1.json (2026-11-07). This is a file-format ceiling,
 // not validation by Core, a match to installed runtime bytes, or a render test.
 export const MAX_MOC_VERSION = 6;

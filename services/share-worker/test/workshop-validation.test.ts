@@ -98,6 +98,16 @@ it('validates theme packs, referenced PNGs/fonts, and rejects undeclared extras'
   ]);
   expect(validatePack(good, metaFor(good, { kind: 'theme' }), 6)).toMatchObject({ files: 3 });
 
+  // `whale` was renamed to `tail`; packs written before the rename still validate.
+  for (const heroStyle of ['tail', 'whale']) {
+    const bytes = zip([
+      ['theme.json', Buffer.from(JSON.stringify({ ...themeManifest, emptyState: { heroStyle } }))],
+      ['paper-bg.png', png(4, 4)],
+      ['reading.otf', otfFont],
+    ]);
+    expect(validatePack(bytes, metaFor(bytes, { kind: 'theme' }), 6)).toMatchObject({ files: 3 });
+  }
+
   const withExtra = zip([
     ['theme.json', Buffer.from(JSON.stringify(themeManifest))],
     ['paper-bg.png', png(4, 4)],

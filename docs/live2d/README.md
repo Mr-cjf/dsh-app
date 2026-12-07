@@ -13,7 +13,7 @@
 |---|---|---|
 | 运行库 | 官方 **Cubism Web Framework 5-r.5 + Core 6.0.1**，随素材包/App 下发，作者不能替换、也不能自带 | `docs/design/companion.md` §3、`app/assets/companion/stage.js` |
 | 模型格式 | 只认 **.moc3**；Cubism 3 及以后编辑器导出的模型都走这条路 | `app/lib/companion/companion_pack.dart` |
-| moc 版本 | moc3 格式枚举 **1–6**（官方 Core 6.0.1 的 latestMocVersion = 6）；更高的版本加载时提示「版本太新，最高只认到 N」 | `stage.js` 版本头检查、`tooling/companion/fixtures/live2d-core-sources-v1.json`、`docs/design/workshop-worker.md` |
+| moc 版本 | moc3 格式枚举 **1–6**（官方 Core 6.0.1 的 latestMocVersion = 6）；更高的版本加载时提示「版本太新，最高只认到 N」 | `stage.js` 版本头检查、`tooling/phone-context/fixtures/live2d-core-sources-v1.json`、`docs/design/workshop-worker.md` |
 | Cubism 2 | **不支持**。`.moc` + `model.json` 会被拒，提示用 Cubism Editor 打开后导出成 moc3 | `companion_zh.arb` `companionPackLegacyModel` |
 | 换肤/换装 | 属于模型自身参数；AI 适配不会自动驱动服装、水印、显隐这类开关 | 适配契约与 `stage.js` 保护项 |
 | 多模型 | 一个包可以放多个模型，舞台只用 `character.json` 的 `model` 指定的那个；缺省取第一个 `.model3.json` | `stage.js` `resolveModelFile` |
@@ -72,7 +72,7 @@ my-model.zip
 - `xFrom`/`xTo` 是可选的横向区间（比如尾巴只在右侧），必须成对且 `xFrom < xTo`；它不是屏幕百分比。
 - 部件名**不会**自动变成坐标。没有 `zones` 时只有模型自带的 HitAreas 能救，再没有就用默认分区（头/脸/身体/腿）；AI 适配只能复制已有几何，不会凭空造。
 
-`emotions` 示例（结构来自 `tooling/companion/whale-girl.character.json`，**不要复制那个模型的素材**）：
+`emotions` 示例（结构来自 `tooling/phone-context/whale-girl.character.json`，**不要复制那个模型的素材**）：
 
 ```json
 {
@@ -203,10 +203,10 @@ App 只在「需要判断」时提议适配，任一条件成立即可：缺 4 �
 
 | 命令 | 用途 | 对第三方作者可用吗 |
 |---|---|---|
-| `dart tooling/companion/check-adapt-contract.dart` | 用真实纯 Dart 契约跑自测 | 只能验证格式理解，**不检查你的模型** |
-| `dart tooling/companion/adapt-dry-run.dart probe.json [candidate.json]` | 生成真实适配请求 / 校验候选表 | 需要 `probe.json`（舞台体检报告）；App 目前没有给作者的导出入口，仓库 fixture 也不面向第三方 → **实际不可用**（UNVERIFIED） |
-| `node --test tooling/companion/replay-model-corpus.test.mjs` | 用固定 SHA 的 stage 回放历史 24 个模型的规则绑定 | **开发者评测**，不评测新模型，不产出适配表 |
-| `node tooling/companion/sync-adapt-skill.mjs --check` | 校验 `companion-adapt` 技能提示词与 App 内契约逐字一致 | 维护者工具 |
+| `dart tooling/phone-context/check-adapt-contract.dart` | 用真实纯 Dart 契约跑自测 | 只能验证格式理解，**不检查你的模型** |
+| `dart tooling/phone-context/adapt-dry-run.dart probe.json [candidate.json]` | 生成真实适配请求 / 校验候选表 | 需要 `probe.json`（舞台体检报告）；App 目前没有给作者的导出入口，仓库 fixture 也不面向第三方 → **实际不可用**（UNVERIFIED） |
+| `node --test tooling/phone-context/replay-model-corpus.test.mjs` | 用固定 SHA 的 stage 回放历史 24 个模型的规则绑定 | **开发者评测**，不评测新模型，不产出适配表 |
+| `node tooling/phone-context/sync-adapt-skill.mjs --check` | 校验 `companion-adapt` 技能提示词与 App 内契约逐字一致 | 维护者工具 |
 
 ## 7. 发布与分享
 

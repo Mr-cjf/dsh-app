@@ -430,7 +430,7 @@ class ChatEmptyState extends StatelessWidget {
     TextStyle glyphStyle(double size, Color color) =>
         theme.textTheme.displaySmall!.copyWith(fontSize: size * scale, height: 1.1, color: color);
     return switch (emptySpec.heroStyle) {
-      ThemeHeroStyle.whale => BrandMark(
+      ThemeHeroStyle.tail => BrandMark(
         size: (compact ? 30 : 40) * scale,
         // Under a pack the mark takes the pack's colour; lifted on dark, where 0.4 sinks into the page.
         color: scheme.primary.withValues(

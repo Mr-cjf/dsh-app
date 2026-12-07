@@ -13,7 +13,7 @@ The Companion room is a fixed Live2D stage: the app owns the stage code and the 
 |---|---|---|
 | Runtime | Official **Cubism Web Framework 5-r.5 + Core 6.0.1**, shipped with the pack/app. Authors cannot replace or bundle their own | `docs/design/companion.md` §3, `app/assets/companion/stage.js` |
 | Model format | **.moc3 only**; anything exported by Cubism 3 or later goes through this path | `app/lib/companion/companion_pack.dart` |
-| moc version | moc3 format enum **1–6** (Core 6.0.1 has latestMocVersion 6). Newer versions fail to load with "newer Cubism… reads up to N" | `stage.js` header check, `tooling/companion/fixtures/live2d-core-sources-v1.json`, `docs/design/workshop-worker.md` |
+| moc version | moc3 format enum **1–6** (Core 6.0.1 has latestMocVersion 6). Newer versions fail to load with "newer Cubism… reads up to N" | `stage.js` header check, `tooling/phone-context/fixtures/live2d-core-sources-v1.json`, `docs/design/workshop-worker.md` |
 | Cubism 2 | **Not supported**. `.moc` + `model.json` is rejected with a message to re-export as moc3 | `companion_zh.arb` / `companion_en.arb`, `companionPackLegacyModel` |
 | Outfits/switches | Model parameters; the AI fitting never drives clothing, watermarks, visibility switches | fitting contract and `stage.js` protected names |
 | Multiple models | A pack may hold several models; the stage uses the one `character.json`'s `model` names (else the first `.model3.json`) | `stage.js` `resolveModelFile` |
@@ -72,7 +72,7 @@ Each `zones` item: `{"id":"head|face|body|tail|legs","from":number,"to":number,"
 - `xFrom`/`xTo` are an optional horizontal band (say a tail on the right), always paired and `xFrom < xTo`; not screen percentages.
 - Part names do **not** become coordinates. Without `zones`, only the model's HitAreas can help; otherwise default zones (head/face/body/legs) are used. The AI fitting can only copy existing geometry, never invent it.
 
-`emotions` example (structure from `tooling/companion/whale-girl.character.json`; **do not reuse that model's assets**):
+`emotions` example (structure from `tooling/phone-context/whale-girl.character.json`; **do not reuse that model's assets**):
 
 ```json
 {
@@ -203,10 +203,10 @@ Semantics: `set(v) = clamp(v*scale + offset, nativeMin, nativeMax)`; `add(d) = c
 
 | Command | Purpose | Usable by a third-party author? |
 |---|---|---|
-| `dart tooling/companion/check-adapt-contract.dart` | Runs the real pure-Dart contract as a self-test | Validates format understanding only, **not your model** |
-| `dart tooling/companion/adapt-dry-run.dart probe.json [candidate.json]` | Generates the real request / checks a candidate | Needs `probe.json` (the stage report); the app offers no export for authors and repo fixtures aren't third-party-facing → **practically unavailable** (UNVERIFIED) |
-| `node --test tooling/companion/replay-model-corpus.test.mjs` | Replays rule bindings against historical 24-model facts with a pinned stage SHA | **Developer evaluation**; doesn't evaluate new models, produces no adapter |
-| `node tooling/companion/sync-adapt-skill.mjs --check` | Checks the `companion-adapt` skill prompt matches the in-app contract byte for byte | Maintainer tool |
+| `dart tooling/phone-context/check-adapt-contract.dart` | Runs the real pure-Dart contract as a self-test | Validates format understanding only, **not your model** |
+| `dart tooling/phone-context/adapt-dry-run.dart probe.json [candidate.json]` | Generates the real request / checks a candidate | Needs `probe.json` (the stage report); the app offers no export for authors and repo fixtures aren't third-party-facing → **practically unavailable** (UNVERIFIED) |
+| `node --test tooling/phone-context/replay-model-corpus.test.mjs` | Replays rule bindings against historical 24-model facts with a pinned stage SHA | **Developer evaluation**; doesn't evaluate new models, produces no adapter |
+| `node tooling/phone-context/sync-adapt-skill.mjs --check` | Checks the `companion-adapt` skill prompt matches the in-app contract byte for byte | Maintainer tool |
 
 ## 7. Publishing and sharing
 

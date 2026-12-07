@@ -197,6 +197,11 @@ void main() {
   test('glyph and seal heroes require a 1 to 4 character heroGlyph', () {
     ThemePack parse(Map<String, Object?> emptyState) => ThemePack.parse(seamManifest({'emptyState': emptyState}));
     expect(parse({'heroStyle': 'glyph', 'heroGlyph': '墨'}).emptyState.heroStyle, ThemeHeroStyle.glyph);
+    expect(parse({'heroStyle': 'tail'}).emptyState.heroStyle, ThemeHeroStyle.tail);
+    // `whale` is the deprecated spelling: it still parses and never writes back.
+    final legacy = parse({'heroStyle': 'whale'}).emptyState;
+    expect(legacy.heroStyle, ThemeHeroStyle.tail);
+    expect(legacy.toJson().containsKey('heroStyle'), isFalse);
     expect(parse({'heroGlyph': '😀a文b'}).emptyState.heroGlyph, '😀a文b');
     expect(() => parse({'heroStyle': 'glyph'}), throwsFormatException);
     expect(() => parse({'heroStyle': 'seal'}), throwsFormatException);

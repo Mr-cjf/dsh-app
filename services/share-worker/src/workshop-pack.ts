@@ -262,7 +262,9 @@ export function validateTheme(bytes: Uint8Array, meta: SubmissionMeta): PackSumm
     checkThemeKeys(pack.emptyState, THEME_EMPTY_KEYS);
     checkThemeEnum(pack.emptyState.layout, ['centered', 'editorial', 'compact']);
     const hero = pack.emptyState.heroStyle;
-    checkThemeEnum(hero, ['whale', 'badge', 'customImage', 'hidden', 'glyph', 'seal']);
+    // `whale` is the pre-rename spelling: accept it so packs written before the
+    // rename still validate. New packs use `tail`.
+    checkThemeEnum(hero, ['tail', 'badge', 'customImage', 'hidden', 'glyph', 'seal', 'whale']);
     checkThemeBool(pack.emptyState.useReadingFontForGreeting);
     checkThemeBool(pack.emptyState.showConnectedSubtitle);
     checkThemeEnum(pack.emptyState.suggestionsDisplay, ['expanded', 'collapsible', 'grid']);
