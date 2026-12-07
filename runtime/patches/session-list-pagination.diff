@@ -1,0 +1,713 @@
+--- a/node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js
++++ b/node_modules/@deepseek-ai/dsh-api-session-controller/lib/index.js
+@@ -7,7 +7,7 @@
+ import { Remote, RemoteError, TypertRemoteService, principalOf, remoteErrorOf } from "@deepseek-ai/dsh-typert-protocol";
+ import { canonicalClientTimeZone } from "@deepseek-ai/dsh-util-time";
+ import { assertNever } from "@deepseek-ai/dsh-util-values";
+-import { randomUUID } from "node:crypto";
++import { createHash, createHmac, randomBytes, randomUUID, timingSafeEqual } from "node:crypto";
+ import { mkdir } from "node:fs/promises";
+ import { installModelSelection } from "@deepseek-ai/dsh-agent";
+ import { brandString } from "@deepseek-ai/dsh-brand";
+@@ -25,6 +25,309 @@
+ import { isUserInvocable } from "@deepseek-ai/dsh-skill";
+ import { FsError } from "@deepseek-ai/dsh-fs";
+ import mime from "mime-types";
++//#region lib/types/session-list-pagination.js
++/**
++ * Session list pagination protocol: request parsing, authorized enumeration
++ * revision, opaque HMAC cursor, and page slicing.
++ *
++ * This module is dependency-free (node:crypto only) so the wire rules can be
++ * exercised without a Host context. Request failures surface as
++ * {@link SessionListRequestError}; the controller translates the stable code
++ * into a `RemoteError`.
++ */
++
++/** Wire version of the pagination request/response pair. */
++const SESSION_LIST_PAGINATION_VERSION = 1;
++/** Wire version of the capability probe. */
++const SESSION_LIST_CAPABILITIES_VERSION = 1;
++/** Page size used when a pagination request omits `limit`. */
++const SESSION_LIST_DEFAULT_LIMIT = 100;
++/** Largest accepted page size. */
++const SESSION_LIST_MAX_LIMIT = 200;
++/** Ordering contract version bound into every cursor. */
++const SESSION_LIST_SORT_VERSION = 1;
++/** Human-readable ordering contract. */
++const SESSION_LIST_SORT = "updatedAt-desc,sessionId-utf8-asc";
++/** Consistency contract: identity enumeration, not an atomic summary snapshot. */
++const SESSION_LIST_CONSISTENCY = "stable-enumeration-v1";
++/** Longest accepted cursor in ASCII characters. */
++const SESSION_LIST_CURSOR_MAX_LENGTH = 512;
++/** Cursor lifetime from issuance. */
++const SESSION_LIST_CURSOR_TTL_MS = 300000;
++
++/** Frozen capability object echoed by the probe. */
++const SESSION_LIST_PAGINATION_CAPABILITY = Object.freeze({
++	version: SESSION_LIST_PAGINATION_VERSION,
++	maxLimit: SESSION_LIST_MAX_LIMIT,
++	sort: SESSION_LIST_SORT,
++	consistency: SESSION_LIST_CONSISTENCY
++});
++
++/** Stable request failure carrying the wire error code. */
++class SessionListRequestError extends Error {
++	/**
++	 * @param code - stable `session/list-*` wire code.
++	 * @param message - operator-facing explanation.
++	 */
++	constructor(code, message) {
++		super(message);
++		this.name = "SessionListRequestError";
++		this.code = code;
++	}
++}
++
++function invalidRequest(message) {
++	return new SessionListRequestError("session/list-invalid-request", message);
++}
++
++function unsupportedVersion(message) {
++	return new SessionListRequestError("session/list-unsupported-version", message);
++}
++
++function invalidCursor(message) {
++	return new SessionListRequestError("session/list-invalid-cursor", message);
++}
++
++const REQUEST_FIELDS = new Set(["cursor", "capabilitiesVersion", "paginationVersion", "limit"]);
++
++function readVersion(value, field) {
++	if (typeof value !== "number" || !Number.isInteger(value)) throw invalidRequest(`${field} must be an integer`);
++	if (value !== 1) throw unsupportedVersion(`${field} ${String(value)} is not supported`);
++}
++
++function readLimit(value) {
++	if (typeof value !== "number" || !Number.isInteger(value)) throw invalidRequest("limit must be an integer");
++	if (value < 1 || value > SESSION_LIST_MAX_LIMIT) throw invalidRequest(`limit must be between 1 and ${SESSION_LIST_MAX_LIMIT}`);
++	return value;
++}
++
++function readCursor(value) {
++	if (typeof value !== "string") throw invalidCursor("cursor must be a string");
++	if (value.length === 0 || value.length > SESSION_LIST_CURSOR_MAX_LENGTH) throw invalidCursor("cursor length is out of range");
++	if (!/^[\x21-\x7e]+$/.test(value)) throw invalidCursor("cursor must be printable ASCII");
++	return value;
++}
++
++/**
++ * Classify one `_request` payload without mutating it. Only a payload that names
++ * `capabilitiesVersion` or `paginationVersion` is held to the strict field set;
++ * everything else is legacy and ignores its fields.
++ * @param value - decoded wire value of the `_request` parameter.
++ * @returns `{ kind: "legacy" }`, `{ kind: "capabilities" }`, or `{ kind: "pagination", limit, cursor }`.
++ */
++function parseSessionListRequest(value) {
++	if (value === null || typeof value !== "object" || Array.isArray(value)) throw invalidRequest("session list request must be a JSON object");
++	const hasCapabilities = Object.hasOwn(value, "capabilitiesVersion");
++	const hasPagination = Object.hasOwn(value, "paginationVersion");
++	const hasLimit = Object.hasOwn(value, "limit");
++	const hasCursor = Object.hasOwn(value, "cursor");
++	// A request that names no wire version stays legacy: `list(_request)` ignored
++	// its payload before pagination existed, so every field (a reserved name like
++	// `limit` as much as an unknown one) is ignored instead of validated.
++	if (!hasCapabilities && !hasPagination) return { kind: "legacy" };
++	for (const key of Object.keys(value)) {
++		if (!REQUEST_FIELDS.has(key)) throw invalidRequest(`unknown session list request field ${JSON.stringify(key)}`);
++	}
++	if (hasCapabilities) {
++		if (hasPagination || hasLimit || hasCursor) throw invalidRequest("capabilitiesVersion cannot be combined with pagination fields");
++		readVersion(value.capabilitiesVersion, "capabilitiesVersion");
++		return { kind: "capabilities" };
++	}
++	readVersion(value.paginationVersion, "paginationVersion");
++	const limit = hasLimit ? readLimit(value.limit) : SESSION_LIST_DEFAULT_LIMIT;
++	const cursor = hasCursor ? readCursor(value.cursor) : void 0;
++	return { kind: "pagination", limit, cursor };
++}
++
++/**
++ * Compare two summaries by the pagination contract: `updatedAt` descending,
++ * then `sessionId` UTF-8 bytes ascending. No locale or Unicode normalization.
++ * @param left - summary with `sessionId` and `updatedAt`.
++ * @param right - summary with `sessionId` and `updatedAt`.
++ * @returns negative, zero, or positive ordering value.
++ */
++function compareSessionListEntries(left, right) {
++	if (left.updatedAt !== right.updatedAt) return right.updatedAt - left.updatedAt;
++	return Buffer.compare(Buffer.from(left.sessionId, "utf8"), Buffer.from(right.sessionId, "utf8"));
++}
++
++function encodeDouble(value) {
++	const buffer = Buffer.allocUnsafe(8);
++	buffer.writeDoubleBE(value);
++	return buffer;
++}
++
++/**
++ * Full SHA-256 boundary digest of one authorized session id.
++ * A truncated digest would let two distinct ids collide on the page boundary,
++ * silently dropping an authorized row; the whole 32 bytes are bound instead.
++ * @param sessionId - authorized session id.
++ * @returns full 32-byte digest.
++ */
++function digestSessionId(sessionId) {
++	return createHash("sha256").update("dsh/session-list/boundary/v1").update(Buffer.from(sessionId, "utf8")).digest();
++}
++
++/**
++ * Opaque revision over the authorized `(updatedAt, sessionId)` enumeration.
++ * Unauthorized rows never enter the digest.
++ * @param entries - authorized summaries in pagination order.
++ * @returns 22-character base64url digest.
++ */
++function sessionListRevision(entries) {
++	const hash = createHash("sha256");
++	hash.update("dsh/session-list/revision/v1");
++	hash.update(`|${SESSION_LIST_SORT_VERSION}|${entries.length}|`);
++	for (const entry of entries) {
++		hash.update(encodeDouble(entry.updatedAt));
++		const id = Buffer.from(entry.sessionId, "utf8");
++		hash.update(`${id.length}|`);
++		hash.update(id);
++	}
++	return hash.digest().subarray(0, 16).toString("base64url");
++}
++
++function canonicalJson(value) {
++	if (value === null || typeof value !== "object") return JSON.stringify(value) ?? "null";
++	if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
++	const keys = Object.keys(value).sort();
++	return `{${keys.map((key) => `${JSON.stringify(key)}:${canonicalJson(value[key])}`).join(",")}}`;
++}
++
++/**
++ * Stable identity of the caller the cursor is bound to.
++ * @param principal - the non-owner principal, or `undefined` for local/owner calls.
++ * @returns canonical principal text; `local` for trusted in-process callers.
++ */
++function sessionListPrincipalIdentity(principal) {
++	if (principal === void 0 || principal === null || principal.kind === "owner") return "local";
++	return canonicalJson(principal);
++}
++
++const CURSOR_PREFIX = "v1";
++const CURSOR_MAGIC = 0x53;
++const CURSOR_BOUNDARY_OFFSET = 53;
++const CURSOR_DIGEST_BYTES = 32;
++const CURSOR_BYTES = CURSOR_BOUNDARY_OFFSET + CURSOR_DIGEST_BYTES;
++const CURSOR_MAC_BYTES = 16;
++
++/**
++ * Random-key cursor codec. One instance per controller process; tokens are
++ * bound to the issuer, the calling principal, the authorized revision, the
++ * page size, the ordering version, and the page boundary.
++ */
++class SessionListCursorCodec {
++	#key;
++	#issuer;
++	#issuerTag;
++	#digest;
++
++	/**
++	 * @param options - optional fixed key/issuer for tests, plus an optional
++	 *   boundary digest seam so a unit test can prove non-unique boundaries are
++	 *   refused. Production always uses the full SHA-256 digest.
++	 */
++	constructor(options = {}) {
++		this.#key = options.key ?? randomBytes(32);
++		this.#issuer = options.issuer ?? randomUUID();
++		this.#digest = options.digestSessionId ?? digestSessionId;
++		this.#issuerTag = createHash("sha256").update("dsh/session-list/issuer/v1").update(this.#issuer).digest().subarray(0, 8);
++	}
++
++	/** Issuer identity of this codec. */
++	get issuer() {
++		return this.#issuer;
++	}
++
++	#principalTag(principal) {
++		return createHash("sha256").update("dsh/session-list/principal/v1").update(sessionListPrincipalIdentity(principal)).digest().subarray(0, 8);
++	}
++
++	/**
++	 * Mint the cursor that resumes after the last entry of the current page.
++	 * @param input - ordered entries, page end index, page size, principal,
++	 *   revision, and optional clock override.
++	 * @returns ASCII cursor.
++	 */
++	mint(input) {
++		const now = input.now ?? Date.now();
++		const boundary = input.entries[input.end - 1];
++		if (boundary === void 0) throw new Error("session list cursor: page boundary is empty");
++		const payload = Buffer.alloc(CURSOR_BYTES);
++		payload[0] = CURSOR_MAGIC;
++		payload[1] = 1;
++		payload[2] = SESSION_LIST_SORT_VERSION;
++		payload[3] = 0;
++		this.#issuerTag.copy(payload, 4);
++		this.#principalTag(input.principal).copy(payload, 12);
++		Buffer.from(input.revision, "base64url").copy(payload, 20, 0, 16);
++		payload[36] = input.limit;
++		encodeDouble(now + SESSION_LIST_CURSOR_TTL_MS).copy(payload, 37);
++		encodeDouble(boundary.updatedAt).copy(payload, 45);
++		this.#digest(boundary.sessionId).copy(payload, CURSOR_BOUNDARY_OFFSET);
++		const mac = createHmac("sha256", this.#key).update(payload).digest().subarray(0, CURSOR_MAC_BYTES);
++		return `${CURSOR_PREFIX}.${payload.toString("base64url")}.${mac.toString("base64url")}`;
++	}
++
++	/**
++	 * Verify one cursor after constant-time MAC comparison.
++	 * @param token - ASCII cursor from a previous page.
++	 * @param input - ordered entries, requested page size, principal, current
++	 *   authorized revision, and optional clock override.
++	 * @returns `{ kind: "ok", start }`, `{ kind: "expired" }`,
++	 *   `{ kind: "stale" }`, or `{ kind: "invalid" }`.
++	 */
++	verify(token, input) {
++		if (typeof token !== "string" || token.length === 0 || token.length > SESSION_LIST_CURSOR_MAX_LENGTH) return { kind: "invalid" };
++		if (!/^[\x21-\x7e]+$/.test(token)) return { kind: "invalid" };
++		const parts = token.split(".");
++		if (parts.length !== 3 || parts[0] !== CURSOR_PREFIX) return { kind: "invalid" };
++		if (!/^[A-Za-z0-9_-]+$/.test(parts[1]) || !/^[A-Za-z0-9_-]+$/.test(parts[2])) return { kind: "invalid" };
++		const payload = Buffer.from(parts[1], "base64url");
++		const mac = Buffer.from(parts[2], "base64url");
++		if (payload.length !== CURSOR_BYTES || mac.length !== CURSOR_MAC_BYTES) return { kind: "invalid" };
++		if (payload[0] !== CURSOR_MAGIC || payload[1] !== 1 || payload[2] !== SESSION_LIST_SORT_VERSION) return { kind: "invalid" };
++		const expected = createHmac("sha256", this.#key).update(payload).digest().subarray(0, CURSOR_MAC_BYTES);
++		if (!timingSafeEqual(expected, mac)) return { kind: "invalid" };
++		if (!timingSafeEqual(payload.subarray(4, 12), this.#issuerTag)) return { kind: "invalid" };
++		if (!timingSafeEqual(payload.subarray(12, 20), this.#principalTag(input.principal))) return { kind: "invalid" };
++		const now = input.now ?? Date.now();
++		if (!(now < payload.readDoubleBE(37))) return { kind: "expired" };
++		if (payload.subarray(20, 36).toString("base64url") !== input.revision) return { kind: "stale" };
++		if (payload[36] !== input.limit) return { kind: "invalid" };
++		const boundaryTime = payload.readDoubleBE(45);
++		const boundaryDigest = payload.subarray(CURSOR_BOUNDARY_OFFSET, CURSOR_BOUNDARY_OFFSET + CURSOR_DIGEST_BYTES);
++		// The boundary must resolve to exactly one authorized entry. Zero matches
++		// mean the row vanished (stale); more than one means the id digest is not a
++		// unique key here, and picking the first would silently drop an authorized
++		// row or leak a page start, so the cursor is refused as invalid instead.
++		let boundaryIndex = -1;
++		let boundaryMatches = 0;
++		for (let index = 0; index < input.entries.length; index++) {
++			const entry = input.entries[index];
++			if (entry.updatedAt !== boundaryTime) continue;
++			if (!this.#digest(entry.sessionId).equals(boundaryDigest)) continue;
++			boundaryMatches++;
++			if (boundaryMatches > 1) return { kind: "invalid" };
++			boundaryIndex = index;
++		}
++		if (boundaryIndex < 0) return { kind: "stale" };
++		return { kind: "ok", start: boundaryIndex + 1 };
++	}
++}
++
++/**
++ * Slice one page out of the ordered entries.
++ * @param entries - authorized summaries in pagination order.
++ * @param start - first index of the page.
++ * @param limit - page size.
++ * @returns page items and whether a further page exists.
++ */
++function sliceSessionListPage(entries, start, limit) {
++	const end = Math.min(start + limit, entries.length);
++	return { items: entries.slice(start, end), end, hasMore: end < entries.length };
++}
++
+ //#region lib/types/agent.js
+ /** Agent activation, composition, and initial model route owned by API Session. */
+ var __addDisposableResource$6 = function(env, value, async) {
+@@ -3833,6 +4136,7 @@
+ 		commands;
+ 		controlState;
+ 		listState;
++		listCursor;
+ 		openPath;
+ 		fileApplications;
+ 		openFileApplication;
+@@ -3876,6 +4180,7 @@
+ 			});
+ 			this.listState = new ApiSessionList(ctx, this.listWorkSliceMs);
+ 			await this.listState.initialize();
++			this.listCursor = new SessionListCursorCodec();
+ 			ctx.plugin(SessionFileReferences);
+ 			ctx.plugin(SessionMediaReferences);
+ 			ctx.plugin(SessionSkillCatalog);
+@@ -3941,16 +4246,62 @@
+ 			return this.agents.resolveAgent(sessionId);
+ 		}
+ 		/**
+-		* Read all visible Session rows without resuming an Agent.
+-		* @param _request - reserved empty list request.
++		* Read visible Session rows without resuming an Agent.
++		*
++		* `{}` keeps the pre-pagination `{ items }` envelope and ordering.
++		* `{ capabilitiesVersion: 1 }` reports the pagination capability without
++		* reading persistence. `{ paginationVersion: 1, limit?, cursor? }` returns one
++		* authorized page over the stable `updatedAt desc, sessionId utf8 asc` order.
++		* @param _request - legacy, capability probe, or pagination request.
+ 		* @param signal - cancellation for persistence reads and summary generation.
+ 		* @returns visible Session summaries ordered by activity.
+ 		*/
+ 		async list(_request, signal) {
+-			return { items: (await this.listState.list(signal)).filter((item) => this.ctx.remoteAccess.allows({
++			let parsed;
++			try {
++				parsed = parseSessionListRequest(_request);
++			} catch (error) {
++				if (error instanceof SessionListRequestError) throw new RemoteError(error.code, error.message, {});
++				throw error;
++			}
++			if (parsed.kind === "capabilities") return {
++				capabilitiesVersion: SESSION_LIST_CAPABILITIES_VERSION,
++				sessionListPagination: SESSION_LIST_PAGINATION_CAPABILITY
++			};
++			const visible = (await this.listState.list(signal)).filter((item) => this.ctx.remoteAccess.allows({
+ 				kind: "session",
+ 				id: item.sessionId
+-			})) };
++			}));
++			if (parsed.kind === "legacy") return { items: visible };
++			const ordered = visible.sort(compareSessionListEntries);
++			const revision = sessionListRevision(ordered);
++			const principal = principalOf(this.ctx.invocation);
++			let start = 0;
++			if (parsed.cursor !== void 0) {
++				const verdict = this.listCursor.verify(parsed.cursor, {
++					entries: ordered,
++					limit: parsed.limit,
++					principal,
++					revision
++				});
++				if (verdict.kind === "expired") throw new RemoteError("session/list-cursor-expired", "the session list cursor has expired", {});
++				if (verdict.kind === "stale") throw new RemoteError("session/list-stale-cursor", "the session list changed since the cursor was issued", {});
++				if (verdict.kind === "invalid") throw new RemoteError("session/list-invalid-cursor", "the session list cursor is not valid", {});
++				start = verdict.start;
++			}
++			const page = sliceSessionListPage(ordered, start, parsed.limit);
++			return {
++				paginationVersion: SESSION_LIST_PAGINATION_VERSION,
++				listRevision: revision,
++				items: page.items,
++				nextCursor: page.hasMore ? this.listCursor.mint({
++					entries: ordered,
++					end: page.end,
++					limit: parsed.limit,
++					principal,
++					revision
++				}) : null
++			};
+ 		}
+ 		/**
+ 		* Search visible Session content without resuming an Agent. A non-owner
+@@ -4270,4 +4621,5 @@
+ 	};
+ })();
+ //#endregion
+-export { ApiSessionNotFound, SessionController, SessionController as default, SessionFileReferences, SessionSkillCatalog };
++// Session list pagination protocol symbols, inlined from lib/types/session-list-pagination.js.
++export { ApiSessionNotFound, SessionController, SessionController as default, SessionFileReferences, SessionSkillCatalog, SESSION_LIST_PAGINATION_VERSION, SESSION_LIST_CAPABILITIES_VERSION, SESSION_LIST_DEFAULT_LIMIT, SESSION_LIST_MAX_LIMIT, SESSION_LIST_SORT_VERSION, SESSION_LIST_SORT, SESSION_LIST_CONSISTENCY, SESSION_LIST_CURSOR_MAX_LENGTH, SESSION_LIST_CURSOR_TTL_MS, SESSION_LIST_PAGINATION_CAPABILITY, SessionListRequestError, parseSessionListRequest, compareSessionListEntries, digestSessionId, sessionListRevision, sessionListPrincipalIdentity, SessionListCursorCodec, sliceSessionListPage };
+--- a/node_modules/@deepseek-ai/dsh-api-session-controller/lib/typert.host.js
++++ b/node_modules/@deepseek-ai/dsh-api-session-controller/lib/typert.host.js
+@@ -674,12 +674,14 @@
+ let _deepseek_ai_dsh_api_session_controller_session_initializeDefaultModel_result$schema$value
+ const _deepseek_ai_dsh_api_session_controller_session_initializeDefaultModel_result$schema = () => (_deepseek_ai_dsh_api_session_controller_session_initializeDefaultModel_result$schema$value ??= z.void())
+ let _deepseek_ai_dsh_api_session_controller_session_list_parameter_0$schema$value
+-const _deepseek_ai_dsh_api_session_controller_session_list_parameter_0$schema = () => (_deepseek_ai_dsh_api_session_controller_session_list_parameter_0$schema$value ??= z.object({
++const _deepseek_ai_dsh_api_session_controller_session_list_parameter_0$schema = () => (_deepseek_ai_dsh_api_session_controller_session_list_parameter_0$schema$value ??= z.looseObject({
+   'cursor': z.string().readonly().optional(),
+-}))
+-let _deepseek_ai_dsh_api_session_controller_session_list_result$schema$value
+-const _deepseek_ai_dsh_api_session_controller_session_list_result$schema = () => (_deepseek_ai_dsh_api_session_controller_session_list_result$schema$value ??= z.object({
+-  'items': z.array(z.object({
++  'capabilitiesVersion': z.number().readonly().optional(),
++  'paginationVersion': z.number().readonly().optional(),
++  'limit': z.number().readonly().optional(),
++}))
++let _deepseek_ai_dsh_api_session_controller_session_list_summary$schema$value
++const _deepseek_ai_dsh_api_session_controller_session_list_summary$schema = () => (_deepseek_ai_dsh_api_session_controller_session_list_summary$schema$value ??= z.object({
+   'agentAvailable': z.boolean().readonly().describe('Whether this Session currently owns a live Agent.'),
+   'formatStatus': z.union([z.literal("current"), z.literal("migration-required")]).readonly().optional().describe('Current for attached Sessions; otherwise the persistence format status when reported.'),
+   'sessionId': z.string().readonly(),
+@@ -875,8 +877,28 @@
+ }).optional().describe('Plan collaboration state folded from the plan command lifecycle and `plan/mode` events.'),
+ }).readonly().describe('Provider-validated summary values present in the block; omitted keys remain unknown.'),
+ }).readonly().optional(),
+-})).readonly(),
+-}))
++}).readonly())
++let _deepseek_ai_dsh_api_session_controller_session_list_result$schema$value
++const _deepseek_ai_dsh_api_session_controller_session_list_result$schema = () => (_deepseek_ai_dsh_api_session_controller_session_list_result$schema$value ??= z.union([
++  z.strictObject({
++  'items': z.array(_deepseek_ai_dsh_api_session_controller_session_list_summary$schema()).readonly(),
++}),
++  z.strictObject({
++  'capabilitiesVersion': z.literal(1).readonly(),
++  'sessionListPagination': z.object({
++  'version': z.literal(1).readonly(),
++  'maxLimit': z.literal(200).readonly(),
++  'sort': z.literal("updatedAt-desc,sessionId-utf8-asc").readonly(),
++  'consistency': z.literal("stable-enumeration-v1").readonly(),
++}).readonly(),
++}),
++  z.strictObject({
++  'paginationVersion': z.literal(1).readonly(),
++  'listRevision': z.string().readonly(),
++  'items': z.array(_deepseek_ai_dsh_api_session_controller_session_list_summary$schema()).readonly(),
++  'nextCursor': z.union([z.literal(null), z.string()]).readonly(),
++}),
++]))
+ let _deepseek_ai_dsh_api_session_controller_session_modelCatalog_result$schema$value
+ const _deepseek_ai_dsh_api_session_controller_session_modelCatalog_result$schema = () => (_deepseek_ai_dsh_api_session_controller_session_modelCatalog_result$schema$value ??= z.object({
+   'default': z.object({
+@@ -1708,6 +1730,9 @@
+ let _deepseek_ai_dsh_api_session_controller_session_list_parameter_0_strict$schema$value
+ const _deepseek_ai_dsh_api_session_controller_session_list_parameter_0_strict$schema = () => (_deepseek_ai_dsh_api_session_controller_session_list_parameter_0_strict$schema$value ??= z.strictObject({
+   'cursor': z.string().readonly().optional(),
++  'capabilitiesVersion': z.number().readonly().optional(),
++  'paginationVersion': z.number().readonly().optional(),
++  'limit': z.number().readonly().optional(),
+ }))
+ let _deepseek_ai_dsh_api_session_controller_session_observeEvent_parameter_0_strict$schema$value
+ const _deepseek_ai_dsh_api_session_controller_session_observeEvent_parameter_0_strict$schema = () => (_deepseek_ai_dsh_api_session_controller_session_observeEvent_parameter_0_strict$schema$value ??= z.strictObject({
+@@ -2137,19 +2162,19 @@
+       parameters: [
+         {
+           name: '_request',
+-          description: 'reserved empty list request.',
++          description: 'Legacy empty/cursor request, `{ capabilitiesVersion: 1 }` capability probe, or `{ paginationVersion: 1, limit?, cursor? }` page request.',
+           source: 'json',
+           codec: {
+             mode: 'strict',
+             typeSymbol: '@deepseek-ai/dsh-api-session-controller/types#SessionListRequest',
+             create: _deepseek_ai_dsh_api_session_controller_session_list_parameter_0$schema,
+-            jsonSchema: {"type":"object","properties":{"cursor":{"type":"string"}},"required":[],"additionalProperties":true},
++            jsonSchema: {"type":"object","properties":{"cursor":{"type":"string"},"capabilitiesVersion":{"type":"integer","enum":[1]},"paginationVersion":{"type":"integer","enum":[1]},"limit":{"type":"integer","minimum":1,"maximum":200}},"required":[],"additionalProperties":true},
+           },
+           strictCodec: {
+             mode: 'strict',
+             typeSymbol: '@deepseek-ai/dsh-api-session-controller/types#SessionListRequest',
+             create: _deepseek_ai_dsh_api_session_controller_session_list_parameter_0_strict$schema,
+-            jsonSchema: {"type":"object","properties":{"cursor":{"type":"string"}},"required":[],"additionalProperties":false},
++            jsonSchema: {"type":"object","properties":{"cursor":{"type":"string"},"capabilitiesVersion":{"type":"integer","enum":[1]},"paginationVersion":{"type":"integer","enum":[1]},"limit":{"type":"integer","minimum":1,"maximum":200}},"required":[],"additionalProperties":false},
+           },
+         },
+       ],
+@@ -2158,7 +2183,7 @@
+         mode: 'strict',
+         typeSymbol: '@deepseek-ai/dsh-api-session-controller/types#SessionListValue',
+         create: _deepseek_ai_dsh_api_session_controller_session_list_result$schema,
+-        description: 'visible Session summaries ordered by activity.',
++        description: 'visible Session summaries ordered by activity, or one pagination page with revision and next cursor.',
+         jsonSchemaError: 'typert tool schema: selected dictionaries require string keys and unconstrained JSON values',
+       },
+       sourceLocation: {"file":"packages/api/session-controller/src/index.ts","line":279,"column":9},
+@@ -2703,8 +2728,8 @@
+             "kind": "method",
+             "name": "list",
+             "signature": "@Remote('list') async list(_request: SessionListRequest, signal: AbortSignal): Promise<SessionListValue>",
+-            "summary": "Read all visible Session rows without resuming an Agent.",
+-            "jsDoc": "/**\n * Read all visible Session rows without resuming an Agent.\n * @param _request - reserved empty list request.\n * @param signal - cancellation for persistence reads and summary generation.\n * @returns visible Session summaries ordered by activity.\n */"
++            "summary": "Read visible Session rows without resuming an Agent.",
++            "jsDoc": "/**\n * Read visible Session rows without resuming an Agent.\n *\n * `{}` keeps the pre-pagination `{ items }` envelope and ordering.\n * `{ capabilitiesVersion: 1 }` reports the pagination capability without\n * reading persistence. `{ paginationVersion: 1, limit?, cursor? }` returns one\n * authorized page over the stable `updatedAt desc, sessionId utf8 asc` order.\n * @param _request - legacy, capability probe, or pagination request.\n * @param signal - cancellation for persistence reads and summary generation.\n * @returns visible Session summaries ordered by activity.\n */"
+           },
+           {
+             "kind": "method",
+@@ -3656,12 +3681,16 @@
+             "declaration": "export interface SessionListMetadata {\n    readonly blank: boolean;\n    readonly lastPromptAt: number | null;\n}"
+           },
+           {
++            "name": "SessionListPaginationCapability",
++            "declaration": "export interface SessionListPaginationCapability {\n    readonly version: 1;\n    readonly maxLimit: 200;\n    readonly sort: 'updatedAt-desc,sessionId-utf8-asc';\n    readonly consistency: 'stable-enumeration-v1';\n}"
++          },
++          {
+             "name": "SessionListRequest",
+-            "declaration": "export interface SessionListRequest {\n    readonly cursor?: string;\n}"
++            "declaration": "export interface SessionListRequest {\n    readonly cursor?: string;\n    readonly capabilitiesVersion?: 1;\n    readonly paginationVersion?: 1;\n    readonly limit?: number;\n}"
+           },
+           {
+             "name": "SessionListValue",
+-            "declaration": "export interface SessionListValue {\n    readonly items: readonly SessionSummary[];\n}"
++            "declaration": "export interface SessionListValue {\n    readonly items: readonly SessionSummary[];\n    readonly capabilitiesVersion?: 1;\n    readonly sessionListPagination?: SessionListPaginationCapability;\n    readonly paginationVersion?: 1;\n    readonly listRevision?: string;\n    readonly nextCursor?: string | null;\n}"
+           },
+           {
+             "name": "SessionLogOffset",
+--- a/node_modules/@deepseek-ai/dsh-api-session-controller/lib/typert.remote-client.js
++++ b/node_modules/@deepseek-ai/dsh-api-session-controller/lib/typert.remote-client.js
+@@ -674,12 +674,14 @@
+ let _deepseek_ai_dsh_api_session_controller_session_initializeDefaultModel_result$schema$value
+ const _deepseek_ai_dsh_api_session_controller_session_initializeDefaultModel_result$schema = () => (_deepseek_ai_dsh_api_session_controller_session_initializeDefaultModel_result$schema$value ??= z.void())
+ let _deepseek_ai_dsh_api_session_controller_session_list_parameter_0$schema$value
+-const _deepseek_ai_dsh_api_session_controller_session_list_parameter_0$schema = () => (_deepseek_ai_dsh_api_session_controller_session_list_parameter_0$schema$value ??= z.object({
++const _deepseek_ai_dsh_api_session_controller_session_list_parameter_0$schema = () => (_deepseek_ai_dsh_api_session_controller_session_list_parameter_0$schema$value ??= z.looseObject({
+   'cursor': z.string().readonly().optional(),
+-}))
+-let _deepseek_ai_dsh_api_session_controller_session_list_result$schema$value
+-const _deepseek_ai_dsh_api_session_controller_session_list_result$schema = () => (_deepseek_ai_dsh_api_session_controller_session_list_result$schema$value ??= z.object({
+-  'items': z.array(z.object({
++  'capabilitiesVersion': z.number().readonly().optional(),
++  'paginationVersion': z.number().readonly().optional(),
++  'limit': z.number().readonly().optional(),
++}))
++let _deepseek_ai_dsh_api_session_controller_session_list_summary$schema$value
++const _deepseek_ai_dsh_api_session_controller_session_list_summary$schema = () => (_deepseek_ai_dsh_api_session_controller_session_list_summary$schema$value ??= z.object({
+   'agentAvailable': z.boolean().readonly().describe('Whether this Session currently owns a live Agent.'),
+   'formatStatus': z.union([z.literal("current"), z.literal("migration-required")]).readonly().optional().describe('Current for attached Sessions; otherwise the persistence format status when reported.'),
+   'sessionId': z.string().readonly(),
+@@ -875,8 +877,28 @@
+ }).optional().describe('Plan collaboration state folded from the plan command lifecycle and `plan/mode` events.'),
+ }).readonly().describe('Provider-validated summary values present in the block; omitted keys remain unknown.'),
+ }).readonly().optional(),
+-})).readonly(),
+-}))
++}).readonly())
++let _deepseek_ai_dsh_api_session_controller_session_list_result$schema$value
++const _deepseek_ai_dsh_api_session_controller_session_list_result$schema = () => (_deepseek_ai_dsh_api_session_controller_session_list_result$schema$value ??= z.union([
++  z.strictObject({
++  'items': z.array(_deepseek_ai_dsh_api_session_controller_session_list_summary$schema()).readonly(),
++}),
++  z.strictObject({
++  'capabilitiesVersion': z.literal(1).readonly(),
++  'sessionListPagination': z.object({
++  'version': z.literal(1).readonly(),
++  'maxLimit': z.literal(200).readonly(),
++  'sort': z.literal("updatedAt-desc,sessionId-utf8-asc").readonly(),
++  'consistency': z.literal("stable-enumeration-v1").readonly(),
++}).readonly(),
++}),
++  z.strictObject({
++  'paginationVersion': z.literal(1).readonly(),
++  'listRevision': z.string().readonly(),
++  'items': z.array(_deepseek_ai_dsh_api_session_controller_session_list_summary$schema()).readonly(),
++  'nextCursor': z.union([z.literal(null), z.string()]).readonly(),
++}),
++]))
+ let _deepseek_ai_dsh_api_session_controller_session_modelCatalog_result$schema$value
+ const _deepseek_ai_dsh_api_session_controller_session_modelCatalog_result$schema = () => (_deepseek_ai_dsh_api_session_controller_session_modelCatalog_result$schema$value ??= z.object({
+   'default': z.object({
+@@ -1708,6 +1730,9 @@
+ let _deepseek_ai_dsh_api_session_controller_session_list_parameter_0_strict$schema$value
+ const _deepseek_ai_dsh_api_session_controller_session_list_parameter_0_strict$schema = () => (_deepseek_ai_dsh_api_session_controller_session_list_parameter_0_strict$schema$value ??= z.strictObject({
+   'cursor': z.string().readonly().optional(),
++  'capabilitiesVersion': z.number().readonly().optional(),
++  'paginationVersion': z.number().readonly().optional(),
++  'limit': z.number().readonly().optional(),
+ }))
+ let _deepseek_ai_dsh_api_session_controller_session_observeEvent_parameter_0_strict$schema$value
+ const _deepseek_ai_dsh_api_session_controller_session_observeEvent_parameter_0_strict$schema = () => (_deepseek_ai_dsh_api_session_controller_session_observeEvent_parameter_0_strict$schema$value ??= z.strictObject({
+@@ -2132,24 +2157,24 @@
+     },
+     'session/list': {
+       service: 'sessionController',
+-      description: 'Read all visible Session rows without resuming an Agent.',
++      description: 'Legacy empty/cursor request, `{ capabilitiesVersion: 1 }` capability probe, or `{ paginationVersion: 1, limit?, cursor? }` page request.',
+       invocation: { kind: 'direct' },
+       parameters: [
+         {
+           name: '_request',
+-          description: 'reserved empty list request.',
++          description: 'legacy empty request, `{ capabilitiesVersion: 1 }` capability probe, or `{ paginationVersion: 1, limit?, cursor? }` page request.',
+           source: 'json',
+           codec: {
+             mode: 'strict',
+             typeSymbol: '@deepseek-ai/dsh-api-session-controller/types#SessionListRequest',
+             create: _deepseek_ai_dsh_api_session_controller_session_list_parameter_0$schema,
+-            jsonSchema: {"type":"object","properties":{"cursor":{"type":"string"}},"required":[],"additionalProperties":true},
++            jsonSchema: {"type":"object","properties":{"cursor":{"type":"string"},"capabilitiesVersion":{"type":"integer","enum":[1]},"paginationVersion":{"type":"integer","enum":[1]},"limit":{"type":"integer","minimum":1,"maximum":200}},"required":[],"additionalProperties":true},
+           },
+           strictCodec: {
+             mode: 'strict',
+             typeSymbol: '@deepseek-ai/dsh-api-session-controller/types#SessionListRequest',
+             create: _deepseek_ai_dsh_api_session_controller_session_list_parameter_0_strict$schema,
+-            jsonSchema: {"type":"object","properties":{"cursor":{"type":"string"}},"required":[],"additionalProperties":false},
++            jsonSchema: {"type":"object","properties":{"cursor":{"type":"string"},"capabilitiesVersion":{"type":"integer","enum":[1]},"paginationVersion":{"type":"integer","enum":[1]},"limit":{"type":"integer","minimum":1,"maximum":200}},"required":[],"additionalProperties":false},
+           },
+         },
+       ],
+@@ -2158,7 +2183,7 @@
+         mode: 'strict',
+         typeSymbol: '@deepseek-ai/dsh-api-session-controller/types#SessionListValue',
+         create: _deepseek_ai_dsh_api_session_controller_session_list_result$schema,
+-        description: 'visible Session summaries ordered by activity.',
++        description: 'visible Session summaries ordered by activity, or one pagination page with revision and next cursor.',
+         jsonSchemaError: 'typert tool schema: selected dictionaries require string keys and unconstrained JSON values',
+       },
+       sourceLocation: {"file":"packages/api/session-controller/src/index.ts","line":279,"column":9},
+--- a/node_modules/@deepseek-ai/dsh-api-session-controller/lib/types/types.d.ts
++++ b/node_modules/@deepseek-ai/dsh-api-session-controller/lib/types/types.d.ts
+@@ -220,6 +220,16 @@
+             readonly childSessionId: SessionId;
+             readonly reason: 'corrupt' | 'unsupported' | 'unavailable';
+         };
++        /** The list request mixed wire variants, named unknown fields, or used out-of-range values. */
++        'session/list-invalid-request': Record<string, never>;
++        /** The list request named a wire version this Host does not implement. */
++        'session/list-unsupported-version': Record<string, never>;
++        /** The cursor is not a token this Host issued for this issuer, principal, and sort version. */
++        'session/list-invalid-cursor': Record<string, never>;
++        /** The cursor was issued by this Host but its lifetime elapsed. */
++        'session/list-cursor-expired': Record<string, never>;
++        /** The visible Session set, authorization, or sort key changed since the cursor was issued. */
++        'session/list-stale-cursor': Record<string, never>;
+     }
+ }
+ /** Session-addressed request for the human-invocable skill catalog. */
+@@ -243,14 +253,52 @@
+ export interface SkillListValue {
+     readonly skills: readonly SkillEntry[];
+ }
+-/** Session list request. */
++/** One page of visible Sessions under the stable `updatedAt desc, sessionId utf8 asc` order. */
++export interface SessionListPaginationCapability {
++    readonly version: 1;
++    readonly maxLimit: 200;
++    readonly sort: 'updatedAt-desc,sessionId-utf8-asc';
++    readonly consistency: 'stable-enumeration-v1';
++}
++/**
++ * Session list request.
++ *
++ * An empty object keeps the original `{ items }` envelope. `capabilitiesVersion`
++ * probes pagination support without reading persistence. `paginationVersion`
++ * asks for one authorized page; `limit` defaults to 100 and must be 1..200.
++ */
+ export interface SessionListRequest {
+     readonly cursor?: string;
+-}
+-/** Session list response value. */
+-export interface SessionListValue {
++    readonly capabilitiesVersion?: 1;
++    readonly paginationVersion?: 1;
++    readonly limit?: number;
++}
++/**
++ * Legacy session list response: the original `{ items }` envelope with the
++ * pre-pagination ordering. `{}` and the reserved `{ cursor }` probe return it.
++ */
++export interface SessionListLegacyValue {
+     readonly items: readonly SessionSummary[];
+ }
++/**
++ * Capability reply to a `capabilitiesVersion` probe. No persistence read.
++ */
++export interface SessionListCapabilityValue {
++    readonly capabilitiesVersion: 1;
++    readonly sessionListPagination: SessionListPaginationCapability;
++}
++/**
++ * One pagination page. `nextCursor` is always present: `null` only at the end of
++ * the authorized enumeration, never inferred from a missing key.
++ */
++export interface SessionListPageValue {
++    readonly paginationVersion: 1;
++    readonly listRevision: string;
++    readonly items: readonly SessionSummary[];
++    readonly nextCursor: string | null;
++}
++/** Session list response value: the legacy envelope, the capability, or one page. */
++export type SessionListValue = SessionListLegacyValue | SessionListCapabilityValue | SessionListPageValue;
+ /** Session search request. */
+ export interface SessionSearchRequest {
+     readonly query: string;
