@@ -99,9 +99,11 @@ export function validatePetCatalog(value: unknown, kind: CatalogKind): value is 
   return true;
 }
 
-// Publication profile for c76 companion_adapt.dart / stage.js, not the old
-// C700 proposal's arbitrary semantic names or unimplemented toggles. This is
-// structural validation: only a model probe can validate target IDs and ranges.
+// Publication profile snapshot from the historical c76 companion contract; the App-side
+// sources (companion_adapt.dart / stage.js) were removed with the companion feature, and
+// docs/live2d/README.md documents the adapter contract that remains. Not the old C700
+// proposal's arbitrary semantic names or unimplemented toggles. This is structural
+// validation: only a model probe can validate target IDs and ranges.
 const PARAMS = new Set('ParamAngleX ParamAngleY ParamAngleZ ParamBodyAngleX ParamBodyAngleY ParamBodyAngleZ ParamBreath ParamEyeLOpen ParamEyeROpen ParamEyeBallX ParamEyeBallY ParamEyeSmile ParamMouthOpenY ParamMouthForm ParamBrowLY ParamBrowRY ParamBrowLAngle ParamBrowRAngle'.split(' '));
 const EMOTIONS = new Set('calm happy shy sad angry surprised confused smug sleepy worried'.split(' '));
 const ACTIONS = new Set('nod nodSmall shake tilt tiltLeft lookUp recoil duck sway stretch yawn wave'.split(' '));
