@@ -6523,6 +6523,46 @@ mod tests {
     }
 
     #[test]
+    fn client_compression_off_advertises_none_only() {
+        // `Some(false)` (the app's `compress: false`) and the default (`None`)
+        // must both advertise `none` in each direction - no zlib sneaks in.
+        for over in [
+            AlgoOverrides {
+                compression: Some(false),
+                ..Default::default()
+            },
+            AlgoOverrides::default(),
+        ] {
+            let advert = build_default_kexinit(&mut OsRng, &over);
+            assert_eq!(
+                advert.comp_c2s,
+                vec!["none".to_string()],
+                "client->server compression with {over:?}"
+            );
+            assert_eq!(
+                advert.comp_s2c,
+                vec!["none".to_string()],
+                "server->client compression with {over:?}"
+            );
+        }
+    }
+
+    #[cfg(feature = "compress")]
+    #[test]
+    fn client_compression_on_advertises_zlib_first() {
+        // `Some(true)` (the app's `compress: true`) advertises the delayed-zlib
+        // variant ahead of `none`, so a server without zlib still negotiates.
+        let over = AlgoOverrides {
+            compression: Some(true),
+            ..Default::default()
+        };
+        let advert = build_default_kexinit(&mut OsRng, &over);
+        let want = vec!["zlib@openssh.com".to_string(), "none".to_string()];
+        assert_eq!(advert.comp_c2s, want, "client->server compression with {over:?}");
+        assert_eq!(advert.comp_s2c, want, "server->client compression with {over:?}");
+    }
+
+    #[test]
     fn restricted_client_ciphers_negotiate_against_default_server() {
         use crate::transport::kexinit::negotiate;
         // Client restricts ciphers to a single CTR suite; server advertises

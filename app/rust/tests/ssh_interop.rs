@@ -617,8 +617,20 @@ async fn exec_separates_streams_and_reports_exit_status() {
         .expect("open exec echo");
     // EOF on an exec channel's stdin is a real protocol round trip; sending it
     // twice is documented as harmless and must not break the output.
-    ssh_channel_send_eof(session, hello, &cancel).await.expect("send EOF");
-    ssh_channel_send_eof(session, hello, &cancel).await.expect("send EOF again");
+    //
+    // `echo hello` exits at once, so the server can send CHANNEL_CLOSE before
+    // this EOF arrives. The channel is then already dropped and the call
+    // reports ChannelClosed: the peer closed first, which is normal here and
+    // not what this test asserts (it asserts stream separation and status).
+    for label in ["send EOF", "send EOF again"] {
+        if let Err(error) = ssh_channel_send_eof(session, hello, &cancel).await {
+            assert_eq!(
+                format!("{error:?}"),
+                "ChannelClosed",
+                "{label}: only a peer-initiated close is tolerated"
+            );
+        }
+    }
     let out = read_channel_to_end(session, hello, &cancel, 4096).await;
     assert_eq!(out.stdout, b"hello\n", "stdout: {:?}", out.stdout);
     assert!(out.stderr.is_empty(), "stderr must stay empty");
@@ -880,13 +892,32 @@ async fn rekey_mid_stream_keeps_the_session_usable() {
     assert!(summary["newkeys_sent"].as_u64().unwrap_or(0) >= 2);
     assert!(summary["newkeys_received"].as_u64().unwrap_or(0) >= 2);
 
+    // This session connected with `compress` off, so the two sides must have
+    // agreed on plain `none` in both directions. Asserted on the log's string
+    // value (not `unwrap_or`) so a missing `kex:`/`compression:` log line fails
+    // instead of passing vacuously.
+    let c2s = summary["compression"]["client->server"].as_str();
+    let s2c = summary["compression"]["server->client"].as_str();
+    assert_eq!(
+        c2s,
+        Some("none"),
+        "client->server compression is off: {summary}"
+    );
+    assert_eq!(
+        s2c,
+        Some("none"),
+        "server->client compression is off: {summary}"
+    );
+
     ssh_close(session, &SshCancel::new()).await.expect("close");
     ssh_session_release(session);
     fixture.evidence(
         "test6-rekey.txt",
         &format!(
-            "bytes={}\nkexinit_sent={kex_sent}\nkexinit_received={kex_recv}\nsummary={summary}\nelapsed_ms={}\n",
+            "bytes={}\nkexinit_sent={kex_sent}\nkexinit_received={kex_recv}\ncompression={:?}/{:?}\nsummary={summary}\nelapsed_ms={}\n",
             out.stdout.len(),
+            c2s,
+            s2c,
             started.elapsed().as_millis()
         ),
     );
