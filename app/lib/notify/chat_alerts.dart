@@ -853,6 +853,3 @@ class HostAlertTracker {
   }
 }
 
-/// Stable local Host identity, with no address, token, display name or path.
-String companionHostKey(HostRef host) => '${host.kind.name}:${host.id}';
-

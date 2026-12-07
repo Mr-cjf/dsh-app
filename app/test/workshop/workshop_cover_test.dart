@@ -8,17 +8,6 @@ import 'package:image/image.dart' as image;
 import 'support.dart' show workshopError;
 
 void main() {
-  test('a small JPEG becomes a valid companion PNG without upscaling', () async {
-    final source = image.Image(width: 32, height: 24);
-    source.clear(image.ColorRgb8(224, 48, 32));
-    final jpeg = image.encodeJpg(source);
-    final png = await workshopReadCover(Stream.value(jpeg));
-
-    final preview = WorkshopPreviewInput.companionPng(png);
-    expect((preview.width, preview.height), (32, 24));
-    expect(image.decodePng(png)!.getPixel(12, 8).r, greaterThan(200));
-  });
-
   test('an image over the old byte limit fits a theme cover and keeps its alpha', () async {
     final source = image.Image(width: 768, height: 1024, numChannels: 4);
     source.clear(image.ColorRgba8(48, 32, 224, 128));

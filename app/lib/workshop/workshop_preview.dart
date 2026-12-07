@@ -59,9 +59,6 @@ final class WorkshopPreviewInput {
   const WorkshopPreviewInput.petIdle()
       : source = 'pet-idle', _png = null, width = null, height = null;
 
-  WorkshopPreviewInput._companion(this._png, this.width, this.height)
-      : source = 'companion-preview';
-
   WorkshopPreviewInput._theme(this._png, this.width, this.height)
       : source = 'theme-preview';
 
@@ -84,11 +81,6 @@ final class WorkshopPreviewInput {
       workshopInvalid('workshop_preview_png');
     }
     return (snapshot, width, height);
-  }
-
-  factory WorkshopPreviewInput.companionPng(Uint8List bytes) {
-    final (snapshot, width, height) = _validateCoverPng(bytes);
-    return WorkshopPreviewInput._companion(snapshot, width, height);
   }
 
   factory WorkshopPreviewInput.themePng(Uint8List bytes) {
@@ -122,36 +114,6 @@ void workshopCheckPetPreview(Archive archive, {bool petIdleDownscale = false}) {
       idle.frameWidth * idle.frameHeight > workshopPreviewPixels) {
     workshopInvalid('workshop_preview_dimensions');
   }
-}
-
-/// Works only on the freshly exported model snapshot. It never reads a live
-/// character directory or overwrites a model texture at the reserved path.
-Uint8List workshopCompanionPreviewZip((Uint8List, WorkshopPreviewInput) input) {
-  final (bytes, preview) = input;
-  if (preview.source != 'companion-preview') {
-    workshopInvalid('workshop_bad_metadata');
-  }
-  final png = preview._png!;
-  final archive = ZipDecoder().decodeBytes(bytes);
-  const name = 'character/preview.png';
-  final alias = petNameAlias(name);
-  var expanded = png.length;
-  for (final member in archive.files) {
-    final existing = petNameAlias(member.name);
-    if (existing == alias || existing.startsWith('$alias/')) {
-      workshopInvalid('workshop_preview_conflict');
-    }
-    expanded += member.size;
-  }
-  if (archive.files.length >= 1000 || expanded > workshopExpandedBytes) {
-    workshopInvalid('workshop_body_too_large');
-  }
-  archive.add(ArchiveFile.bytes(name, png));
-  final encoded = ZipEncoder().encode(archive);
-  if (encoded.length > workshopArchiveBytes) {
-    workshopInvalid('workshop_body_too_large');
-  }
-  return Uint8List.fromList(encoded);
 }
 
 Uint8List workshopThemePreviewZip((Uint8List, WorkshopPreviewInput) input) {

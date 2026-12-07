@@ -127,15 +127,15 @@ void main() {
   });
 
   test('PNG input accepts the boundary and rejects size, dimensions, CRC, truncation and animation', () {
-    final boundary = WorkshopPreviewInput.companionPng(workshopPng(512, 512));
+    final boundary = WorkshopPreviewInput.themePng(workshopPng(512, 512));
     expect((boundary.width, boundary.height), (512, 512));
-    expect(() => WorkshopPreviewInput.companionPng(Uint8List(0)), workshopError('workshop_preview_size'));
-    expect(() => WorkshopPreviewInput.companionPng(Uint8List(workshopPreviewBytes + 1)), workshopError('workshop_preview_size'));
-    expect(() => WorkshopPreviewInput.companionPng(workshopPng(513, 1)), workshopError('workshop_preview_dimensions'));
+    expect(() => WorkshopPreviewInput.themePng(Uint8List(0)), workshopError('workshop_preview_size'));
+    expect(() => WorkshopPreviewInput.themePng(Uint8List(workshopPreviewBytes + 1)), workshopError('workshop_preview_size'));
+    expect(() => WorkshopPreviewInput.themePng(workshopPng(513, 1)), workshopError('workshop_preview_dimensions'));
     final png = workshopPng(1, 1);
     final badCrc = Uint8List.fromList(png)..[png.length - 1] ^= 1;
-    expect(() => WorkshopPreviewInput.companionPng(badCrc), workshopError('workshop_preview_png'));
-    expect(() => WorkshopPreviewInput.companionPng(Uint8List.sublistView(png, 0, png.length - 1)),
+    expect(() => WorkshopPreviewInput.themePng(badCrc), workshopError('workshop_preview_png'));
+    expect(() => WorkshopPreviewInput.themePng(Uint8List.sublistView(png, 0, png.length - 1)),
       workshopError('workshop_preview_png'));
     final animation = Uint8List(20);
     final data = ByteData.sublistView(animation);
@@ -144,6 +144,6 @@ void main() {
     data.setUint32(8, 1);
     data.setUint32(16, getCrc32(Uint8List.sublistView(animation, 4, 16)));
     final apng = Uint8List.fromList([...png.take(33), ...animation, ...png.skip(33)]);
-    expect(() => WorkshopPreviewInput.companionPng(apng), workshopError('workshop_preview_png'));
+    expect(() => WorkshopPreviewInput.themePng(apng), workshopError('workshop_preview_png'));
   });
 }

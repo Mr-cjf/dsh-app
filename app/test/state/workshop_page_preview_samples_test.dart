@@ -13,7 +13,7 @@ import 'workshop_state_support.dart';
 
 void _preview(WorkshopPreview preview, WorkshopMetadata metadata) {
   final png = workshopSamplePreviewPng();
-  final input = WorkshopPreviewInput.companionPng(png);
+  final input = WorkshopPreviewInput.themePng(png);
   expect(preview.sha256, sha256.convert(png).toString());
   expect(preview.size, png.length);
   expect((preview.width, preview.height), (input.width, input.height));
